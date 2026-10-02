@@ -989,7 +989,7 @@ open http://localhost:8089/?tab=charts</pre></div>
       階段二（下）：整套攻防搬上本地 K8s（OrbStack 內建叢集，namespace <code style="color:var(--amber)">loadtest</code>）。
       重點不是會打 kubectl，而是<b>同一份壓測在兩種調度機制下會量出什麼差異</b>——
       cpuset 換成 CFS quota、docker stats 換成 kubectl top，然後跑同一支 demo4 對答案。
-      manifest 全在 <a href="k8s/">k8s/</a>，每個欄位（連預設值）都有教學註解。
+      manifest 全在 <a href="https://github.com/Tylerastro/sync-async-k8s-path/tree/main/k8s">k8s/</a>，每個欄位（連預設值）都有教學註解。
       下方「<b style="color:var(--amber)">部署實戰</b>」把上線到清理拆成八步，每步都說明<b>為什麼現在做這個操作</b>。
     </p>
 
@@ -1160,7 +1160,7 @@ kubectl delete namespace loadtest</pre></div>
     </div>
     <p class="fin">
       TARGET RANGE — Mini Social Platform · FastAPI × Locust × PostgreSQL ·
-      詳細文件見 <a href="README.md">README.md</a>、<a href="locustfiles/README.md">locustfiles/README.md</a> 與 <a href="k8s/README.md">k8s/README.md</a> ·
+      詳細文件見 <a href="https://github.com/Tylerastro/sync-async-k8s-path#readme">README.md</a>、<a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/locustfiles/README.md">locustfiles/README.md</a> 與 <a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/k8s/README.md">k8s/README.md</a> ·
       API 文件 <span style="color:var(--muted)">http://localhost:8000/docs</span>
     </p>
   </div>

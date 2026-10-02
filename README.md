@@ -1,3 +1,31 @@
+# FastAPI sync vs async, measured under real load
+
+A load-testing lab that measures, rather than assumes, when `async def` beats `def` in FastAPI.
+Both paths use the same driver (psycopg3), the same SQLAlchemy `QueuePool` and a real PostgreSQL,
+so the only variable is `create_engine` vs `create_async_engine`. Locust drives it from
+CPU-pinned Docker Compose containers up to a local Kubernetes deployment.
+
+**[▶ Interactive walkthrough with an event-loop simulator](https://tylerastro.github.io/sync-async-k8s-path/)** · 中文說明在[下方](#壓測靶機--mini-social-platform)
+
+### Results
+
+All numbers trace back to raw Locust and `docker stats` output in [`results/`](results/).
+
+| Experiment | Result |
+| --- | --- |
+| sync vs async: 100 users, 100 ms query, pool = 100 | **async 512 RPS** (p50 200 ms) vs **sync 335 RPS** (p50 290 ms). FastAPI's 40-thread pool caps the sync path |
+| Same test with pool = 10 | Identical p95 (~1.27 s). When the connection pool is the bottleneck, async gains nothing |
+| Cost of the ORM | The async lead drops from ~2.5× with raw psycopg (931 vs 372 RPS) to ~1.5× with the ORM: row → object mapping is CPU work queued on a single event loop |
+| Pool sweep: 200 users, 50 ms query | pool 10 → 100: **167 → 642 RPS**, p95 1.4 s → 0.42 s. Past pool = 50 the target CPU saturates and the event loop becomes the bottleneck. p50 matches Little's Law |
+| Is the load generator the bottleneck? | Locust `HttpUser` 5,921 RPS vs `FastHttpUser` **24,762 RPS** with the same settings (4.2×) |
+| Single-pod breaking point | Holds 1,000 users. At 5,000: CPU 100%, memory at the 256 MiB limit, 3.23% HTTP 500, p95 = 30 s (SQLAlchemy pool timeout) |
+
+**Stack** · FastAPI · SQLAlchemy 2 (sync and async engines) · psycopg3 · PostgreSQL · Locust · Docker Compose with `cpuset` isolation · Kubernetes (OrbStack)
+
+**Next** · Stage 3: distributed Locust plus HPA, to test whether 3 pods can hold 3,000 users.
+
+---
+
 # 壓測靶機 — Mini Social Platform
 
 大流量壓測訓練（Locust x Async x K8s）的靶機（Target）服務。FastAPI + SQLAlchemy ORM + 真 PostgreSQL。

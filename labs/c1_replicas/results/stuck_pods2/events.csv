@@ -1,0 +1,28 @@
+first_ts,last_ts,count,type,reason,object,message
+1797451097.000,1797451097.000,1,Normal,SuccessfulCreate,ReplicaSet/db-5454b6986c,Created pod: db-5454b6986c-hkrq8
+1797451097.000,1797451097.000,1,Normal,ScalingReplicaSet,Deployment/db,Scaled up replica set db-5454b6986c from 0 to 1
+1797451097.563,1797451097.563,1,Normal,Scheduled,Pod/db-5454b6986c-hkrq8,Successfully assigned loadtest/db-5454b6986c-hkrq8 to orbstack
+1797451098.000,1797451098.000,1,Normal,Pulled,Pod/db-5454b6986c-hkrq8,"Container image ""postgres:17-alpine"" already present on machine and can be accessed by the pod"
+1797451098.000,1797451098.000,1,Normal,Created,Pod/db-5454b6986c-hkrq8,Container created
+1797451098.000,1797451098.000,1,Normal,Started,Pod/db-5454b6986c-hkrq8,Container started
+1797451098.000,1797451099.000,2,Warning,Unhealthy,Pod/db-5454b6986c-hkrq8,Readiness probe failed: 127.0.0.1:5432 - no response 
+1797451102.000,1797451265.000,4,Normal,Pulled,Pod/app-5b9cf49d7d-6z9kh,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797451102.000,1797451228.000,3,Normal,Pulled,Pod/app-5b9cf49d7d-p7j46,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797451102.000,1797451102.000,1,Normal,SuccessfulCreate,ReplicaSet/app-5b9cf49d7d,Created pod: app-5b9cf49d7d-p7j46
+1797451102.000,1797451102.000,1,Normal,SuccessfulCreate,ReplicaSet/app-5b9cf49d7d,Created pod: app-5b9cf49d7d-6z9kh
+1797451102.000,1797451102.000,1,Normal,ScalingReplicaSet,Deployment/app,Scaled up replica set app-5b9cf49d7d from 0 to 2
+1797451102.393,1797451102.393,1,Normal,Scheduled,Pod/app-5b9cf49d7d-p7j46,Successfully assigned loadtest/app-5b9cf49d7d-p7j46 to orbstack
+1797451102.395,1797451102.395,1,Normal,Scheduled,Pod/app-5b9cf49d7d-6z9kh,Successfully assigned loadtest/app-5b9cf49d7d-6z9kh to orbstack
+1797451103.000,1797451265.000,4,Normal,Created,Pod/app-5b9cf49d7d-6z9kh,Container created
+1797451103.000,1797451265.000,4,Normal,Started,Pod/app-5b9cf49d7d-6z9kh,Container started
+1797451103.000,1797451155.000,3,Warning,Unhealthy,Pod/app-5b9cf49d7d-6z9kh,"Readiness probe failed: Get ""http://192.168.194.32:8000/readyz"": dial tcp 192.168.194.32:8000: connect: connection refused"
+1797451103.000,1797451228.000,3,Normal,Created,Pod/app-5b9cf49d7d-p7j46,Container created
+1797451103.000,1797451228.000,3,Normal,Started,Pod/app-5b9cf49d7d-p7j46,Container started
+1797451103.000,1797451157.000,2,Warning,Unhealthy,Pod/app-5b9cf49d7d-p7j46,"Readiness probe failed: Get ""http://192.168.194.33:8000/readyz"": dial tcp 192.168.194.33:8000: connect: connection refused"
+1797451117.000,1797451221.000,17,Warning,Unhealthy,Pod/app-5b9cf49d7d-p7j46,"Readiness probe failed: Get ""http://192.168.194.33:8000/readyz"": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+1797451120.000,1797451187.000,15,Warning,Unhealthy,Pod/app-5b9cf49d7d-6z9kh,"Readiness probe failed: Get ""http://192.168.194.32:8000/readyz"": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+1797451124.000,1797451184.000,6,Warning,Unhealthy,Pod/app-5b9cf49d7d-6z9kh,"Liveness probe failed: Get ""http://192.168.194.32:8000/healthz"": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+1797451124.000,1797451214.000,6,Warning,Unhealthy,Pod/app-5b9cf49d7d-p7j46,"Liveness probe failed: Get ""http://192.168.194.33:8000/healthz"": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+1797451144.000,1797451254.000,3,Normal,Killing,Pod/app-5b9cf49d7d-6z9kh,"Container app failed liveness probe, will be restarted"
+1797451144.000,1797451214.000,2,Normal,Killing,Pod/app-5b9cf49d7d-p7j46,"Container app failed liveness probe, will be restarted"
+1797451154.000,1797451154.000,1,Warning,Unhealthy,Pod/app-5b9cf49d7d-6z9kh,"Readiness probe failed: Get ""http://192.168.194.32:8000/readyz"": read tcp 192.168.194.1:32872->192.168.194.32:8000: read: connection reset by peer"

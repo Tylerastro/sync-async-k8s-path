@@ -1,0 +1,14 @@
+first_ts,last_ts,count,type,reason,object,message
+1797446077.000,1797446077.000,1,Normal,SuccessfulCreate,ReplicaSet/db-5454b6986c,Created pod: db-5454b6986c-wvn5s
+1797446077.000,1797446077.000,1,Normal,ScalingReplicaSet,Deployment/db,Scaled up replica set db-5454b6986c from 0 to 1
+1797446077.854,1797446077.854,1,Normal,Scheduled,Pod/db-5454b6986c-wvn5s,Successfully assigned loadtest/db-5454b6986c-wvn5s to orbstack
+1797446078.000,1797446078.000,1,Normal,Pulled,Pod/db-5454b6986c-wvn5s,"Container image ""postgres:17-alpine"" already present on machine and can be accessed by the pod"
+1797446078.000,1797446078.000,1,Normal,Created,Pod/db-5454b6986c-wvn5s,Container created
+1797446078.000,1797446078.000,1,Normal,Started,Pod/db-5454b6986c-wvn5s,Container started
+1797446078.000,1797446079.000,2,Warning,Unhealthy,Pod/db-5454b6986c-wvn5s,Readiness probe failed: 127.0.0.1:5432 - no response 
+1797446086.000,1797446086.000,1,Normal,Pulled,Pod/app-7dcc9b55b4-gzr86,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797446086.000,1797446086.000,1,Normal,Created,Pod/app-7dcc9b55b4-gzr86,Container created
+1797446086.000,1797446086.000,1,Normal,Started,Pod/app-7dcc9b55b4-gzr86,Container started
+1797446086.000,1797446086.000,1,Normal,SuccessfulCreate,ReplicaSet/app-7dcc9b55b4,Created pod: app-7dcc9b55b4-gzr86
+1797446086.000,1797446086.000,1,Normal,ScalingReplicaSet,Deployment/app,Scaled up replica set app-7dcc9b55b4 from 0 to 1
+1797446086.178,1797446086.178,1,Normal,Scheduled,Pod/app-7dcc9b55b4-gzr86,Successfully assigned loadtest/app-7dcc9b55b4-gzr86 to orbstack

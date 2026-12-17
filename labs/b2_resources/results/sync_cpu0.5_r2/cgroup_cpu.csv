@@ -1,0 +1,3 @@
+ts,phase,pod,usage_usec,nr_periods,nr_throttled,throttled_usec,cpu_max
+1797446356.120,start,app-6bdfdfbd65-t2pkq,1245001,61,23,464134,50000 100000
+1797446388.727,end,app-6bdfdfbd65-t2pkq,16440955,373,326,6629555,50000 100000

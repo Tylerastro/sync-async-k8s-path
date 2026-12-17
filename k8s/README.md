@@ -1,295 +1,125 @@
-# 階段二（下）：本地 K8s 部署 Runbook
+# k8s/ — 課程走完的最終部署（runbook）
 
-> 環境：OrbStack 內建 K8s（context: orbstack）
-> 目標：把靶機 + DB 部上本地 K8s，用 host 上的 Locust 打它
-> 前置：compose 模式（階段二上）已完成、demo1~6 的 baseline 數據已記錄
+這個資料夾是 B1 → C3 一路加上來的最終狀態，內容和 [`labs/c3_hpa/manifests/`](../labs/c3_hpa/manifests/) 相同。
+每一步加了什麼、為什麼、數據是多少，看各 lab 的 README 與 [第 3 章](../course/03-kubernetes.md)、[第 4 章](../course/04-scale-out.md)。
 
----
+| 檔案 | 內容 | 從哪個 lab 開始 |
+| --- | --- | --- |
+| `namespace.yaml` | Namespace `loadtest` | B1 |
+| `secret.yaml` | `db-credentials`：PG 帳密（練習用；正式環境不要把 Secret 放進 git） | B2 |
+| `db.yaml` | init.sql 的 ConfigMap、PostgreSQL 的 Deployment（`max_connections=200`、emptyDir）與 Service | B1 |
+| `pgbouncer.yaml` | PgBouncer 1.26.1（transaction pooling、server 連線 150）的 Deployment 與 Service | C2 |
+| `app.yaml` | `app-config` ConfigMap（pool 50）、靶機 Deployment（經過 PgBouncer；requests = limits = 1 核、probes、RollingUpdate + preStop；replicas 交給 HPA）與 Service | B1–C3 |
+| `hpa.yaml` | HPA：CPU 目標 60%（of requests）、1 → 4 個 Pod | C3 |
+| `addons/metrics-server.yaml` | metrics-server v0.9.1（`kubectl top` 與 HPA 的資料來源），只多了 `--kubelet-insecure-tls` | C3 |
 
-## 一、前置條件確認
+app 經過 PgBouncer 連 PostgreSQL：Pod 數由 HPA 決定、會在 1–4 之間變動，直連時每個 engine 的 pool 只能用「200 ÷ ((maxReplicas + maxSurge) × 2 個 engine)」去切（上限 4 個 Pod 時是 20 條），
+pool 一小，Pod 就卡在連線池、CPU 上不去，HPA 看 CPU 也不會擴（C2、C3）。
 
-```bash
-# 確認 OrbStack K8s 已啟動，且 context 是 orbstack
-kubectl config current-context
-# 預期輸出：orbstack
+## 前置
 
-# 確認 K8s nodes 正常
-kubectl get nodes
-# 預期：一個 Node，STATUS Ready
-
-# 確認靶機 image 已在本地（compose build 建出來的）
-docker images loadtest-app
-# 預期輸出包含一行：loadtest-app   stage2   ...
-```
-
-**若上面沒有任何輸出**（image 還沒 build 過），先執行這步再繼續：
+1. OrbStack 設定裡打開 Kubernetes。這門課的數據在 VM 10 vCPU / 8 GB 下量的（compose.yaml 的 cpuset 用到第 7 號核心）。
+2. build 靶機 image。manifest 用 `imagePullPolicy: Never`，OrbStack 的 K8s 直接用本機 Docker 的 image，沒有 build 會是 `ErrImageNeverPull`。
 
 ```bash
-docker compose build app
+kubectl config get-contexts                         # 這門課只用 orbstack；以下指令都明確帶 --context
+kubectl --context orbstack get nodes                # 一個 Ready 的 node
+docker compose build app                            # 靶機 image：loadtest-app:stage2（OrbStack 的 K8s 直接用本機 image）
+docker compose down -v                              # compose 的靶機先關掉：兩邊不能同時吃 CPU
 ```
 
-> OrbStack 教學點：OrbStack 的 K8s 與 Docker daemon 共用同一個 containerd image store。
-> compose build 出來的 image 直接就在 K8s 可存取的地方，不需要推 registry。
-> 這就是為什麼 app.yaml 裡用 `imagePullPolicy: Never`。
-
----
-
-## 二、部署順序（apply 有先後依賴）
+## 部署
 
 ```bash
-# 1. 建立 namespace（其他所有資源都在這個 namespace 裡）
-kubectl apply -f k8s/namespace.yaml
-
-# 2. 部署 DB（ConfigMap + Secret + Deployment + Service 都在同一個 db.yaml）
-kubectl apply -f k8s/db.yaml
-
-# 3. 部署靶機（ConfigMap + Deployment + Service 都在同一個 app.yaml）
-kubectl apply -f k8s/app.yaml
+k() { kubectl --context orbstack "$@"; }      # 用函式而不是 K="kubectl ..." 變數：zsh 不會把變數拆成多個字
+k apply -f k8s/addons/metrics-server.yaml          # 裝一次就好（kube-system）
+k apply -f k8s/namespace.yaml                      # namespace 要先存在，其他檔案才 apply 得進去
+k apply -f k8s/secret.yaml -f k8s/db.yaml
+k -n loadtest rollout status deploy/db             # 等 PG 跑完 init.sql、readinessProbe 通過
+until k -n loadtest exec deploy/db -c postgres -- pg_isready -q -h db -U app -d social; do sleep 1; done
+                                                   # Pod Ready ≠ Service 連得到：endpoint 更新要一點時間（B1）
+k apply -f k8s/pgbouncer.yaml
+k -n loadtest rollout status deploy/pgbouncer
+k apply -f k8s/app.yaml -f k8s/hpa.yaml
+k -n loadtest rollout status deploy/app
+k -n loadtest get pods,svc,hpa
 ```
 
-或一次 apply 整個目錄（K8s 會自己處理順序，但 namespace 要先存在）：
+先 DB、再 PgBouncer、最後 app：app 啟動時會把連線池開滿，後面的東西還沒好就會連不上、重啟。
+
+## 確認
 
 ```bash
-kubectl apply -f k8s/namespace.yaml
-kubectl apply -f k8s/
+k -n loadtest exec deploy/app -c app -- printenv DB_POOL_SIZE        # 旋鈕真的生效了嗎（50）
+k -n loadtest exec deploy/db -- wget -qO- http://app:8000/readyz      # 從叢集內走 Service 打靶機
+k top pods -n loadtest                                                # metrics-server 裝好後要等它收到第一批數據
+k -n loadtest exec deploy/db -c postgres -- env PGPASSWORD=app psql -h pgbouncer -U app -d pgbouncer -c "SHOW POOLS"
 ```
 
----
+`PGPASSWORD=app` 是這個練習環境 `secret.yaml` 裡的值；正式環境從 Secret 讀，不要寫在指令裡。
 
-## 三、驗證：確認所有東西都起來了
+## 壓測
 
-### 3-1. 看 Pod 狀態
+Locust 跑在 compose 的 locust 容器（cpuset 4-7），打 Service 的 ClusterIP：
 
 ```bash
-kubectl get pods -n loadtest -w
-# -w (watch)：即時更新，看 Pod 從 Pending → Init → Running → Ready
+IP=$(k -n loadtest get svc app -o jsonpath='{.spec.clusterIP}')
+docker compose run --rm --no-deps locust -f /mnt/labs/c3_hpa/locustfile.py SocialUser \
+  --host http://$IP:8000 --headless
 ```
 
-預期輸出（約 30~60 秒後）：
+幾百個 users 時，打 DNS 名稱 `http://app.loadtest.svc.cluster.local:8000` 也可以。上千條新連線時，compose 容器查叢集 DNS 實測每次要 4 秒，攻擊端會先卡住（[C3](../labs/c3_hpa/#第一次查-dns-卡住)）。再往上，Locust 容器的本機 port 會用完（`OSError(99)`），`compose.yaml` 的 locust 服務已經放寬 port 範圍、打開 `tcp_tw_reuse`（[C3](../labs/c3_hpa/#第二次本機-port-用完)）。
 
-```
-NAME                   READY   STATUS    RESTARTS   AGE
-app-xxxxxxxxx-xxxxx    1/1     Running   0          60s
-db-xxxxxxxxxx-xxxxx    1/1     Running   0          90s
-```
-
-如果 Pod 卡住，看原因：
+或用 labkit 一次跑完一個 lab（自動部署、驗證旋鈕、每秒記錄 Pod 狀態、收 log）：
 
 ```bash
-kubectl describe pod -n loadtest -l app=db   # 看 DB Pod 的事件
-kubectl describe pod -n loadtest -l app=app  # 看 App Pod 的事件
-kubectl logs -n loadtest -l app=db           # 看 DB 的 stdout log
-kubectl logs -n loadtest -l app=app          # 看 App 的 stdout log
+uv run python -m labkit run  c3_hpa
+uv run python -m labkit plot c3_hpa
 ```
 
-### 3-2. 看 Service 和 EXTERNAL-IP
+壓測期間另開 terminal：
 
 ```bash
-kubectl get svc -n loadtest
+k -n loadtest get hpa app -w                       # TARGETS = 目前使用率 / 目標
+k -n loadtest get pods -w
+k -n loadtest get events -w
 ```
 
-預期輸出：
-
-```
-NAME   TYPE           CLUSTER-IP      EXTERNAL-IP     PORT(S)          AGE
-app    LoadBalancer   10.96.xxx.xxx   <EXTERNAL-IP>   8000:3xxxx/TCP   60s
-db     ClusterIP      10.96.xxx.xxx   <none>          5432/TCP         90s
-```
-
-DB Service 是 ClusterIP（叢集內用，沒有 EXTERNAL-IP，正確）。
-App Service 是 LoadBalancer（OrbStack 會分配 EXTERNAL-IP）。
-
-### 3-3. 打 /healthz 確認靶機活著
+## 改設定
 
 ```bash
-# 取得 EXTERNAL-IP（OrbStack LoadBalancer）
-APP_IP=$(kubectl get svc app -n loadtest -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
-echo "靶機 IP: $APP_IP"
-
-curl http://$APP_IP:8000/healthz
-# 預期：{"status":"ok"}
-
-curl http://$APP_IP:8000/readyz
-# 預期：{"status":"ready"}
-
-curl http://$APP_IP:8000/docs
-# 或在瀏覽器打開 http://<EXTERNAL-IP>:8000/docs 看 Swagger UI
+# 改 pool：改 ConfigMap 不會自動生效（env 只在容器啟動時讀一次），要重建 Pod
+k -n loadtest patch configmap app-config -p '{"data":{"DB_POOL_SIZE":"10"}}'
+k -n loadtest rollout restart deploy/app
 ```
 
-> 如果 OrbStack 還沒分配 EXTERNAL-IP（Pending 狀態），改用 port-forward：
-> ```bash
-> kubectl port-forward -n loadtest svc/app 8000:8000
-> # 然後 curl http://localhost:8000/healthz
-> ```
+`patch` 是臨時的：下次 `kubectl apply -f k8s/app.yaml` 會蓋回檔案裡的值。要長期改，改檔案再 apply。
 
----
+改 pool、maxReplicas 或 PgBouncer 之前先算連線預算（[第 4 章](../course/04-scale-out.md#連線預算)）：
 
-## 四、用 host 上的 Locust 打 K8s 靶機
+```
+app → PgBouncer：(maxReplicas + maxSurge) × workers × engine 數 × (pool_size + max_overflow) ≤ MAX_CLIENT_CONN
+                 (4 + 1) × 1 × 2 × (50 + 0) = 500 ≤ 1000
+PgBouncer → PG： DEFAULT_POOL_SIZE ≤ max_connections − 保留連線
+                 150 ≤ 200 − 50
+                 DEFAULT_POOL_SIZE ≥ 尖峰 RPS × 每個交易佔住連線的時間
+```
 
-Locust 在 host 上跑（不進 K8s），直接打 LoadBalancer 的 EXTERNAL-IP：
+## 出問題時
+
+| 症狀 | 先看 |
+| --- | --- |
+| Pod `CrashLoopBackOff` | `k -n loadtest logs <pod> --previous`：`too many clients already` = 連線預算爆了（B4、C1）；`no such database` = PgBouncer 設定錯（C2 的 `DB_PORT` 坑） |
+| p95 高、CPU 低、HPA 不擴 | PgBouncer `SHOW POOLS` 的 `cl_waiting`：在等 server 連線（C2、C3） |
+| Pod `Running` 但 `0/1 Ready` | `k -n loadtest describe pod <pod>` 的 Events：readinessProbe 為什麼失敗 |
+| RESTARTS 一直加 | `describe` 裡的 `Last State`：`OOMKilled`（記憶體上限）還是 liveness 失敗（B3） |
+| rollout 一直不結束 | `k -n loadtest rollout status deploy/app`、新 Pod 的 log；`rollout undo` 回上一版 |
+| HPA 的 TARGETS 是 `<unknown>` | metrics-server 沒裝或還沒收到數據：`k top pods -n loadtest` |
+| `ErrImageNeverPull` | image 不在本機：`docker compose build app` |
+
+## 收拾
 
 ```bash
-# 取得靶機 IP（只需要執行一次）
-APP_IP=$(kubectl get svc app -n loadtest -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
-
-# 啟動 Locust Web UI，指向 K8s 靶機（host 上用 uv run，repo 慣例）
-uv run locust -f locustfiles/demo1_basics.py --host http://$APP_IP:8000 --class-picker
-
-# 或 headless 一次跑（對齊 compose 的 headless 指令格式）
-uv run locust -f locustfiles/demo4_sync_vs_async_db.py \
-  --host http://$APP_IP:8000 \
-  --headless -u 50 -r 10 -t 60s
+k delete namespace loadtest                         # 全部刪掉（DB 是 emptyDir，資料跟著消失）
+k delete -f k8s/addons/metrics-server.yaml          # 要的話
 ```
-
-換 demo 腳本：直接換 `-f` 的參數即可，不需要重新部署靶機。
-
----
-
-## 五、監控 K8s Pod 資源用量（對照 docker stats）
-
-```bash
-# 即時 CPU / Memory 用量（對應 compose 模式的 docker stats）
-kubectl top pod -n loadtest
-
-# 持續觀察（-w 不支援 top，用 watch 指令替代）
-watch kubectl top pod -n loadtest
-```
-
-看 Deployment 的滾動更新狀態：
-
-```bash
-kubectl rollout status deployment/app -n loadtest
-```
-
----
-
-## 六、實驗旋鈕：改 DB_POOL_SIZE（demo5 式實驗）
-
-K8s 模式的旋鈕操作方式：
-
-```bash
-# 把 pool 從 5 調到 100（不需要重 build image）
-kubectl patch configmap app-config -n loadtest \
-  --patch '{"data":{"DB_POOL_SIZE":"100"}}'
-
-# 讓 app Deployment 滾動重啟，讓新的 env 值生效
-kubectl rollout restart deployment/app -n loadtest
-
-# 等新 Pod 就緒
-kubectl rollout status deployment/app -n loadtest
-
-# 確認新 pool 大小已生效（看 Pod 環境變數）
-kubectl exec -n loadtest deploy/app -- env | grep DB_POOL_SIZE
-```
-
-> ⚠️ 兩個真實踩過的坑：
-> 1. **patch 會被 apply 蓋掉**：`kubectl patch` 是 imperative 的暫時操作，
->    下次 `kubectl apply -f k8s/app.yaml` 會把 ConfigMap 蓋回宣告的 "5"。
->    實驗完想保留設定，就改 app.yaml 裡的值再 apply（declarative 才是真相）。
-> 2. **pool=100 時一個 Pod 就吃滿 PG 連線預算**（sync + async 兩個 engine 各開
->    pool=100，見根目錄 README「兩個 SQLAlchemy Engine」章節；100×2 = 200 = max_connections）。
->    app Deployment 因此用 `Recreate` 策略 —— RollingUpdate 新舊並存需要雙倍連線，
->    新 Pod 會撞 `FATAL: sorry, too many clients already` 然後 rollout 死鎖
->    （完整教學註解見 app.yaml 的 strategy 段落）。
-> 3. **改 ConfigMap 不會自動生效**：`configMapKeyRef` 的 env 只在容器啟動時讀一次。
->    apply 改了 ConfigMap 但 Deployment 模板沒變 → 不觸發 rollout → 跑著的 Pod
->    還拿著舊值。必須 `kubectl rollout restart` 才收斂 —— 驗證方式就是上面的
->    `kubectl exec ... env | grep DB_POOL_SIZE`。
-
-改回來：
-
-```bash
-kubectl patch configmap app-config -n loadtest \
-  --patch '{"data":{"DB_POOL_SIZE":"5"}}'
-kubectl rollout restart deployment/app -n loadtest
-```
-
----
-
-## 七、單 Pod K8s Baseline vs Compose Baseline 對比實驗
-
-> 壓注：K8s 的靶機（單 Pod）vs compose 的靶機，相同 demo4 腳本（100 users, delay_ms=100, pool=100），
-> RPS 和 p95 應該接近，差異主要來自 CPU 調度機制不同（cpuset vs CFS quota）。
-
-### 押注 → 跑 → 對答案的節奏
-
-| 步驟 | Compose 模式 | K8s 模式 |
-|------|-------------|---------|
-| 靶機限制 | cpuset "2,3"（鎖死核心 2、3） | cpu limit "2"（CFS quota，可跨核） |
-| 攻擊機 | compose 內的 locust container，cpuset "4-7" | host 上的 locust，沒有 cpuset |
-| 打法 | `docker compose run --rm locust -f /mnt/locust/demo4...` | `uv run locust -f locustfiles/demo4... --host http://$APP_IP:8000` |
-| 監控 | `docker stats` | `kubectl top pod -n loadtest` |
-
-**在跑之前，先押注：**
-1. K8s 模式的 async RPS 會比 compose 模式高還是低？為什麼？
-2. p95 latency 會比 compose 模式高還是低？
-3. DB 的 CPU 用量會佔多少？（K8s 下 DB 和 App 可能搶同一顆核心）
-
-**跑完記錄，對答案：**
-- 如果 K8s RPS 明顯低於 compose：很可能是 CPU scheduling 差異（沒有 cpuset 隔離）
-- 如果 RPS 接近：說明 CFS quota 在這個壓力下跟 cpuset 行為差不多
-
-> ✅ 已驗證數據（2026-06-05，AsyncPostsUser 100 users / delay_ms=100 / pool=100 / 60s）
->
-> | 模式 | RPS | p50 | p95 | 靶機 CPU |
-> | --- | --- | --- | --- | --- |
-> | compose（cpuset 隔離，容器內攻擊） | 512 | 200ms | N/A | N/A |
-> | K8s 單 Pod（CFS quota，host 攻擊） | 440 | 180ms | 450ms | 648m |
->
-> 對答案：RPS 低 ~14%、p50 反而略好 —— 差異來自「攻擊機在 host 上與 VM 共擠」
-> + kube-proxy/LoadBalancer 多一跳 + CFS quota 無核心隔離。
-> 量級一致 → 單 Pod K8s baseline 成立，階段三從這裡起跳。
->
-> 註：compose 的 p95/CPU 當初未記錄（N/A），「p95 押注」留待補測對答案；
-> 648m = 0.648 vCPU（K8s 的 millicpu 單位）—— 已超過 requests 500m、離 limit 2000m 還遠。
-
-這個對比是階段三（多 Pod + HPA）的起點：知道單 Pod K8s 的 baseline，
-才能評估加 replicas 後 scale-out 的效益。
-
----
-
-## 八、清理
-
-```bash
-# 刪掉所有資源（namespace 下的全部 K8s 物件）
-kubectl delete namespace loadtest
-
-# 或只刪 app / db，保留 namespace（下次 apply 更快）
-kubectl delete -f k8s/app.yaml
-kubectl delete -f k8s/db.yaml
-```
-
-> 注意：DB 用 emptyDir（沒有 PVC），Pod 刪掉資料就沒了，
-> 下次 `kubectl apply -f k8s/db.yaml` 重新部署時 init.sql 會重新執行，
-> 資料回到 50 users / 200 posts 的 seed 狀態——和 compose 的行為一致。
-
----
-
-## 附錄：K8s 檔案結構說明
-
-```
-k8s/
-├── namespace.yaml   # loadtest namespace（先 apply）
-├── db.yaml          # ConfigMap（init.sql）+ Secret（帳密）
-│                    # + Deployment（postgres）+ Service（ClusterIP）
-├── app.yaml         # ConfigMap（DB_POOL_SIZE）
-│                    # + Deployment（靶機）+ Service（LoadBalancer）
-└── README.md        # 本文件
-```
-
-各資源的依賴關係：
-
-```
-namespace.yaml
-    └── db.yaml（ConfigMap → Secret → Deployment → Service）
-            └── app.yaml（ConfigMap → Deployment（refs db Service DNS）→ Service）
-```
-
----
-
-## 下一步（階段三）
-
-- [ ] 加 `replicas: 3`，觀察 pool starvation 如何隨 Pod 數變化
-- [ ] 加 HPA（基於 CPU 使用率自動擴縮）
-- [ ] 把 Locust 也上 K8s（Master-Worker 分散式壓測）
-- [ ] 加 Prometheus + Grafana 觀測（`kubectl top` 只是起點）

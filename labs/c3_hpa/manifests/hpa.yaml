@@ -1,0 +1,46 @@
+# HorizontalPodAutoscaler：依 CPU 使用率自動調整 Deployment/app 的 replicas。
+#
+# 怎麼算：desired = ceil(目前 Pod 數 × 目前平均使用率 ÷ 目標使用率)
+#   「使用率」= Pod 的 CPU 用量 ÷ Pod 的 CPU requests（不是 limits）。requests 1 核、目標 60% = 平均 0.6 核，加上容忍度（見下）要超過 0.66 核才加 Pod。
+# 資料從哪來：metrics-server（k8s/addons/metrics-server.yaml）每 15 秒向 kubelet 收一次 CPU；
+#   HPA 控制器每 15 秒算一次。所以從流量上來到 HPA 做決定，本來就有幾十秒的延遲（見 README 的拆解）。
+# 容忍度：使用率 ÷ 目標在 0.9–1.1 之間時不動作（kube-controller-manager 的預設 10%，這個檔案裡沒有欄位可調）。
+#   目標 60% → 平均要超過 66% 才會擴。C3 實測：HPA 看到 66% 的 30 秒內沒有動作，67% 才擴到 2。
+#
+# 它只看 CPU：請求卡在連線池、在等資料庫時 CPU 很低，HPA 會覺得「很閒」—— 見 hpa_pool5 那一輪。
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: app
+  namespace: loadtest
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: app
+  minReplicas: 1
+  maxReplicas: 4                       # 上限由連線預算決定，不是由節點有幾顆核心決定
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60       # 留 40% 餘裕：新 Pod 起來之前，現有的 Pod 還得撐住
+  behavior:                            # 下面全是預設值，寫出來才知道 HPA 擴得多快、縮得多慢
+    scaleUp:
+      stabilizationWindowSeconds: 0    # 要擴就立刻擴
+      selectPolicy: Max                # 兩條規則取允許變動較大的那條
+      policies:
+        - type: Percent
+          value: 100                   # 每 15 秒最多翻倍
+          periodSeconds: 15
+        - type: Pods
+          value: 4                     # 或每 15 秒最多加 4 個
+          periodSeconds: 15
+    scaleDown:
+      stabilizationWindowSeconds: 300  # 縮之前要「連續 5 分鐘都覺得可以縮」，避免流量一波動就來回擴縮
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 15

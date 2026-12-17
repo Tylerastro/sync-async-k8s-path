@@ -1,0 +1,9 @@
+# labs/c2_pgbouncer/prepare_probe.py 的輸出（2026-12-17 03:22 CST）
+# 條件：psycopg 3.3.4 libpq 180000, PgBouncer 1.26.1 transaction pooling, max_prepared_statements = 200
+# 計數 -1 = B 的情況不讀計數（已 prepare 後計數器會移除這句）
+== 直連 PostgreSQL
+  A：借 → 執行 1 次 → 還，重複 10 次：psycopg 計數 0、已 prepare=False、server 上的 prepared statement=[]
+  B：同一個交易裡執行 8 次：psycopg 計數 -1、已 prepare=True、server 上的 prepared statement=['_pg3_0']
+== 經過 PgBouncer
+  A：借 → 執行 1 次 → 還，重複 10 次：psycopg 計數 0、已 prepare=False、server 上的 prepared statement=[]
+  B：同一個交易裡執行 8 次：psycopg 計數 -1、已 prepare=True、server 上的 prepared statement=['PGBOUNCER_3']

@@ -1,0 +1,89 @@
+{
+  "context": "orbstack",
+  "namespace": "loadtest",
+  "deploy_started_ts": 1797449734.975,
+  "apply_db_s": 8.2,
+  "apply_app_s": 32.4,
+  "env_source": {
+    "DB_POOL_SIZE": "ConfigMap/app-config.DB_POOL_SIZE",
+    "THREADPOOL_SIZE": "ConfigMap/app-config.THREADPOOL_SIZE"
+  },
+  "pods": [
+    {
+      "pod": "app-5b9cf49d7d-4svnv",
+      "node": "orbstack",
+      "ready": false,
+      "serving": false,
+      "env": {},
+      "limits": {
+        "cpu": "1",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "1",
+        "memory": "128Mi"
+      },
+      "args": []
+    },
+    {
+      "pod": "app-5b9cf49d7d-5pvl5",
+      "node": "orbstack",
+      "ready": true,
+      "serving": true,
+      "env": {
+        "DB_POOL_SIZE": "30",
+        "THREADPOOL_SIZE": "40"
+      },
+      "limits": {
+        "cpu": "1",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "1",
+        "memory": "128Mi"
+      },
+      "args": []
+    },
+    {
+      "pod": "app-5b9cf49d7d-p4hgd",
+      "node": "orbstack",
+      "ready": true,
+      "serving": true,
+      "env": {
+        "DB_POOL_SIZE": "30",
+        "THREADPOOL_SIZE": "40"
+      },
+      "limits": {
+        "cpu": "1",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "1",
+        "memory": "128Mi"
+      },
+      "args": []
+    },
+    {
+      "pod": "app-5b9cf49d7d-rwnlm",
+      "node": "orbstack",
+      "ready": true,
+      "serving": true,
+      "env": {
+        "DB_POOL_SIZE": "30",
+        "THREADPOOL_SIZE": "40"
+      },
+      "limits": {
+        "cpu": "1",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "1",
+        "memory": "128Mi"
+      },
+      "args": []
+    }
+  ],
+  "warnings": [
+    "刻意不等全部 Ready：3/4 個 Pod 在服務"
+  ]
+}

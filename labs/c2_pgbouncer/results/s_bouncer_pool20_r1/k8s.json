@@ -1,0 +1,92 @@
+{
+  "context": "orbstack",
+  "namespace": "loadtest",
+  "deploy_started_ts": 1797450156.532,
+  "apply_db_s": 8.2,
+  "apply_app_s": 15.1,
+  "env_source": {
+    "DB_POOL_SIZE": "ConfigMap/app-config.DB_POOL_SIZE",
+    "THREADPOOL_SIZE": "ConfigMap/app-config.THREADPOOL_SIZE",
+    "pgbouncer.DEFAULT_POOL_SIZE": "env",
+    "pgbouncer.MAX_PREPARED_STATEMENTS": "env"
+  },
+  "pods": [
+    {
+      "pod": "app-f49fc7575-2ntf5",
+      "node": "orbstack",
+      "ready": true,
+      "serving": true,
+      "env": {
+        "DB_POOL_SIZE": "20",
+        "THREADPOOL_SIZE": "40"
+      },
+      "limits": {
+        "cpu": "1",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "1",
+        "memory": "128Mi"
+      },
+      "args": []
+    },
+    {
+      "pod": "app-f49fc7575-4xkrk",
+      "node": "orbstack",
+      "ready": true,
+      "serving": true,
+      "env": {
+        "DB_POOL_SIZE": "20",
+        "THREADPOOL_SIZE": "40"
+      },
+      "limits": {
+        "cpu": "1",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "1",
+        "memory": "128Mi"
+      },
+      "args": []
+    },
+    {
+      "pod": "app-f49fc7575-5zbdv",
+      "node": "orbstack",
+      "ready": true,
+      "serving": true,
+      "env": {
+        "DB_POOL_SIZE": "20",
+        "THREADPOOL_SIZE": "40"
+      },
+      "limits": {
+        "cpu": "1",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "1",
+        "memory": "128Mi"
+      },
+      "args": []
+    },
+    {
+      "pod": "app-f49fc7575-gcgjx",
+      "node": "orbstack",
+      "ready": true,
+      "serving": true,
+      "env": {
+        "DB_POOL_SIZE": "20",
+        "THREADPOOL_SIZE": "40"
+      },
+      "limits": {
+        "cpu": "1",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "1",
+        "memory": "128Mi"
+      },
+      "args": []
+    }
+  ],
+  "warnings": []
+}

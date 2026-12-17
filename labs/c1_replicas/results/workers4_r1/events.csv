@@ -1,0 +1,15 @@
+first_ts,last_ts,count,type,reason,object,message
+1797449315.000,1797449315.000,1,Normal,SuccessfulCreate,ReplicaSet/db-5454b6986c,Created pod: db-5454b6986c-wxkds
+1797449315.000,1797449315.000,1,Normal,ScalingReplicaSet,Deployment/db,Scaled up replica set db-5454b6986c from 0 to 1
+1797449315.545,1797449315.545,1,Normal,Scheduled,Pod/db-5454b6986c-wxkds,Successfully assigned loadtest/db-5454b6986c-wxkds to orbstack
+1797449316.000,1797449316.000,1,Normal,Pulled,Pod/db-5454b6986c-wxkds,"Container image ""postgres:17-alpine"" already present on machine and can be accessed by the pod"
+1797449316.000,1797449316.000,1,Normal,Created,Pod/db-5454b6986c-wxkds,Container created
+1797449316.000,1797449316.000,1,Normal,Started,Pod/db-5454b6986c-wxkds,Container started
+1797449316.000,1797449317.000,2,Warning,Unhealthy,Pod/db-5454b6986c-wxkds,Readiness probe failed: 127.0.0.1:5432 - no response 
+1797449324.000,1797449324.000,1,Normal,SuccessfulCreate,ReplicaSet/app-6766b65bbb,Created pod: app-6766b65bbb-czxw7
+1797449324.000,1797449324.000,1,Normal,ScalingReplicaSet,Deployment/app,Scaled up replica set app-6766b65bbb from 0 to 1
+1797449324.966,1797449324.966,1,Normal,Scheduled,Pod/app-6766b65bbb-czxw7,Successfully assigned loadtest/app-6766b65bbb-czxw7 to orbstack
+1797449325.000,1797449325.000,1,Normal,Pulled,Pod/app-6766b65bbb-czxw7,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797449325.000,1797449325.000,1,Normal,Created,Pod/app-6766b65bbb-czxw7,Container created
+1797449325.000,1797449325.000,1,Normal,Started,Pod/app-6766b65bbb-czxw7,Container started
+1797449325.000,1797449325.000,1,Warning,Unhealthy,Pod/app-6766b65bbb-czxw7,"Readiness probe failed: Get ""http://192.168.194.53:8000/readyz"": dial tcp 192.168.194.53:8000: connect: connection refused"

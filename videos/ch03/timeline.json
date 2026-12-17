@@ -1,0 +1,107 @@
+{
+  "chapter": "ch03",
+  "title": "第 3 章　搬上 Kubernetes：同一台靶機、新的規則",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "source": "estimate",
+  "duration": 229.0667,
+  "segments": [
+    {
+      "id": "hook",
+      "start": 0.0,
+      "end": 11.5333,
+      "speech_start": 0.4,
+      "speech_end": 10.75,
+      "audio": null
+    },
+    {
+      "id": "objects",
+      "start": 11.5333,
+      "end": 30.4333,
+      "speech_start": 11.9333,
+      "speech_end": 29.633,
+      "audio": null
+    },
+    {
+      "id": "b1",
+      "start": 30.4333,
+      "end": 46.1333,
+      "speech_start": 30.8333,
+      "speech_end": 45.333,
+      "audio": null
+    },
+    {
+      "id": "b2_mech",
+      "start": 46.1333,
+      "end": 63.8,
+      "speech_start": 46.5333,
+      "speech_end": 62.983,
+      "audio": null
+    },
+    {
+      "id": "b2_result",
+      "start": 63.8,
+      "end": 91.5333,
+      "speech_start": 64.2,
+      "speech_end": 90.75,
+      "audio": null
+    },
+    {
+      "id": "b3_mech",
+      "start": 91.5333,
+      "end": 105.5333,
+      "speech_start": 91.9333,
+      "speech_end": 103.433,
+      "audio": null
+    },
+    {
+      "id": "b3_result",
+      "start": 105.5333,
+      "end": 128.0,
+      "speech_start": 105.9333,
+      "speech_end": 127.183,
+      "audio": null
+    },
+    {
+      "id": "b3_keepalive",
+      "start": 128.0,
+      "end": 146.1333,
+      "speech_start": 128.4,
+      "speech_end": 145.35,
+      "audio": null
+    },
+    {
+      "id": "b4_mech",
+      "start": 146.1333,
+      "end": 162.1333,
+      "speech_start": 146.5333,
+      "speech_end": 159.083,
+      "audio": null
+    },
+    {
+      "id": "b4_result",
+      "start": 162.1333,
+      "end": 192.2667,
+      "speech_start": 162.5333,
+      "speech_end": 191.483,
+      "audio": null
+    },
+    {
+      "id": "b4_budget",
+      "start": 192.2667,
+      "end": 216.0,
+      "speech_start": 192.6667,
+      "speech_end": 215.217,
+      "audio": null
+    },
+    {
+      "id": "next",
+      "start": 216.0,
+      "end": 229.0667,
+      "speech_start": 216.4,
+      "speech_end": 228.25,
+      "audio": null
+    }
+  ]
+}

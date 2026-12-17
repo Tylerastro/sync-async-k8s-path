@@ -1,0 +1,20 @@
+first_ts,last_ts,count,type,reason,object,message
+1797446395.000,1797446395.000,1,Normal,Pulled,Pod/db-5454b6986c-ccs7q,"Container image ""postgres:17-alpine"" already present on machine and can be accessed by the pod"
+1797446395.000,1797446395.000,1,Normal,Created,Pod/db-5454b6986c-ccs7q,Container created
+1797446395.000,1797446395.000,1,Normal,Started,Pod/db-5454b6986c-ccs7q,Container started
+1797446395.000,1797446397.000,2,Warning,Unhealthy,Pod/db-5454b6986c-ccs7q,Readiness probe failed: 127.0.0.1:5432 - no response 
+1797446395.000,1797446395.000,1,Normal,SuccessfulCreate,ReplicaSet/db-5454b6986c,Created pod: db-5454b6986c-ccs7q
+1797446395.000,1797446395.000,1,Normal,ScalingReplicaSet,Deployment/db,Scaled up replica set db-5454b6986c from 0 to 1
+1797446395.361,1797446395.361,1,Normal,Scheduled,Pod/db-5454b6986c-ccs7q,Successfully assigned loadtest/db-5454b6986c-ccs7q to orbstack
+1797446400.000,1797446546.000,5,Normal,Pulled,Pod/app-6bf658d4c5-glgwn,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797446400.000,1797446546.000,5,Normal,Created,Pod/app-6bf658d4c5-glgwn,Container created
+1797446400.000,1797446546.000,5,Normal,Started,Pod/app-6bf658d4c5-glgwn,Container started
+1797446400.000,1797446474.000,4,Warning,Unhealthy,Pod/app-6bf658d4c5-glgwn,"Readiness probe failed: Get ""http://192.168.194.59:8000/readyz"": dial tcp 192.168.194.59:8000: connect: connection refused"
+1797446400.000,1797446400.000,1,Normal,SuccessfulCreate,ReplicaSet/app-6bf658d4c5,Created pod: app-6bf658d4c5-glgwn
+1797446400.000,1797446400.000,1,Normal,ScalingReplicaSet,Deployment/app,Scaled up replica set app-6bf658d4c5 from 0 to 1
+1797446400.348,1797446400.348,1,Normal,Scheduled,Pod/app-6bf658d4c5-glgwn,Successfully assigned loadtest/app-6bf658d4c5-glgwn to orbstack
+1797446422.000,1797446482.000,7,Warning,Unhealthy,Pod/app-6bf658d4c5-glgwn,"Liveness probe failed: Get ""http://192.168.194.59:8000/healthz"": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+1797446423.000,1797446483.000,12,Warning,Unhealthy,Pod/app-6bf658d4c5-glgwn,"Readiness probe failed: Get ""http://192.168.194.59:8000/readyz"": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+1797446442.000,1797446542.000,4,Normal,Killing,Pod/app-6bf658d4c5-glgwn,"Container app failed liveness probe, will be restarted"
+1797446448.000,1797446448.000,1,Warning,Unhealthy,Pod/app-6bf658d4c5-glgwn,"Readiness probe failed: Get ""http://192.168.194.59:8000/readyz"": read tcp 192.168.194.1:60240->192.168.194.59:8000: read: connection reset by peer"
+1797446474.000,1797446474.000,1,Warning,Unhealthy,Pod/app-6bf658d4c5-glgwn,"Readiness probe failed: Get ""http://192.168.194.59:8000/readyz"": read tcp 192.168.194.1:34986->192.168.194.59:8000: read: connection reset by peer"

@@ -1,0 +1,115 @@
+{
+  "chapter": "ch01",
+  "title": "第 1 章　sync vs async 到底差在哪",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "source": "estimate",
+  "duration": 214.9667,
+  "segments": [
+    {
+      "id": "hook",
+      "start": 0.0,
+      "end": 9.0,
+      "speech_start": 0.4,
+      "speech_end": 8.05,
+      "audio": null
+    },
+    {
+      "id": "sync_path",
+      "start": 9.0,
+      "end": 23.0,
+      "speech_start": 9.4,
+      "speech_end": 22.15,
+      "audio": null
+    },
+    {
+      "id": "sync_queue",
+      "start": 23.0,
+      "end": 35.0,
+      "speech_start": 23.4,
+      "speech_end": 33.0,
+      "audio": null
+    },
+    {
+      "id": "async_path",
+      "start": 35.0,
+      "end": 50.4667,
+      "speech_start": 35.4,
+      "speech_end": 49.65,
+      "audio": null
+    },
+    {
+      "id": "async_limit",
+      "start": 50.4667,
+      "end": 61.4667,
+      "speech_start": 50.8667,
+      "speech_end": 59.717,
+      "audio": null
+    },
+    {
+      "id": "a3_block",
+      "start": 61.4667,
+      "end": 75.4667,
+      "speech_start": 61.8667,
+      "speech_end": 73.717,
+      "audio": null
+    },
+    {
+      "id": "a3_data",
+      "start": 75.4667,
+      "end": 103.0,
+      "speech_start": 75.8667,
+      "speech_end": 102.217,
+      "audio": null
+    },
+    {
+      "id": "a4_setup",
+      "start": 103.0,
+      "end": 112.5333,
+      "speech_start": 103.4,
+      "speech_end": 111.75,
+      "audio": null
+    },
+    {
+      "id": "a4_result",
+      "start": 112.5333,
+      "end": 135.3667,
+      "speech_start": 112.9333,
+      "speech_end": 134.583,
+      "audio": null
+    },
+    {
+      "id": "a4_ceiling",
+      "start": 135.3667,
+      "end": 147.6667,
+      "speech_start": 135.7667,
+      "speech_end": 146.867,
+      "audio": null
+    },
+    {
+      "id": "a6_result",
+      "start": 147.6667,
+      "end": 164.1667,
+      "speech_start": 148.0667,
+      "speech_end": 163.367,
+      "audio": null
+    },
+    {
+      "id": "a6_why",
+      "start": 164.1667,
+      "end": 193.2333,
+      "speech_start": 164.5667,
+      "speech_end": 192.417,
+      "audio": null
+    },
+    {
+      "id": "takeaway",
+      "start": 193.2333,
+      "end": 214.9667,
+      "speech_start": 193.6333,
+      "speech_end": 214.183,
+      "audio": null
+    }
+  ]
+}

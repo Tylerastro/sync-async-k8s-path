@@ -1,0 +1,87 @@
+# 靶機（FastAPI）。B2 把設定從 Deployment 裡拆出來：
+#   - 可調的旋鈕（pool、threadpool）→ ConfigMap app-config
+#   - 帳密 → Secret db-credentials（secret.yaml），DATABASE_URL 由它組出來
+#   - resources 分成 requests（排程用的保證量）與 limits（硬上限）
+#
+# 改了 ConfigMap 之後 Pod 不會自己變：env 只在容器「啟動時」讀一次。
+# 要讓新值生效，得重建 Pod：kubectl -n loadtest rollout restart deploy/app
+#
+# ConfigMap：Deployment 之外的設定檔。同一份 Deployment YAML 可以配不同環境的 ConfigMap。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: loadtest
+data:
+  DB_POOL_SIZE: "50"
+  THREADPOOL_SIZE: "40"
+---
+# image 從哪來：OrbStack 的 K8s 和 Docker 共用同一個 image store，
+# `docker compose build app` 建出的 loadtest-app:stage2 直接就能用，不必推 registry。
+# 換成雲端叢集（GKE、EKS）時，這一步要改成推到 registry、拿掉 imagePullPolicy: Never。
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+  namespace: loadtest
+spec:
+  replicas: 1                    # 先跑一個 Pod，才能和 compose 的單一容器比較（加 Pod 是 C1 的事）
+  selector:
+    matchLabels:
+      app: app
+  template:
+    metadata:
+      labels:
+        app: app                 # Service 用這個 label 找到要轉發的 Pod
+    spec:
+      containers:
+        - name: app
+          image: loadtest-app:stage2
+          imagePullPolicy: Never # 只用本機的 image；找不到就直接報 ErrImageNeverPull，不會偷偷去網路上拉
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef: {name: db-credentials, key: POSTGRES_USER}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: db-credentials, key: POSTGRES_PASSWORD}
+            # $(VAR) 會代入「前面已經定義」的 env —— 密碼只存在 Secret 一個地方
+            - name: DATABASE_URL
+              value: postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@db:5432/social
+            - name: DB_POOL_SIZE
+              valueFrom:
+                configMapKeyRef: {name: app-config, key: DB_POOL_SIZE}
+            - name: THREADPOOL_SIZE
+              valueFrom:
+                configMapKeyRef: {name: app-config, key: THREADPOOL_SIZE}
+          ports:
+            - name: http
+              containerPort: 8000
+          resources:
+            # requests：排程器保留給這個 Pod 的量，也是 HPA 算「CPU 使用率」的分母（C3）。
+            # limits：硬上限。CPU 超過會被節流（throttling：這個 100ms 週期的額度用完，就停到下個週期），
+            #         記憶體超過會被 OOM kill。
+            # B2 實驗用 runner 把 cpu limit 換成 0.5 / 1 / 2；這裡的 1 是做完實驗後選的值：
+            # 一個 uvicorn worker 用不到第二顆核心（見 README 的數據）。
+            requests:
+              cpu: 500m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+---
+# Service：Locust 打的入口。名稱 app → 叢集內 DNS 是 app.loadtest.svc.cluster.local。
+# Pod 會被換掉、IP 會變；Service 的名字和 ClusterIP 不變，並且把流量分給所有 label 相符的 Pod。
+apiVersion: v1
+kind: Service
+metadata:
+  name: app
+  namespace: loadtest
+spec:
+  type: ClusterIP
+  selector:
+    app: app
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http           # 用 containerPort 的名字，不寫死數字

@@ -5,7 +5,7 @@
 
 教學點：ORM 比 raw SQL 多一層物件序列化開銷（每筆 row → Python 物件）。
 壓測時 /posts 回 200 筆，這個開銷在高 RPS 下會出現在 CPU profile 裡 ——
-之後可以用 raw Core query 對比，這也是 /posts/optimized 的調校方向之一。
+A7（labs/a7_orm_cost/）用 raw driver / Core / ORM 三層對照量化這個開銷。
 """
 
 from datetime import datetime

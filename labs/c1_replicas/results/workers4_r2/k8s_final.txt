@@ -1,0 +1,7 @@
+NAME                       READY   STATUS    RESTARTS   AGE   IP               NODE       NOMINATED NODE   READINESS GATES
+pod/app-6766b65bbb-6m9zz   1/1     Running   0          49s   192.168.194.69   orbstack   <none>           <none>
+pod/db-5454b6986c-zf755    1/1     Running   0          57s   192.168.194.68   orbstack   <none>           <none>
+
+NAME                  READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                SELECTOR
+deployment.apps/app   1/1     1            1           49s   app          loadtest-app:stage2   app=app
+deployment.apps/db    1/1     1            1           57s   postgres     postgres:17-alpine    app=db

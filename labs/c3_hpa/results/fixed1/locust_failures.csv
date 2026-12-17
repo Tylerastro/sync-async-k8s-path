@@ -1,0 +1,7 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/async/users,"ConnectionRefusedError(111, 'Connection refused')",10,2026-12-16T22:04:42Z,2026-12-16T22:07:09Z
+GET,/async/users,LocustBadStatusCode(code=500),4,2026-12-16T22:07:01Z,2026-12-16T22:07:06Z
+GET,/async/posts,"ConnectionRefusedError(111, 'Connection refused')",45,2026-12-16T22:04:42Z,2026-12-16T22:07:10Z
+POST,/async/message,"ConnectionRefusedError(111, 'Connection refused')",5,2026-12-16T22:04:47Z,2026-12-16T22:07:06Z
+POST,/async/message,LocustBadStatusCode(code=500),3,2026-12-16T22:07:04Z,2026-12-16T22:07:18Z
+GET,/async/posts,LocustBadStatusCode(code=500),14,2026-12-16T22:06:59Z,2026-12-16T22:07:11Z

@@ -1,0 +1,5 @@
+===== app-86f8bb7db4-n8d7x =====
+2026-12-16T18:20:32.443910514Z INFO:     Started server process [1]
+2026-12-16T18:20:32.443946639Z INFO:     Waiting for application startup.
+2026-12-16T18:20:32.825478165Z INFO:     Application startup complete.
+2026-12-16T18:20:32.825677995Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)

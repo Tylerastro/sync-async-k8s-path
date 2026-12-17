@@ -1,0 +1,74 @@
+{
+  "lab": "a5_pool_starvation",
+  "question": "pool 多大，async 才開始有優勢？",
+  "run": {
+    "id": "async_pool50",
+    "label": "async · pool=50",
+    "user_classes": [
+      "AsyncPoolProbeUser"
+    ],
+    "users": 200,
+    "spawn_rate": 100.0,
+    "duration_s": 30,
+    "processes": null,
+    "app": {
+      "db_pool_size": 50,
+      "threadpool_size": 40
+    },
+    "locust_env": {
+      "DELAY_MS": "50"
+    },
+    "extra_args": [],
+    "params": {
+      "mode": "async",
+      "pool": 50
+    },
+    "reset_db": true
+  },
+  "started_at": "2026-10-02T21:46:10.551214+08:00",
+  "ended_at": "2026-10-02T21:46:41.365374+08:00",
+  "git_sha": "f7af0cc-dirty",
+  "docker_cpus": 10,
+  "foreign_containers": [
+    "ncu-tom-local-db-1"
+  ],
+  "command": [
+    "docker",
+    "compose",
+    "run",
+    "--rm",
+    "--no-deps",
+    "-T",
+    "-v",
+    "/Users/tyler/CodeSpace/sync-async-k8s-path/labs/a5_pool_starvation/results/async_pool50:/mnt/out",
+    "-e",
+    "DELAY_MS=50",
+    "locust",
+    "-f",
+    "/mnt/labs/a5_pool_starvation/locustfile.py",
+    "AsyncPoolProbeUser",
+    "--host",
+    "http://app:8000",
+    "--headless",
+    "-u",
+    "200",
+    "-r",
+    "100",
+    "-t",
+    "30s",
+    "--csv",
+    "/mnt/out/locust",
+    "--html",
+    "/mnt/out/report.html",
+    "--csv-full-history"
+  ],
+  "smoke": false,
+  "project": "sync-async-k8s-path",
+  "cpusets": {
+    "app": "2,3",
+    "db": "0,1",
+    "locust": "4-7"
+  },
+  "locust_exit_code": 0,
+  "warnings": []
+}

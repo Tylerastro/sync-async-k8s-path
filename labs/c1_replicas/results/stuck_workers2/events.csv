@@ -1,0 +1,18 @@
+first_ts,last_ts,count,type,reason,object,message
+1797450894.000,1797450894.000,1,Normal,Pulled,Pod/db-5454b6986c-kr2b8,"Container image ""postgres:17-alpine"" already present on machine and can be accessed by the pod"
+1797450894.000,1797450894.000,1,Normal,Created,Pod/db-5454b6986c-kr2b8,Container created
+1797450894.000,1797450894.000,1,Normal,Started,Pod/db-5454b6986c-kr2b8,Container started
+1797450894.000,1797450896.000,2,Warning,Unhealthy,Pod/db-5454b6986c-kr2b8,Readiness probe failed: 127.0.0.1:5432 - no response 
+1797450894.000,1797450894.000,1,Normal,SuccessfulCreate,ReplicaSet/db-5454b6986c,Created pod: db-5454b6986c-kr2b8
+1797450894.000,1797450894.000,1,Normal,ScalingReplicaSet,Deployment/db,Scaled up replica set db-5454b6986c from 0 to 1
+1797450894.231,1797450894.231,1,Normal,Scheduled,Pod/db-5454b6986c-kr2b8,Successfully assigned loadtest/db-5454b6986c-kr2b8 to orbstack
+1797450900.000,1797450900.000,1,Normal,SuccessfulCreate,ReplicaSet/app-699ff9497,Created pod: app-699ff9497-tg6gl
+1797450900.000,1797450900.000,1,Normal,ScalingReplicaSet,Deployment/app,Scaled up replica set app-699ff9497 from 0 to 1
+1797450900.697,1797450900.697,1,Normal,Scheduled,Pod/app-699ff9497-tg6gl,Successfully assigned loadtest/app-699ff9497-tg6gl to orbstack
+1797450901.000,1797451034.000,4,Normal,Pulled,Pod/app-699ff9497-tg6gl,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797450901.000,1797451034.000,4,Normal,Created,Pod/app-699ff9497-tg6gl,Container created
+1797450901.000,1797451034.000,4,Normal,Started,Pod/app-699ff9497-tg6gl,Container started
+1797450901.000,1797450953.000,4,Warning,Unhealthy,Pod/app-699ff9497-tg6gl,"Readiness probe failed: Get ""http://192.168.194.30:8000/readyz"": dial tcp 192.168.194.30:8000: connect: connection refused"
+1797450919.000,1797450990.000,15,Warning,Unhealthy,Pod/app-699ff9497-tg6gl,"Readiness probe failed: Get ""http://192.168.194.30:8000/readyz"": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+1797450923.000,1797450983.000,6,Warning,Unhealthy,Pod/app-699ff9497-tg6gl,"Liveness probe failed: Get ""http://192.168.194.30:8000/healthz"": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+1797450943.000,1797451063.000,4,Normal,Killing,Pod/app-699ff9497-tg6gl,"Container app failed liveness probe, will be restarted"

@@ -1,0 +1,12 @@
+NAME                            READY   STATUS    RESTARTS   AGE   IP                NODE       NOMINATED NODE   READINESS GATES
+pod/app-f49fc7575-dtcmh         1/1     Running   0          43s   192.168.194.110   orbstack   <none>           <none>
+pod/app-f49fc7575-glr5f         1/1     Running   0          43s   192.168.194.107   orbstack   <none>           <none>
+pod/app-f49fc7575-hq4j9         1/1     Running   0          43s   192.168.194.108   orbstack   <none>           <none>
+pod/app-f49fc7575-wbgxl         1/1     Running   0          43s   192.168.194.109   orbstack   <none>           <none>
+pod/db-5454b6986c-l59wj         1/1     Running   0          53s   192.168.194.105   orbstack   <none>           <none>
+pod/pgbouncer-f5fdcd96c-r875c   1/1     Running   0          53s   192.168.194.106   orbstack   <none>           <none>
+
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                         SELECTOR
+deployment.apps/app         4/4     4            4           43s   app          loadtest-app:stage2            app=app
+deployment.apps/db          1/1     1            1           53s   postgres     postgres:17-alpine             app=db
+deployment.apps/pgbouncer   1/1     1            1           53s   pgbouncer    edoburu/pgbouncer:v1.26.1-p0   app=pgbouncer

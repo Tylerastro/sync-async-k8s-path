@@ -1,0 +1,11 @@
+===== app-6b8db47f56-62w4s =====
+2026-12-16T18:49:18.440430673Z INFO:     Started server process [1]
+2026-12-16T18:49:18.440454589Z INFO:     Waiting for application startup.
+2026-12-16T18:49:18.659550459Z INFO:     Application startup complete.
+2026-12-16T18:49:18.659618999Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+===== app-6b8db47f56-72724 =====
+2026-12-16T18:49:12.490857464Z INFO:     Started server process [1]
+2026-12-16T18:49:12.490872422Z INFO:     Waiting for application startup.
+2026-12-16T18:49:12.727592150Z INFO:     Application startup complete.
+2026-12-16T18:49:12.727858769Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)

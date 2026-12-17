@@ -1,0 +1,3 @@
+ts,phase,pod,usage_usec,nr_periods,nr_throttled,throttled_usec,cpu_max
+1797446096.238,start,app-7dcc9b55b4-gzr86,1028126,55,0,0,200000 100000
+1797446128.880,end,app-7dcc9b55b4-gzr86,26854048,365,0,0,200000 100000

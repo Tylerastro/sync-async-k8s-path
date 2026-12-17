@@ -1,0 +1,297 @@
+===== app-6565f44685-djj8q =====
+2026-12-16T18:53:28.878660724Z INFO:     Started server process [1]
+2026-12-16T18:53:28.878666890Z INFO:     Waiting for application startup.
+2026-12-16T18:53:29.243782839Z INFO:     Application startup complete.
+2026-12-16T18:53:29.243956044Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+===== app-6565f44685-j4xk8 =====
+2026-12-16T18:53:28.876703974Z INFO:     Started server process [1]
+2026-12-16T18:53:28.878567976Z INFO:     Waiting for application startup.
+2026-12-16T18:53:29.243288683Z INFO:     Application startup complete.
+2026-12-16T18:53:29.243564802Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+===== app-6ff55658cb-7tn2s（--previous，重啟前那一次）=====
+2026-12-16T18:54:55.343413509Z INFO:     Started server process [1]
+2026-12-16T18:54:55.345118223Z INFO:     Waiting for application startup.
+2026-12-16T18:54:55.360982341Z ERROR:    Traceback (most recent call last):
+2026-12-16T18:54:55.360994924Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-12-16T18:54:55.360996632Z     self._dbapi_connection = engine.raw_connection()
+2026-12-16T18:54:55.360997841Z                              ~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.360999091Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-12-16T18:54:55.361000507Z     return self.pool.connect()
+2026-12-16T18:54:55.361001590Z            ~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361002757Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-12-16T18:54:55.361003965Z     return _ConnectionFairy._checkout(self)
+2026-12-16T18:54:55.361005049Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T18:54:55.361006174Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 1272, in _checkout
+2026-12-16T18:54:55.361008465Z     fairy = _ConnectionRecord.checkout(pool)
+2026-12-16T18:54:55.361009549Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-12-16T18:54:55.361010715Z     rec = pool._do_get()
+2026-12-16T18:54:55.361011715Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-12-16T18:54:55.361012840Z     with util.safe_reraise():
+2026-12-16T18:54:55.361013924Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361014924Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T18:54:55.361016174Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T18:54:55.361017215Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-12-16T18:54:55.361018298Z     return self._create_connection()
+2026-12-16T18:54:55.361019382Z            ~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361020465Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-12-16T18:54:55.361021632Z     return _ConnectionRecord(self)
+2026-12-16T18:54:55.361022632Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-12-16T18:54:55.361023757Z     self.__connect()
+2026-12-16T18:54:55.361024757Z     ~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361025673Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-12-16T18:54:55.361026840Z     with util.safe_reraise():
+2026-12-16T18:54:55.361027840Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361032881Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T18:54:55.361037423Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T18:54:55.361038506Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-12-16T18:54:55.361040006Z     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-12-16T18:54:55.361041131Z                                          ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T18:54:55.361042256Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-12-16T18:54:55.361043423Z     return dialect.connect(*cargs_tup, **cparams)
+2026-12-16T18:54:55.361044465Z            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361045465Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-12-16T18:54:55.361046631Z     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-12-16T18:54:55.361047798Z            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361048839Z   File "/app/.venv/lib/python3.13/site-packages/psycopg/connection.py", line 122, in connect
+2026-12-16T18:54:55.361049923Z     raise last_ex.with_traceback(None)
+2026-12-16T18:54:55.361050964Z psycopg.OperationalError: connection failed: connection to server at "192.168.194.240", port 5432 failed: FATAL:  sorry, too many clients already
+2026-12-16T18:54:55.361052298Z 
+2026-12-16T18:54:55.361053339Z The above exception was the direct cause of the following exception:
+2026-12-16T18:54:55.361054464Z 
+2026-12-16T18:54:55.361055464Z Traceback (most recent call last):
+2026-12-16T18:54:55.361056464Z   File "/app/.venv/lib/python3.13/site-packages/starlette/routing.py", line 638, in lifespan
+2026-12-16T18:54:55.361057589Z     async with self.lifespan_context(app) as maybe_state:
+2026-12-16T18:54:55.361058631Z                ~~~~~~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T18:54:55.361059714Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T18:54:55.361060756Z     return await anext(self.gen)
+2026-12-16T18:54:55.361061798Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361062798Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T18:54:55.361063964Z     async with original_context(app) as maybe_original_state:
+2026-12-16T18:54:55.361065006Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T18:54:55.361066006Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T18:54:55.361067131Z     return await anext(self.gen)
+2026-12-16T18:54:55.361068131Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361069131Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T18:54:55.361071506Z     async with original_context(app) as maybe_original_state:
+2026-12-16T18:54:55.361073214Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T18:54:55.361074214Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T18:54:55.361075339Z     return await anext(self.gen)
+2026-12-16T18:54:55.361076339Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361077339Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T18:54:55.361078631Z     async with original_context(app) as maybe_original_state:
+2026-12-16T18:54:55.361079714Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T18:54:55.361080714Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T18:54:55.361081797Z     return await anext(self.gen)
+2026-12-16T18:54:55.361082797Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361083797Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T18:54:55.361084880Z     async with original_context(app) as maybe_original_state:
+2026-12-16T18:54:55.361085922Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T18:54:55.361086922Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T18:54:55.361088005Z     return await anext(self.gen)
+2026-12-16T18:54:55.361088964Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361089964Z   File "/app/app/main.py", line 30, in lifespan
+2026-12-16T18:54:55.361091047Z     sync_conns = [sync_engine.connect() for _ in range(POOL_SIZE)]
+2026-12-16T18:54:55.361092130Z                   ~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361093214Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+2026-12-16T18:54:55.361094339Z     return self._connection_cls(self)
+2026-12-16T18:54:55.361095380Z            ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T18:54:55.361096422Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 146, in __init__
+2026-12-16T18:54:55.361097547Z     Connection._handle_dbapi_exception_noconnection(
+2026-12-16T18:54:55.361099255Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-16T18:54:55.361100297Z         err, dialect, engine
+2026-12-16T18:54:55.361101255Z         ^^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361102255Z     )
+2026-12-16T18:54:55.361103255Z     ^
+2026-12-16T18:54:55.361104213Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 2450, in _handle_dbapi_exception_noconnection
+2026-12-16T18:54:55.361105422Z     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+2026-12-16T18:54:55.361106463Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-12-16T18:54:55.361108672Z     self._dbapi_connection = engine.raw_connection()
+2026-12-16T18:54:55.361110088Z                              ~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361111130Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-12-16T18:54:55.361112296Z     return self.pool.connect()
+2026-12-16T18:54:55.361113338Z            ~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361114380Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-12-16T18:54:55.361115505Z     return _ConnectionFairy._checkout(self)
+2026-12-16T18:54:55.361116546Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T18:54:55.361117588Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 1272, in _checkout
+2026-12-16T18:54:55.361118963Z     fairy = _ConnectionRecord.checkout(pool)
+2026-12-16T18:54:55.361120046Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-12-16T18:54:55.361121130Z     rec = pool._do_get()
+2026-12-16T18:54:55.361122171Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-12-16T18:54:55.361123296Z     with util.safe_reraise():
+2026-12-16T18:54:55.361124296Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361125338Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T18:54:55.361126504Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T18:54:55.361127546Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-12-16T18:54:55.361128671Z     return self._create_connection()
+2026-12-16T18:54:55.361129671Z            ~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361130713Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-12-16T18:54:55.361131838Z     return _ConnectionRecord(self)
+2026-12-16T18:54:55.361132879Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-12-16T18:54:55.361133963Z     self.__connect()
+2026-12-16T18:54:55.361134963Z     ~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361135963Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-12-16T18:54:55.361137046Z     with util.safe_reraise():
+2026-12-16T18:54:55.361138088Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361139088Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T18:54:55.361140213Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T18:54:55.361141212Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-12-16T18:54:55.361143879Z     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-12-16T18:54:55.361145254Z                                          ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T18:54:55.361146337Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-12-16T18:54:55.361147504Z     return dialect.connect(*cargs_tup, **cparams)
+2026-12-16T18:54:55.361148546Z            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361149671Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-12-16T18:54:55.361150879Z     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-12-16T18:54:55.361152046Z            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361153087Z   File "/app/.venv/lib/python3.13/site-packages/psycopg/connection.py", line 122, in connect
+2026-12-16T18:54:55.361154254Z     raise last_ex.with_traceback(None)
+2026-12-16T18:54:55.361155504Z sqlalchemy.exc.OperationalError: (psycopg.OperationalError) connection failed: connection to server at "192.168.194.240", port 5432 failed: FATAL:  sorry, too many clients already
+2026-12-16T18:54:55.361156754Z (Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-12-16T18:54:55.361157879Z 
+2026-12-16T18:54:55.361158837Z ERROR:    Application startup failed. Exiting.
+
+===== app-6ff55658cb-7tn2s =====
+2026-12-16T18:54:55.343413509Z INFO:     Started server process [1]
+2026-12-16T18:54:55.345118223Z INFO:     Waiting for application startup.
+2026-12-16T18:54:55.360982341Z ERROR:    Traceback (most recent call last):
+2026-12-16T18:54:55.360994924Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-12-16T18:54:55.360996632Z     self._dbapi_connection = engine.raw_connection()
+2026-12-16T18:54:55.360997841Z                              ~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.360999091Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-12-16T18:54:55.361000507Z     return self.pool.connect()
+2026-12-16T18:54:55.361001590Z            ~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361002757Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-12-16T18:54:55.361003965Z     return _ConnectionFairy._checkout(self)
+2026-12-16T18:54:55.361005049Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T18:54:55.361006174Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 1272, in _checkout
+2026-12-16T18:54:55.361008465Z     fairy = _ConnectionRecord.checkout(pool)
+2026-12-16T18:54:55.361009549Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-12-16T18:54:55.361010715Z     rec = pool._do_get()
+2026-12-16T18:54:55.361011715Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-12-16T18:54:55.361012840Z     with util.safe_reraise():
+2026-12-16T18:54:55.361013924Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361014924Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T18:54:55.361016174Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T18:54:55.361017215Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-12-16T18:54:55.361018298Z     return self._create_connection()
+2026-12-16T18:54:55.361019382Z            ~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361020465Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-12-16T18:54:55.361021632Z     return _ConnectionRecord(self)
+2026-12-16T18:54:55.361022632Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-12-16T18:54:55.361023757Z     self.__connect()
+2026-12-16T18:54:55.361024757Z     ~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361025673Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-12-16T18:54:55.361026840Z     with util.safe_reraise():
+2026-12-16T18:54:55.361027840Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361032881Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T18:54:55.361037423Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T18:54:55.361038506Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-12-16T18:54:55.361040006Z     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-12-16T18:54:55.361041131Z                                          ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T18:54:55.361042256Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-12-16T18:54:55.361043423Z     return dialect.connect(*cargs_tup, **cparams)
+2026-12-16T18:54:55.361044465Z            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361045465Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-12-16T18:54:55.361046631Z     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-12-16T18:54:55.361047798Z            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361048839Z   File "/app/.venv/lib/python3.13/site-packages/psycopg/connection.py", line 122, in connect
+2026-12-16T18:54:55.361049923Z     raise last_ex.with_traceback(None)
+2026-12-16T18:54:55.361050964Z psycopg.OperationalError: connection failed: connection to server at "192.168.194.240", port 5432 failed: FATAL:  sorry, too many clients already
+2026-12-16T18:54:55.361052298Z 
+2026-12-16T18:54:55.361053339Z The above exception was the direct cause of the following exception:
+2026-12-16T18:54:55.361054464Z 
+2026-12-16T18:54:55.361055464Z Traceback (most recent call last):
+2026-12-16T18:54:55.361056464Z   File "/app/.venv/lib/python3.13/site-packages/starlette/routing.py", line 638, in lifespan
+2026-12-16T18:54:55.361057589Z     async with self.lifespan_context(app) as maybe_state:
+2026-12-16T18:54:55.361058631Z                ~~~~~~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T18:54:55.361059714Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T18:54:55.361060756Z     return await anext(self.gen)
+2026-12-16T18:54:55.361061798Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361062798Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T18:54:55.361063964Z     async with original_context(app) as maybe_original_state:
+2026-12-16T18:54:55.361065006Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T18:54:55.361066006Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T18:54:55.361067131Z     return await anext(self.gen)
+2026-12-16T18:54:55.361068131Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361069131Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T18:54:55.361071506Z     async with original_context(app) as maybe_original_state:
+2026-12-16T18:54:55.361073214Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T18:54:55.361074214Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T18:54:55.361075339Z     return await anext(self.gen)
+2026-12-16T18:54:55.361076339Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361077339Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T18:54:55.361078631Z     async with original_context(app) as maybe_original_state:
+2026-12-16T18:54:55.361079714Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T18:54:55.361080714Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T18:54:55.361081797Z     return await anext(self.gen)
+2026-12-16T18:54:55.361082797Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361083797Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T18:54:55.361084880Z     async with original_context(app) as maybe_original_state:
+2026-12-16T18:54:55.361085922Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T18:54:55.361086922Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T18:54:55.361088005Z     return await anext(self.gen)
+2026-12-16T18:54:55.361088964Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361089964Z   File "/app/app/main.py", line 30, in lifespan
+2026-12-16T18:54:55.361091047Z     sync_conns = [sync_engine.connect() for _ in range(POOL_SIZE)]
+2026-12-16T18:54:55.361092130Z                   ~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361093214Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+2026-12-16T18:54:55.361094339Z     return self._connection_cls(self)
+2026-12-16T18:54:55.361095380Z            ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T18:54:55.361096422Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 146, in __init__
+2026-12-16T18:54:55.361097547Z     Connection._handle_dbapi_exception_noconnection(
+2026-12-16T18:54:55.361099255Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-16T18:54:55.361100297Z         err, dialect, engine
+2026-12-16T18:54:55.361101255Z         ^^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361102255Z     )
+2026-12-16T18:54:55.361103255Z     ^
+2026-12-16T18:54:55.361104213Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 2450, in _handle_dbapi_exception_noconnection
+2026-12-16T18:54:55.361105422Z     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+2026-12-16T18:54:55.361106463Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-12-16T18:54:55.361108672Z     self._dbapi_connection = engine.raw_connection()
+2026-12-16T18:54:55.361110088Z                              ~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361111130Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-12-16T18:54:55.361112296Z     return self.pool.connect()
+2026-12-16T18:54:55.361113338Z            ~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361114380Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-12-16T18:54:55.361115505Z     return _ConnectionFairy._checkout(self)
+2026-12-16T18:54:55.361116546Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T18:54:55.361117588Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 1272, in _checkout
+2026-12-16T18:54:55.361118963Z     fairy = _ConnectionRecord.checkout(pool)
+2026-12-16T18:54:55.361120046Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-12-16T18:54:55.361121130Z     rec = pool._do_get()
+2026-12-16T18:54:55.361122171Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-12-16T18:54:55.361123296Z     with util.safe_reraise():
+2026-12-16T18:54:55.361124296Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361125338Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T18:54:55.361126504Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T18:54:55.361127546Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-12-16T18:54:55.361128671Z     return self._create_connection()
+2026-12-16T18:54:55.361129671Z            ~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361130713Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-12-16T18:54:55.361131838Z     return _ConnectionRecord(self)
+2026-12-16T18:54:55.361132879Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-12-16T18:54:55.361133963Z     self.__connect()
+2026-12-16T18:54:55.361134963Z     ~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361135963Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-12-16T18:54:55.361137046Z     with util.safe_reraise():
+2026-12-16T18:54:55.361138088Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T18:54:55.361139088Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T18:54:55.361140213Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T18:54:55.361141212Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-12-16T18:54:55.361143879Z     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-12-16T18:54:55.361145254Z                                          ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T18:54:55.361146337Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-12-16T18:54:55.361147504Z     return dialect.connect(*cargs_tup, **cparams)
+2026-12-16T18:54:55.361148546Z            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361149671Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-12-16T18:54:55.361150879Z     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-12-16T18:54:55.361152046Z            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2026-12-16T18:54:55.361153087Z   File "/app/.venv/lib/python3.13/site-packages/psycopg/connection.py", line 122, in connect
+2026-12-16T18:54:55.361154254Z     raise last_ex.with_traceback(None)
+2026-12-16T18:54:55.361155504Z sqlalchemy.exc.OperationalError: (psycopg.OperationalError) connection failed: connection to server at "192.168.194.240", port 5432 failed: FATAL:  sorry, too many clients already
+2026-12-16T18:54:55.361156754Z (Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-12-16T18:54:55.361157879Z 
+2026-12-16T18:54:55.361158837Z ERROR:    Application startup failed. Exiting.

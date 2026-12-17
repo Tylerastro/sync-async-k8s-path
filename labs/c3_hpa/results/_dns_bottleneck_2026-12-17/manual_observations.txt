@@ -1,0 +1,24 @@
+C3 第一次正式跑（Locust host = http://app.loadtest.svc.cluster.local:8000，經 DNS）時手動取的快照
+2026-12-17（UTC+8 凌晨），fixed4 那一輪進行中。指令與輸出原文如下。
+
+== fixed4，Locust 顯示 users=2000→2600（t≈360–370s，RPS 489）時 ==
+每個 app Pod 裡 :8000 的 TCP 狀態（/proc/net/tcp + tcp6；01 = ESTABLISHED、0A = LISTEN、06 = TIME_WAIT）
+pod/app-f49fc7575-6lk9x {'0A': 1, '01': 275, '06': 11}
+pod/app-f49fc7575-74756 {'0A': 1, '01': 259, '06': 11}
+pod/app-f49fc7575-bfbtv {'0A': 1, '01': 237, '06': 14}
+pod/app-f49fc7575-ndm8s {'0A': 1, '01': 251, '06': 10}
+Locust 容器（sync-async-k8s-path-locust-run-f60deefec3ae）全部 TCP 狀態
+{'0A': 1, '01': 1019, '06': 156}
+→ 4 個 Pod 合計 1,022 條 ESTABLISHED，Locust 端 1,019 條；users 已經 2,000 以上。
+
+== fixed4，Locust 顯示 users=3000（t≈410s，RPS 489）時 ==
+在同一個 Locust 容器裡連續 3 次 socket.getaddrinfo('app.loadtest.svc.cluster.local', 8000) 的耗時（秒）
+4.005
+4.001
+4.001
+每個 app Pod 的 ESTABLISHED：274、255、237、249（合計 1,015）
+Locust 容器的 /etc/resolv.conf：nameserver 127.0.0.11（Docker 內建 DNS，轉給 OrbStack 主機）、ulimit -n = 10240
+
+== 壓測結束、沒有負載時（另開一個 locust 容器） ==
+getaddrinfo('app.loadtest.svc.cluster.local') 4 次：0.127、0.014、1.064、0.010 秒
+getaddrinfo('app.dnscheck.svc.cluster.local')（沒有 endpoint 的 Service）：0.316、0.004 秒；仍解析到 ClusterIP

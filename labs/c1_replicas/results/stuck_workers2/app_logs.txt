@@ -1,0 +1,37 @@
+===== app-699ff9497-tg6gl（--previous，重啟前那一次）=====
+2026-12-16T19:56:36.783851375Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+2026-12-16T19:56:36.783863708Z INFO:     Started parent process [1]
+2026-12-16T19:56:37.090897918Z INFO:     Started server process [8]
+2026-12-16T19:56:37.090912543Z INFO:     Waiting for application startup.
+2026-12-16T19:56:37.090914126Z INFO:     Started server process [7]
+2026-12-16T19:56:37.090915293Z INFO:     Waiting for application startup.
+2026-12-16T19:56:37.243954478Z INFO:     Application startup complete.
+2026-12-16T19:56:37.244518399Z INFO:     Application startup complete.
+2026-12-16T19:57:08.574357113Z INFO:     Received SIGTERM, exiting.
+2026-12-16T19:57:08.574373364Z INFO:     Terminated child process [7]
+2026-12-16T19:57:08.574425739Z INFO:     Terminated child process [8]
+2026-12-16T19:57:08.574496989Z INFO:     Waiting for child process [7]
+2026-12-16T19:57:09.136424062Z INFO:     Shutting down
+2026-12-16T19:57:09.234050457Z INFO:     Waiting for application shutdown.
+2026-12-16T19:57:09.244700745Z INFO:     Application shutdown complete.
+2026-12-16T19:57:09.244714745Z INFO:     Finished server process [8]
+2026-12-16T19:57:14.086499826Z INFO:     Shutting down
+2026-12-16T19:57:14.187978042Z INFO:     Waiting for application shutdown.
+2026-12-16T19:57:14.209714663Z INFO:     Application shutdown complete.
+2026-12-16T19:57:14.209810414Z INFO:     Finished server process [7]
+2026-12-16T19:57:14.214486074Z INFO:     Waiting for child process [8]
+2026-12-16T19:57:14.214511240Z INFO:     Stopping parent process [1]
+
+===== app-699ff9497-tg6gl =====
+2026-12-16T19:57:15.039660404Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+2026-12-16T19:57:15.039734446Z INFO:     Started parent process [1]
+2026-12-16T19:57:15.362881151Z INFO:     Started server process [8]
+2026-12-16T19:57:15.362893401Z INFO:     Waiting for application startup.
+2026-12-16T19:57:15.362894859Z INFO:     Started server process [7]
+2026-12-16T19:57:15.362896068Z INFO:     Waiting for application startup.
+2026-12-16T19:57:15.510310002Z INFO:     Application startup complete.
+2026-12-16T19:57:15.513313025Z INFO:     Application startup complete.
+2026-12-16T19:57:48.295261776Z INFO:     Received SIGTERM, exiting.
+2026-12-16T19:57:48.295299401Z INFO:     Terminated child process [7]
+2026-12-16T19:57:48.295433775Z INFO:     Terminated child process [8]
+2026-12-16T19:57:48.295438066Z INFO:     Waiting for child process [7]

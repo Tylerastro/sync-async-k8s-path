@@ -1,0 +1,9 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/sync/posts,"ConnectionRefusedError(111, 'Connection refused')",90,2026-10-02T14:07:27Z,2026-10-02T14:07:27Z
+GET,/sync/posts,"gaierror(-2, 'Name or service not known')",36179,2026-10-02T14:07:27Z,2026-10-02T14:08:02Z
+GET,/sync/users,"ConnectionResetError(104, 'Connection reset by peer')",5,2026-10-02T14:07:27Z,2026-10-02T14:07:27Z
+GET,/sync/posts,"ConnectionResetError(104, 'Connection reset by peer')",22,2026-10-02T14:07:27Z,2026-10-02T14:07:27Z
+GET,/sync/users,"gaierror(-2, 'Name or service not known')",10892,2026-10-02T14:07:27Z,2026-10-02T14:08:02Z
+POST,/sync/message,"gaierror(-2, 'Name or service not known')",3614,2026-10-02T14:07:27Z,2026-10-02T14:08:02Z
+GET,/sync/users,"ConnectionRefusedError(111, 'Connection refused')",30,2026-10-02T14:07:27Z,2026-10-02T14:07:27Z
+POST,/sync/message,"ConnectionRefusedError(111, 'Connection refused')",5,2026-10-02T14:07:27Z,2026-10-02T14:07:27Z

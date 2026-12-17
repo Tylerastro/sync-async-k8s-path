@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/healthz (probe),"ReadTimeout(ReadTimeoutError(""HTTPConnectionPool(host='app', port=8000): Read timed out. (read timeout=5.0)""))",4,2026-10-02T13:36:49Z,2026-10-02T13:37:05Z

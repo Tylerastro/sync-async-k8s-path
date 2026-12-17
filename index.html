@@ -2,1378 +2,997 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>壓測靶機訓練場 — Mini Social Platform</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一台 FastAPI，從能用到能擴展：sync vs async → async 的極限 → Kubernetes</title>
+<meta name="description" content="給開始要 scale 系統的工程師：sync 和 async 差在哪、async 撐不住的是什麼、搬上 Kubernetes 加 Pod 之後瓶頸去了哪。六章、十五個有原始數據的壓測 lab、每章一支影片。">
+<meta name="theme-color" content="#0b1015">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0a0e13; --bg2:#0d1219; --panel:#111922; --panel2:#0f161e;
-  --line:#1e2a36; --line2:#27384a;
-  --ink:#e8edf2; --muted:#8a99a8; --dim:#5c6b7a;
-  --amber:#ffb454; --orange:#ff6b35; --green:#5ce28a; --red:#ff5560; --blue:#62b6ff;
-  --mono:"IBM Plex Mono",ui-monospace,monospace;
-  --disp:"Chakra Petch","Noto Sans TC",sans-serif;
-  --body:"Noto Sans TC","PingFang TC",sans-serif;
+  --bg:#0b1015; --surface:#111921; --surface-2:#16212b; --line:#243342; --line-2:#33475a;
+  --ink:#e8edf2; --muted:#a8b6c3; --dim:#8394a4;
+  --amber:#ffb454; --amber-ink:#1a1206;
+  --sync:#f2834f; --async:#63a9f2;
+  --ok:#5ce28a; --bad:#ff6f78; --violet:#b99bff; --cyan:#59d2c8;
+  --disp:"Chakra Petch","Noto Sans TC","PingFang TC",sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --rail:56px;
 }
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  background:var(--bg); color:var(--ink); font-family:var(--body);
-  font-size:16px; line-height:1.75; overflow-x:hidden;
-}
-/* ── 背景紋理：網格 + 掃描線 ─────────────────────────── */
-body::before{
-  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
-  background-image:
-    linear-gradient(var(--line) 1px,transparent 1px),
-    linear-gradient(90deg,var(--line) 1px,transparent 1px);
-  background-size:56px 56px; opacity:.22;
-  mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,black 0%,transparent 75%);
-  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,black 0%,transparent 75%);
-}
-body::after{
-  content:""; position:fixed; inset:0; pointer-events:none; z-index:99;
-  background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,0,0,.07) 2px 4px);
-  mix-blend-mode:multiply;
-}
-::selection{background:var(--amber); color:#0a0e13}
-a{color:var(--amber); text-decoration:none}
-code,pre,.mono{font-family:var(--mono)}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth; -webkit-text-size-adjust:100%}
+body{margin:0; background:var(--bg); color:var(--ink); font:400 17px/1.75 var(--body)}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0}
+a{color:var(--amber); text-underline-offset:3px; text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+code,kbd,pre{font-family:var(--mono); font-size:.88em}
+p code,li code,dd code,td code{color:#ffd29a; background:#1a2430; padding:.05em .35em; border-radius:3px}
+:focus-visible{outline:2px solid var(--amber); outline-offset:3px}
+img,video{display:block; max-width:100%}
+.wrap{max-width:1120px; margin:0 auto; padding:0 24px}
+.skip{position:absolute; left:-9999px; top:8px; background:var(--amber); color:var(--amber-ink); padding:8px 14px; z-index:10}
+.skip:focus{left:8px}
+.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 
-/* ── 頂部導航 ───────────────────────────────────────── */
-nav{
-  position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:24px;
-  padding:14px 28px; background:rgba(10,14,19,.88); backdrop-filter:blur(10px);
-  border-bottom:1px solid var(--line);
-}
-nav .logo{font-family:var(--disp); font-weight:700; font-size:15px; letter-spacing:.14em; white-space:nowrap}
-nav .logo b{color:var(--amber)}
-nav .links{display:flex; gap:18px; margin-left:auto; flex-wrap:wrap}
-nav .links a{font-family:var(--mono); font-size:12px; color:var(--muted); letter-spacing:.08em; transition:color .2s}
-nav .links a:hover{color:var(--amber)}
-nav .status{display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:11px; color:var(--green); letter-spacing:.1em; white-space:nowrap}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 1.6s infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+/* ── 頂部 ─────────────────────────────────────────── */
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex; align-items:center; gap:20px; min-height:56px; flex-wrap:wrap}
+.brand{font-family:var(--disp); font-weight:600; font-size:15px; color:var(--ink); text-decoration:none; letter-spacing:.02em}
+.brand span{color:var(--amber)}
+.top nav{margin-left:auto; display:flex; gap:18px; font-size:14px}
+.top nav a{color:var(--muted); text-decoration:none}
+.top nav a:hover{color:var(--ink)}
 
-.wrap{max-width:1140px; margin:0 auto; padding:0 28px; position:relative; z-index:1}
+/* ── 開場 ─────────────────────────────────────────── */
+.hero{padding:72px 0 56px}
+.hero h1{font-family:var(--disp); font-weight:700; font-size:clamp(38px,5.6vw,64px); line-height:1.15; letter-spacing:.005em; max-width:16em}
+.hero .lede{margin-top:22px; max-width:40em; font-size:clamp(17px,1.6vw,19px); color:var(--muted)}
+.hero .lede strong{color:var(--ink); font-weight:500}
+.who{display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:36px; max-width:980px}
+.who h2{font-size:14px; font-weight:700; color:var(--dim); margin-bottom:6px; letter-spacing:.04em}
+.who p,.who ul{font-size:15.5px; color:var(--muted)}
+.who ul{padding-left:1.2em}
+.who li+li{margin-top:2px}
+.start{display:flex; flex-wrap:wrap; gap:12px; margin-top:34px}
+.btn{display:inline-flex; align-items:center; gap:8px; padding:11px 18px; border-radius:6px; font:500 15px/1.2 var(--body); text-decoration:none; border:1px solid var(--line-2); color:var(--ink); background:var(--surface); cursor:pointer}
+.btn:hover{border-color:var(--amber)}
+.btn.primary{background:var(--amber); color:var(--amber-ink); border-color:var(--amber)}
+.btn.primary:hover{background:#ffc677}
 
-/* ── Hero ───────────────────────────────────────────── */
-.hero{position:relative; padding:96px 0 72px; overflow:hidden}
-#tracers{position:absolute; inset:0; width:100%; height:100%; z-index:0; opacity:.85}
-.hero .wrap{z-index:2}
-.kicker{font-family:var(--mono); font-size:12px; letter-spacing:.32em; color:var(--amber); margin-bottom:20px}
-.kicker::before{content:"◤ "; color:var(--dim)}
-.kicker::after{content:" ◢"; color:var(--dim)}
-h1{
-  font-family:var(--disp); font-weight:900; font-size:clamp(40px,6.4vw,76px);
-  line-height:1.12; letter-spacing:.01em; margin-bottom:8px;
-}
-h1 .hl{color:var(--amber); position:relative}
-h1 .hl::after{
-  content:""; position:absolute; left:0; right:0; bottom:6px; height:10px;
-  background:var(--amber); opacity:.16; z-index:-1;
-}
-.hero .sub{font-size:17px; color:var(--muted); max-width:640px; margin:20px 0 36px}
-.hero .sub b{color:var(--ink)}
-/* 方法論 pipeline */
-.pipeline{display:flex; align-items:center; gap:0; flex-wrap:wrap; margin-bottom:44px}
-.pipeline .step{
-  font-family:var(--mono); font-size:13px; padding:8px 16px; border:1px solid var(--line2);
-  background:var(--panel); color:var(--ink); white-space:nowrap; position:relative;
-}
-.pipeline .arrow{color:var(--amber); font-family:var(--mono); padding:0 10px; animation:nudge 2.2s infinite}
-@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
-.pipeline .step small{display:block; font-size:10px; color:var(--dim); letter-spacing:.1em}
-/* 數據帶 */
-.statband{display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--line2); background:var(--panel)}
-.statband .cell{padding:18px 20px; border-right:1px solid var(--line)}
-.statband .cell:last-child{border-right:none}
-.statband .num{font-family:var(--mono); font-size:26px; font-weight:600; color:var(--amber)}
-.statband .num em{font-style:normal; font-size:14px; color:var(--dim)}
-.statband .lbl{font-size:12px; color:var(--muted); letter-spacing:.05em}
-/* 準星 */
-.reticle{
-  position:absolute; right:6%; top:24%; width:170px; height:170px; z-index:1;
-  opacity:.5; animation:retspin 24s linear infinite; pointer-events:none;
-}
-@keyframes retspin{to{transform:rotate(360deg)}}
+/* 路線圖：六站 */
+.route{margin-top:56px}
+.route h2{font-size:14px; font-weight:700; color:var(--dim); letter-spacing:.04em; margin-bottom:14px}
+.route ol{list-style:none; padding:0; display:grid; grid-template-columns:repeat(6,1fr); position:relative}
+.route ol::before{content:""; position:absolute; left:calc(100%/12); right:calc(100%/12); top:19px; height:3px; background:linear-gradient(90deg,var(--line-2) 0 60%,var(--amber) 60% 80%,var(--line-2) 80%)}
+.route li{position:relative; text-align:center; padding:0 6px}
+.route a{display:block; text-decoration:none; color:var(--ink); border-radius:6px; padding:0 2px 6px}
+.route .no{display:grid; place-items:center; width:41px; height:41px; margin:0 auto 10px; border-radius:50%; background:var(--bg); border:3px solid var(--line-2); font:600 17px/1 var(--disp); position:relative}
+.route .k8s .no{border-color:var(--amber); color:var(--amber)}
+.route .plan .no{border-style:dashed; color:var(--dim)}
+.route .name{display:block; font-weight:500; font-size:15px; line-height:1.4}
+.route .env{display:block; font-size:12.5px; color:var(--dim); margin-top:2px}
+.route a:hover .name{color:var(--amber)}
+.route-key{display:flex; flex-wrap:wrap; gap:4px 22px; margin-top:14px; font-size:14px; color:var(--dim)}
+.route-key+.route-key{margin-top:4px}
+.route-key span::before{content:""; display:inline-block; width:18px; height:3px; margin-right:8px; vertical-align:4px; background:var(--line-2)}
+.route-key .k-k::before{background:var(--amber)}
+.route-key .k-p::before{background:repeating-linear-gradient(90deg,var(--line-2) 0 4px,transparent 4px 7px)}
 
-/* ── 區段框架 ──────────────────────────────────────── */
-section{padding:84px 0 24px; scroll-margin-top:64px}
-.sechead{display:flex; align-items:baseline; gap:18px; margin-bottom:14px}
-.sechead .no{font-family:var(--mono); font-size:13px; color:var(--orange); letter-spacing:.2em}
-.sechead h2{font-family:var(--disp); font-weight:700; font-size:clamp(26px,3.4vw,38px); letter-spacing:.02em}
-.sechead .rule{flex:1; height:1px; background:linear-gradient(90deg,var(--line2),transparent)}
-.lede{color:var(--muted); max-width:760px; margin-bottom:36px}
-.lede b{color:var(--ink)}
+/* ── 章節主線 ─────────────────────────────────────── */
+.course{position:relative; padding-bottom:24px}
+.course::before{content:""; position:absolute; z-index:0; top:0; bottom:0; left:calc(24px + var(--rail)/2 - 1.5px); width:3px;
+  background:linear-gradient(180deg,var(--line-2) 0 var(--k8s-start,50%),var(--amber) var(--k8s-start,50%) var(--k8s-end,85%),var(--line-2) var(--k8s-end,85%))}
+@media (min-width:1168px){ .course::before{left:calc(50% - 560px + 24px + var(--rail)/2 - 1.5px)} }
+.chapter{padding:56px 0 40px; scroll-margin-top:12px}
+.chapter .wrap,.transfer .wrap{position:relative; z-index:1}
+.chapter .wrap{display:grid; grid-template-columns:var(--rail) minmax(0,1fr); column-gap:24px}
+.station{grid-row:1 / span 2; position:relative}
+.station span{position:sticky; top:16px; display:grid; place-items:center; width:var(--rail); height:var(--rail); border-radius:50%; background:var(--bg); border:3px solid var(--line-2); font:700 24px/1 var(--disp); color:var(--ink)}
+.chapter.k8s .station span{border-color:var(--amber); color:var(--amber)}
+.chapter.plan .station span{border-style:dashed; color:var(--dim)}
+.ch-head .env{font-size:14px; color:var(--dim)}
+.ch-head h2{font-family:var(--disp); font-weight:700; font-size:clamp(28px,3.6vw,40px); line-height:1.2; margin-top:2px}
+.ch-head .q{margin-top:14px; font-size:clamp(19px,2.1vw,22px); line-height:1.55; font-weight:500; color:var(--amber); max-width:32em}
+.ch-body{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:32px; margin-top:28px; align-items:start}
+.ch-body .text>p{color:var(--muted); max-width:36em}
+.ch-body .text>p strong{color:var(--ink); font-weight:500}
 
-/* 面板（含準星角） */
-.panel{position:relative; background:var(--panel); border:1px solid var(--line); padding:26px 28px}
-.panel::before,.panel::after{content:""; position:absolute; width:14px; height:14px; pointer-events:none}
-.panel::before{top:-1px; left:-1px; border-top:2px solid var(--amber); border-left:2px solid var(--amber)}
-.panel::after{bottom:-1px; right:-1px; border-bottom:2px solid var(--amber); border-right:2px solid var(--amber)}
+.results{margin-top:22px; display:grid; gap:16px}
+.result{display:grid; grid-template-columns:auto 1fr; gap:4px 14px; align-items:baseline; padding:14px 16px; background:var(--surface); border:1px solid var(--line); border-radius:8px}
+.result .num{font:600 22px/1.2 var(--disp); color:var(--amber); white-space:nowrap}
+.result .num small{font-size:14px; color:var(--muted); font-weight:500}
+.result .lab{font-size:13px; color:var(--dim)}
+.result p{grid-column:1 / -1; font-size:15px; color:var(--muted); line-height:1.7}
+.result p strong{color:var(--ink); font-weight:500}
+.result .tag{display:inline-block; font-size:12.5px; color:var(--amber-ink); background:#ffd29a; border-radius:3px; padding:0 6px; margin-right:6px; font-weight:500}
+.vs-sync{color:var(--sync)} .vs-async{color:var(--async)}
 
-/* ── 01 簡報 ───────────────────────────────────────── */
-.brief{display:grid; grid-template-columns:1.15fr .85fr; gap:22px}
-.brief h3{font-family:var(--disp); font-size:17px; margin-bottom:10px; color:var(--amber); letter-spacing:.04em}
-.brief p{color:var(--muted); font-size:14.5px}
-.brief p b{color:var(--ink)}
-.route{list-style:none; margin-top:6px}
-.route li{
-  display:flex; gap:14px; align-items:flex-start; padding:10px 0;
-  border-bottom:1px dashed var(--line); font-size:14px;
-}
-.route li:last-child{border-bottom:none}
-.route .mk{font-family:var(--mono); font-size:11px; min-width:64px; padding:2px 0; text-align:center; border:1px solid var(--line2); color:var(--dim)}
-.route li.done .mk{color:var(--green); border-color:var(--green)}
-.route li.now .mk{color:#0a0e13; background:var(--amber); border-color:var(--amber); font-weight:600}
-.route li.now{color:var(--ink)} .route li{color:var(--muted)}
-.route .you{font-family:var(--mono); font-size:10px; color:var(--amber); letter-spacing:.15em; animation:blink 1.6s infinite}
+.links{display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:20px; font-size:15px}
+.links a{white-space:nowrap}
 
-/* ── 02 隔離：架構圖 ───────────────────────────────── */
-.arch{display:flex; align-items:stretch; gap:0; margin:8px 0 30px; flex-wrap:wrap}
-.node{
-  flex:1; min-width:200px; background:var(--panel2); border:1px solid var(--line2);
-  padding:18px 20px; position:relative;
-}
-.node .role{font-family:var(--mono); font-size:10px; letter-spacing:.22em; margin-bottom:6px}
-.node h4{font-family:var(--disp); font-size:19px; letter-spacing:.03em}
-.node .meta{font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-top:10px; line-height:1.9}
-.node .meta b{color:var(--ink); font-weight:500}
-.node.atk{border-top:3px solid var(--orange)} .node.atk .role{color:var(--orange)}
-.node.tgt{border-top:3px solid var(--amber)} .node.tgt .role{color:var(--amber)}
-.node.dbn{border-top:3px solid var(--blue)} .node.dbn .role{color:var(--blue)}
-.link{
-  width:84px; display:flex; flex-direction:column; justify-content:center; align-items:center;
-  font-family:var(--mono); font-size:10px; color:var(--dim); gap:4px;
-}
-.link .wire{
-  width:100%; height:2px;
-  background:repeating-linear-gradient(90deg,var(--amber) 0 8px,transparent 8px 16px);
-  animation:flow 1s linear infinite;
-}
-@keyframes flow{to{background-position:32px 0}}
-/* CPU 核心地圖 */
-.coregrid{display:grid; grid-template-columns:repeat(10,1fr); gap:8px; margin:18px 0 14px}
-.core{
-  aspect-ratio:1; border:1px solid var(--line2); display:flex; flex-direction:column;
-  align-items:center; justify-content:center; font-family:var(--mono);
-  background:var(--panel2); transition:transform .15s;
-}
-.core:hover{transform:translateY(-3px)}
-.core .cid{font-size:15px; font-weight:600}
-.core .cwho{font-size:8.5px; letter-spacing:.12em; color:var(--dim)}
-.core.c-db{border-color:var(--blue); box-shadow:inset 0 0 22px rgba(98,182,255,.10)} .core.c-db .cid{color:var(--blue)}
-.core.c-app{border-color:var(--amber); box-shadow:inset 0 0 22px rgba(255,180,84,.10)} .core.c-app .cid{color:var(--amber)}
-.core.c-lc{border-color:var(--orange); box-shadow:inset 0 0 22px rgba(255,107,53,.12)} .core.c-lc .cid{color:var(--orange)}
-.core.c-lc{animation:heat 2.4s ease-in-out infinite}
-@keyframes heat{0%,100%{box-shadow:inset 0 0 14px rgba(255,107,53,.08)}50%{box-shadow:inset 0 0 30px rgba(255,107,53,.22)}}
-.legend{display:flex; gap:22px; flex-wrap:wrap; font-family:var(--mono); font-size:12px; color:var(--muted)}
-.legend .sw{display:inline-block; width:10px; height:10px; margin-right:7px; border:1px solid}
-.callout{
-  margin-top:26px; padding:16px 20px; border-left:3px solid var(--orange);
-  background:rgba(255,107,53,.06); font-size:14px; color:var(--muted);
-}
-.callout b{color:var(--orange)}
+.media{display:grid; gap:18px}
+.player{background:var(--surface-2); border:1px solid var(--line); border-radius:8px; overflow:hidden}
+.player video{width:100%; aspect-ratio:16/9; background:#05080b}
+.player .cap{display:flex; flex-wrap:wrap; gap:4px 14px; padding:9px 14px; font-size:13.5px; color:var(--dim); border-top:1px solid var(--line)}
+.player .cap a{color:var(--muted)}
+.player .missing{aspect-ratio:16/9; display:grid; place-items:center; text-align:center; padding:24px; color:var(--muted); font-size:15px}
+figure.fig{background:#fcfcfb; border-radius:8px; overflow:hidden; border:1px solid var(--line)}
+figure.fig a{display:block}
+figure.fig img{width:100%; height:auto}
+figure.fig figcaption{background:var(--surface); color:var(--dim); font-size:13.5px; padding:9px 14px; line-height:1.6; border-top:1px solid var(--line)}
 
-/* ── 03 模擬器 ─────────────────────────────────────── */
-.sim-shell{padding:0; overflow:hidden}
-.sim-bar{
-  display:flex; align-items:center; gap:10px; padding:10px 16px;
-  border-bottom:1px solid var(--line); background:var(--panel2);
-  font-family:var(--mono); font-size:11px; color:var(--dim);
+.bridge{grid-column:2; background:var(--bg); margin-top:30px; max-width:46em; font-size:15.5px; color:var(--muted); padding:14px 18px; border:1px dashed var(--line-2); border-radius:8px}
+.bridge strong{color:var(--ink); font-weight:500}
+.transfer{padding:10px 0}
+.transfer .wrap{display:grid; grid-template-columns:var(--rail) minmax(0,1fr); column-gap:24px}
+.transfer p{grid-column:2; background:var(--bg); font-size:15px; color:var(--amber); max-width:46em}
+
+/* ── 互動元件共用 ─────────────────────────────────── */
+.tool{grid-column:2; margin-top:36px; background:var(--surface); border:1px solid var(--line-2); border-radius:10px}
+.tool-head{padding:18px 20px 4px}
+.tool-head h3{font-family:var(--disp); font-weight:700; font-size:clamp(22px,2.4vw,26px)}
+.tool-head p{color:var(--muted); font-size:15px; margin-top:4px; max-width:48em}
+.tool-foot{padding:12px 20px 18px; font-size:14px; color:var(--dim); border-top:1px solid var(--line)}
+.tool-foot p+p{margin-top:6px}
+
+/* 模擬器 */
+.sim-canvas{display:block; width:100%; height:270px; background:#0a0f14; border-top:1px solid var(--line); border-bottom:1px solid var(--line)}
+.sim-ctl{display:flex; flex-wrap:wrap; gap:10px; padding:14px 20px}
+.sim-ctl button{font:500 14px/1.3 var(--body); padding:9px 14px; border-radius:6px; border:1px solid var(--line-2); background:var(--surface-2); color:var(--ink); cursor:pointer; text-align:left}
+.sim-ctl button:hover{border-color:var(--ink)}
+.sim-ctl button code{font-size:13px; background:none; padding:0}
+.sim-ctl [data-send]::before{content:""; display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; vertical-align:1px}
+.sim-ctl .k-async::before{background:var(--ok)}
+.sim-ctl .k-block::before{background:var(--bad)}
+.sim-ctl .k-cpu::before{background:var(--violet)}
+.sim-ctl .aux{margin-left:auto; display:flex; gap:10px}
+.sim-read{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-top:1px solid var(--line)}
+.sim-read div{padding:10px 20px; border-right:1px solid var(--line)}
+.sim-read div:last-child{border-right:none}
+.sim-read dt{font-size:13px; color:var(--dim)}
+.sim-read dd{font:500 18px/1.3 var(--mono); color:var(--ink)}
+.sim-read dd.bad{color:var(--bad)}
+.sim-state{padding:10px 20px; font-size:15px; color:var(--muted); border-top:1px solid var(--line); min-height:3.3em}
+.sim-state strong{color:var(--ink); font-weight:500}
+
+/* 計算器 */
+.calc{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:0}
+.calc form{padding:18px 20px; border-right:1px solid var(--line)}
+.presets{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px}
+.presets button{font:500 13.5px/1.35 var(--body); padding:7px 11px; border-radius:6px; border:1px solid var(--line-2); background:var(--surface-2); color:var(--muted); cursor:pointer; text-align:left}
+.presets button[aria-pressed="true"]{border-color:var(--amber); color:var(--ink); background:#241c10}
+.fields{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px 16px}
+.field label{display:block; font-size:14px; color:var(--muted); margin-bottom:4px}
+.field input,.field select{width:100%; font:500 17px/1.3 var(--mono); color:var(--ink); background:var(--bg); border:1px solid var(--line-2); border-radius:6px; padding:8px 10px; min-height:42px}
+.field .pair{display:flex; gap:6px}
+.field .pair input{flex:1; min-width:0}
+.field .pair select{width:auto; font-size:15px}
+.field .hint{display:block; font-size:12.5px; color:var(--dim); margin-top:3px; line-height:1.5}
+.calc .out{padding:18px 20px}
+.formula{font:500 14px/1.7 var(--mono); color:var(--muted); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px 12px; overflow-x:auto; white-space:pre-wrap}
+.bars{margin-top:16px; display:grid; gap:12px}
+.bar .lbl{display:flex; justify-content:space-between; gap:10px; font-size:14px; color:var(--muted)}
+.bar .lbl b{font:500 15px var(--mono); color:var(--ink)}
+.bar .track{position:relative; height:14px; background:var(--bg); border:1px solid var(--line); border-radius:4px; margin-top:4px}
+.bar .fill{position:absolute; left:0; top:0; bottom:0; background:var(--async); border-radius:3px 0 0 3px}
+.bar .fill.over{background:var(--bad)}
+.bar .limit{position:absolute; top:-2px; bottom:-2px; width:2px; background:var(--ink)}
+.verdict{margin-top:18px; padding:12px 14px; border-radius:6px; border:1px solid var(--line-2); font-size:15.5px; color:var(--muted)}
+.verdict strong{display:block; font-size:17px; margin-bottom:2px}
+.verdict.ok{border-color:#2f6b47} .verdict.ok strong{color:var(--ok)}
+.verdict.warn{border-color:#7a5a24} .verdict.warn strong{color:var(--amber)}
+.verdict.bad{border-color:#7d3438} .verdict.bad strong{color:var(--bad)}
+.facts{margin-top:14px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px}
+.facts div{background:var(--surface-2); border-radius:6px; padding:10px 12px}
+.facts dt{font-size:13px; color:var(--dim)}
+.facts dd{font:600 22px/1.3 var(--disp); color:var(--ink)}
+.facts dd small{font:400 13px var(--body); color:var(--dim)}
+
+/* ── 自己跑 ───────────────────────────────────────── */
+.run{border-top:1px solid var(--line); padding:64px 0 40px}
+.run h2{font-family:var(--disp); font-size:clamp(28px,3.6vw,40px); font-weight:700}
+.run > .wrap > p{color:var(--muted); max-width:44em; margin-top:8px}
+.steps{list-style:none; padding:0; margin-top:24px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; counter-reset:s}
+.steps li{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:16px 18px; counter-increment:s}
+.steps li::before{content:counter(s); display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%; border:2px solid var(--amber); color:var(--amber); font:600 15px/1 var(--disp); margin-bottom:8px}
+.steps h3{font-size:16px; font-weight:700}
+.steps p{font-size:14.5px; color:var(--muted); margin-top:4px}
+.steps pre{margin-top:10px; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px 12px; overflow-x:auto; font-size:13px; line-height:1.7; color:#d4dee8}
+.more{display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:28px; font-size:15px}
+footer{padding:28px 0 56px; color:var(--dim); font-size:14px}
+footer p{max-width:52em}
+
+/* ── 窄螢幕 ───────────────────────────────────────── */
+@media (max-width:960px){
+  .ch-body{grid-template-columns:minmax(0,1fr)}
+  .calc{grid-template-columns:minmax(0,1fr)}
+  .calc form{border-right:none; border-bottom:1px solid var(--line)}
+  .steps{grid-template-columns:minmax(0,1fr)}
 }
-.sim-bar .tl{display:flex; gap:6px}
-.sim-bar .tl i{width:10px; height:10px; border-radius:50%; background:var(--line2)}
-.sim-bar .tl i:first-child{background:var(--red)}
-.sim-bar .path{margin-left:auto; letter-spacing:.06em}
-#elsim{display:block; width:100%; height:240px; background:#0b1017}
-.sim-ctl{
-  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
-  padding:16px; border-top:1px solid var(--line); background:var(--panel2);
+@media (max-width:720px){
+  :root{--rail:34px}
+  body{font-size:16px}
+  .wrap{padding:0 16px}
+  .course::before{left:calc(16px + var(--rail)/2 - 1.5px)}
+  .chapter .wrap,.transfer .wrap{column-gap:14px}
+  .station span{font-size:17px; border-width:2px}
+  .hero{padding:44px 0 40px}
+  .who{grid-template-columns:minmax(0,1fr); gap:20px}
+  .route ol{grid-template-columns:1fr; gap:6px}
+  .route ol::before{left:19px; right:auto; top:20px; bottom:20px; width:3px; height:auto;
+    background:linear-gradient(180deg,var(--line-2) 0 60%,var(--amber) 60% 80%,var(--line-2) 80%)}
+  .route li{text-align:left; padding:0}
+  .route a{display:grid; grid-template-columns:41px 1fr; column-gap:14px; align-items:center; padding:2px 0}
+  .route .no{margin:0; grid-row:1 / span 2}
+  .route .env{margin-top:0}
+  .top nav{display:none}
+  .tool,.bridge,.transfer p{grid-column:1 / -1}
+  .tool{margin-left:-4px; margin-right:-4px}
+  .sim-canvas{height:300px}
+  .sim-ctl{padding:12px 14px}
+  .sim-ctl button{flex:1 1 100%}
+  .sim-ctl .aux{margin-left:0; flex:1 1 100%}
+  .sim-ctl .aux button{flex:1}
+  .sim-read{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .sim-read div:nth-child(2){border-right:none}
+  .sim-read div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .sim-read div{padding:8px 14px}
+  .tool-head,.sim-state,.tool-foot,.calc form,.calc .out{padding-left:14px; padding-right:14px}
+  .fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .result{padding:12px 14px}
 }
-.btn{
-  font-family:var(--mono); font-size:12.5px; padding:10px 16px; cursor:pointer;
-  border:1px solid var(--line2); background:transparent; color:var(--ink);
-  letter-spacing:.03em; transition:all .15s;
-}
-.btn:hover{transform:translateY(-1px)}
-.btn:disabled{opacity:.35; cursor:not-allowed; transform:none}
-.btn.b-sync{border-color:var(--red); color:var(--red)}
-.btn.b-sync:hover:not(:disabled){background:rgba(255,85,96,.12)}
-.btn.b-async{border-color:var(--green); color:var(--green)}
-.btn.b-async:hover:not(:disabled){background:rgba(92,226,138,.10)}
-.btn.b-ghost{color:var(--muted)}
-.sim-stats{margin-left:auto; display:flex; gap:20px; font-family:var(--mono); font-size:12px; color:var(--muted)}
-.sim-stats b{color:var(--ink); font-weight:600}
-.health{
-  display:inline-flex; align-items:center; gap:8px; padding:6px 12px;
-  border:1px solid var(--green); color:var(--green); font-family:var(--mono); font-size:11.5px;
-}
-.health.bad{border-color:var(--red); color:var(--red); animation:blink .5s infinite}
-.sim-note{font-size:13.5px; color:var(--muted); margin-top:18px}
-.sim-note code{color:var(--amber); font-size:12.5px}
-
-/* ── 04 Demos ──────────────────────────────────────── */
-.demoline{position:relative}
-.demoline::before{content:""; position:absolute; left:27px; top:10px; bottom:10px; width:1px;
-  background:repeating-linear-gradient(0deg,var(--line2) 0 6px,transparent 6px 12px)}
-.demo{position:relative; margin-bottom:14px; border:1px solid var(--line); background:var(--panel)}
-.demo summary{
-  list-style:none; cursor:pointer; display:flex; align-items:center; gap:18px;
-  padding:16px 22px 16px 14px; user-select:none;
-}
-.demo summary::-webkit-details-marker{display:none}
-.demo .idx{
-  font-family:var(--mono); font-weight:600; font-size:15px; width:42px; height:42px; flex-shrink:0;
-  display:flex; align-items:center; justify-content:center;
-  border:1px solid var(--amber); color:var(--amber); background:var(--bg);
-  position:relative; z-index:1;
-}
-.demo .t{flex:1; min-width:0}
-.demo .t .file{font-family:var(--mono); font-size:11px; color:var(--dim); letter-spacing:.04em}
-.demo .t h4{font-family:var(--disp); font-size:16.5px; letter-spacing:.02em}
-.demo .drama{
-  font-family:var(--mono); font-size:11px; color:var(--orange); text-align:right;
-  max-width:240px; line-height:1.5; flex-shrink:0;
-}
-.demo .chev{color:var(--dim); transition:transform .25s; font-size:12px}
-.demo[open] .chev{transform:rotate(90deg)}
-.demo[open]{border-color:var(--line2)}
-.demo .body{padding:4px 22px 22px 74px; color:var(--muted); font-size:14px}
-.demo .body p b{color:var(--ink)}
-.demo .body .q{margin-top:12px; padding:10px 14px; border-left:2px solid var(--amber); background:rgba(255,180,84,.05); font-size:13.5px}
-.demo .body .q b{color:var(--amber)}
-
-/* 指令區塊 + 複製 */
-.cmd{position:relative; margin:14px 0; border:1px solid var(--line2); background:#0b1017}
-.cmd pre{padding:14px 16px; overflow-x:auto; font-size:12.5px; line-height:1.8; color:#cdd9e5}
-.cmd pre .c{color:var(--dim)} .cmd pre .y{color:var(--amber)} .cmd pre .g{color:var(--green)}
-.cmd .copy{
-  position:absolute; top:8px; right:8px; font-family:var(--mono); font-size:10.5px;
-  padding:4px 10px; cursor:pointer; border:1px solid var(--line2);
-  background:var(--panel); color:var(--muted); letter-spacing:.06em; transition:all .15s;
-}
-.cmd .copy:hover{color:var(--amber); border-color:var(--amber)}
-.cmd .copy.ok{color:var(--green); border-color:var(--green)}
-
-/* ── 04 Demo body：實驗設計 / 步驟＋為什麼 / 結果 ───── */
-.lab{margin:16px 0; border:1px solid var(--line2); background:var(--panel2)}
-.lab-h{font-family:var(--mono); font-size:10.5px; letter-spacing:.18em; color:var(--amber);
-  padding:9px 14px; border-bottom:1px solid var(--line); background:rgba(255,180,84,.05)}
-.lab-h::before{content:"⊞ "; color:var(--dim)}
-.vartable{padding:4px 14px}
-.vrow{display:flex; gap:14px; padding:8px 0; border-bottom:1px dashed var(--line); font-size:13px; align-items:baseline}
-.vrow:last-child{border-bottom:none}
-.vrow .vk{font-family:var(--mono); font-size:10.5px; letter-spacing:.04em; min-width:118px; color:var(--dim); flex-shrink:0}
-.vrow .vv{color:var(--muted)}
-.vrow .vv code{color:var(--amber); font-size:12px}
-.vrow.op{background:rgba(255,107,53,.06); margin:0 -14px; padding-left:14px; padding-right:14px}
-.vrow.op .vk{color:var(--orange)} .vrow.op .vv{color:var(--ink)}
-.expgrid{display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--line)}
-.expgrid.tri{grid-template-columns:1fr 1fr 1fr}
-.expcol{padding:13px 15px}
-.expcol.ctrl{border-right:1px solid var(--line); background:rgba(98,182,255,.05)}
-.expgrid.tri .expcol{border-right:1px solid var(--line)}
-.expgrid.tri .expcol:last-child{border-right:none}
-.expcol.test{background:rgba(255,107,53,.06)}
-.expcol .tag{font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; display:block; margin-bottom:7px; font-weight:600}
-.expcol.ctrl .tag{color:var(--blue)}
-.expcol.test .tag{color:var(--orange)}
-.expcol .ep{font-family:var(--mono); font-size:12.5px; color:var(--ink)}
-.expcol p{font-size:12px; color:var(--muted); margin-top:5px; line-height:1.6}
-.expcol p code{color:var(--amber); font-size:11.5px}
-
-/* 步驟：每步附「為什麼現在做」 */
-.steps{list-style:none; counter-reset:st; margin:18px 0 6px; padding-left:12px}
-.steps>li{position:relative; padding:0 0 16px 30px; border-left:1px solid var(--line2)}
-.steps>li:last-child{border-left-color:transparent; padding-bottom:2px}
-.steps>li::before{counter-increment:st; content:counter(st); position:absolute; left:-11px; top:-2px;
-  width:22px; height:22px; display:flex; align-items:center; justify-content:center;
-  font-family:var(--mono); font-size:11px; color:var(--amber); border:1px solid var(--line2); background:var(--bg)}
-.steps .sact{font-size:13.5px; color:var(--ink); line-height:1.6}
-.steps .sact code{font-family:var(--mono); font-size:12px; color:var(--amber); background:#0b1017; padding:1px 6px; border:1px solid var(--line2)}
-.steps .swhy{font-size:12.5px; color:var(--muted); margin-top:7px; line-height:1.65; padding-left:12px; border-left:2px solid var(--line2)}
-.steps .swhy b{color:var(--amber); font-weight:500}
-.steps .swhy code{color:var(--amber); font-size:11.5px}
-
-/* 結果 */
-.outcome{margin:16px 0 4px; border:1px solid var(--line2); border-left:3px solid var(--green); background:rgba(92,226,138,.04); padding:13px 16px}
-.outcome .tag{font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; color:var(--green); display:block; margin-bottom:9px; font-weight:600}
-.outcome .tag::before{content:"▣ "}
-.outcome p{font-size:13px; color:var(--muted); line-height:1.7}
-.outcome p code{color:var(--amber); font-size:12px}
-.outcome b{color:var(--ink)}
-.res-tbl{width:100%; border-collapse:collapse; font-size:12.5px; margin:2px 0}
-.res-tbl th,.res-tbl td{border:1px solid var(--line); padding:6px 10px; text-align:left}
-.res-tbl th{font-family:var(--mono); font-size:10px; letter-spacing:.08em; color:var(--dim); background:var(--panel2); white-space:nowrap}
-.res-tbl td{color:var(--muted); font-family:var(--mono); font-size:12px}
-.res-tbl td:first-child{color:var(--ink)}
-
-/* ── 05 Runbook ───────────────────────────────────── */
-.tabs{display:flex; gap:0; margin-bottom:-1px; position:relative; z-index:2}
-.tab{
-  font-family:var(--mono); font-size:12.5px; padding:11px 22px; cursor:pointer;
-  border:1px solid var(--line); border-bottom:none; background:var(--panel2);
-  color:var(--muted); letter-spacing:.05em;
-}
-.tab.on{background:var(--panel); color:var(--amber); border-color:var(--line2)}
-.tabpane{display:none} .tabpane.on{display:block}
-.rules{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:30px}
-.rule-card{border:1px solid var(--line); background:var(--panel2); padding:18px 20px; font-size:14px; color:var(--muted)}
-.rule-card .rn{font-family:var(--mono); color:var(--orange); font-size:11px; letter-spacing:.2em; display:block; margin-bottom:6px}
-.rule-card b{color:var(--ink)}
-.rule-card code{color:var(--amber); font-size:12.5px}
-
-/* ── 06 K8s ────────────────────────────────────────── */
-.cmptable{width:100%; border-collapse:collapse; font-size:13px; margin:14px 0 4px}
-.cmptable th,.cmptable td{border:1px solid var(--line); padding:9px 13px; text-align:left; vertical-align:top}
-.cmptable th{font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; color:var(--dim); background:var(--panel2); white-space:nowrap}
-.cmptable td{color:var(--muted)}
-.cmptable td:first-child{font-family:var(--mono); font-size:11.5px; color:var(--ink); white-space:nowrap}
-.cmptable b{color:var(--ink)}
-.cmptable code{color:var(--amber); font-size:12px}
-.tblwrap{overflow-x:auto}
-.pitcard .rn{color:var(--red)}
-
-/* ── 07 數據 ───────────────────────────────────────── */
-.datagrid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:26px}
-.datum{border:1px solid var(--line); background:var(--panel); padding:20px; position:relative}
-.datum .big{font-family:var(--mono); font-size:30px; font-weight:600; color:var(--green); line-height:1.2}
-.datum .big em{font-style:normal; font-size:14px; color:var(--dim)}
-.datum.warn .big{color:var(--orange)}
-.datum .cap{font-size:12.5px; color:var(--muted); margin-top:8px; line-height:1.6}
-.lessons{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
-.lesson{border-top:2px solid var(--amber); background:var(--panel2); padding:18px 20px; font-size:13.5px; color:var(--muted)}
-.lesson .ln{font-family:var(--mono); font-size:10.5px; color:var(--amber); letter-spacing:.2em; display:block; margin-bottom:8px}
-.lesson b{color:var(--ink)}
-
-/* ── Footer / roadmap ─────────────────────────────── */
-footer{margin-top:80px; border-top:1px solid var(--line); padding:44px 0 64px; background:var(--bg2)}
-.prog{display:flex; gap:0; margin:22px 0 30px; flex-wrap:wrap}
-.pstep{flex:1; min-width:150px; padding:14px 16px; border:1px solid var(--line); border-left:none; font-family:var(--mono); font-size:11.5px; color:var(--dim)}
-.pstep:first-child{border-left:1px solid var(--line)}
-.pstep .pt{font-size:12.5px; margin-top:2px; color:var(--muted)}
-.pstep.done{border-bottom:2px solid var(--green)} .pstep.done .ps{color:var(--green)}
-.pstep.now{border-bottom:2px solid var(--amber); background:var(--panel)} .pstep.now .ps{color:var(--amber)} .pstep.now .pt{color:var(--ink)}
-footer .fin{font-family:var(--mono); font-size:11.5px; color:var(--dim); letter-spacing:.06em}
-
-/* reveal 動畫 */
-.reveal{opacity:0; transform:translateY(18px)}
-.reveal.in{opacity:1; transform:none; transition:opacity .7s ease,transform .7s ease; transition-delay:var(--d,0s)}
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important; transition:none!important}
-  .reveal{opacity:1; transform:none}
-}
-@media (max-width:880px){
-  .brief,.rules,.lessons{grid-template-columns:1fr}
-  .datagrid{grid-template-columns:repeat(2,1fr)}
-  .statband{grid-template-columns:repeat(2,1fr)}
-  .statband .cell{border-bottom:1px solid var(--line)}
-  .arch{flex-direction:column} .link{width:100%; height:44px} .link .wire{height:32px; width:2px;
-    background:repeating-linear-gradient(0deg,var(--amber) 0 8px,transparent 8px 16px)}
-  .demo .drama{display:none}
-  .demo .body{padding:4px 16px 20px 20px}
-  .expgrid,.expgrid.tri{grid-template-columns:1fr}
-  .expcol.ctrl,.expgrid.tri .expcol{border-right:none; border-bottom:1px solid var(--line)}
-  .vrow .vk{min-width:96px}
-  .reticle{display:none}
-  nav .links{display:none}
+  html{scroll-behavior:auto}
 }
 </style>
 </head>
 <body>
+<a class="skip" href="#ch0">跳到第 0 章</a>
 
-<nav>
-  <span class="logo">壓測<b>靶機</b> <span style="color:var(--dim)">//</span> TARGET RANGE</span>
-  <div class="links">
-    <a href="#briefing">01 簡報</a><a href="#isolation">02 隔離</a><a href="#simulator">03 模擬器</a>
-    <a href="#demos">04 課表</a><a href="#runbook">05 運行</a><a href="#k8s">06 K8S</a><a href="#fielddata">07 實測</a>
-  </div>
-  <span class="status"><span class="dot"></span>RANGE&nbsp;HOT</span>
-</nav>
-
-<!-- ════════════════ HERO ════════════════ -->
-<header class="hero">
-  <canvas id="tracers"></canvas>
-  <svg class="reticle" viewBox="0 0 100 100" fill="none" stroke="#ffb454" stroke-width="1">
-    <circle cx="50" cy="50" r="46" opacity=".5"/><circle cx="50" cy="50" r="30" opacity=".7"/>
-    <circle cx="50" cy="50" r="4" fill="#ffb454" stroke="none" opacity=".8"/>
-    <path d="M50 0v22M50 78v22M0 50h22M78 50h22" opacity=".8"/>
-  </svg>
+<header class="top">
   <div class="wrap">
-    <div class="kicker reveal">LOAD-TESTING TARGET RANGE / FASTAPI × LOCUST × POSTGRESQL</div>
-    <h1 class="reveal" style="--d:.08s">打爆它，<br>然後<span class="hl">解釋為什麼</span>。</h1>
-    <p class="sub reveal" style="--d:.16s">
-      這個 repo 是大流量壓測訓練的<b>靶機（Target）</b>：一個刻意做成「能被打出各種瓶頸」的
-      Mini Social Platform。它不是為了上線，是為了讓你在受控環境裡，<b>親手重現</b>
-      event loop 卡死、connection pool 餓死、攻擊機自己先陣亡——然後學會用數據說話。
-    </p>
-    <div class="pipeline reveal" style="--d:.24s">
-      <span class="step">看到 metrics<small>OBSERVE</small></span><span class="arrow">▶</span>
-      <span class="step">提出假設<small>HYPOTHESIZE</small></span><span class="arrow">▶</span>
-      <span class="step">設計實驗<small>EXPERIMENT</small></span><span class="arrow">▶</span>
-      <span class="step">驗證<small>VERIFY</small></span>
-    </div>
-    <div class="statband reveal" style="--d:.32s">
-      <div class="cell"><div class="num" data-count="6">0</div><div class="lbl">教學 demo（循序漸進）</div></div>
-      <div class="cell"><div class="num" data-count="3">0</div><div class="lbl">容器：db / 靶機 / 攻擊機</div></div>
-      <div class="cell"><div class="num" data-count="10">0<em></em></div><div class="lbl">vCPU，cpuset 攻防分核</div></div>
-      <div class="cell"><div class="num" data-count="24762">0<em> RPS</em></div><div class="lbl">FastHttpUser 實測峰值</div></div>
-    </div>
+    <a class="brand" href="#top">sync<span> → </span>async<span> → </span>k8s</a>
+    <nav aria-label="頁內導覽">
+      <a href="#ch1">sync vs async</a><a href="#ch2">async 的極限</a><a href="#ch3">Kubernetes</a><a href="#ch4">水平擴展</a><a href="#run">自己跑</a>
+    </nav>
   </div>
 </header>
 
-<!-- ════════════════ 01 簡報 ════════════════ -->
-<section id="briefing">
+<main id="top">
+<section class="hero">
   <div class="wrap">
-    <div class="sechead reveal"><span class="no">01 //</span><h2>任務簡報</h2><div class="rule"></div></div>
-    <p class="lede reveal">教科書告訴你 async 比較快、pool 要設大一點。這裡讓你<b>量出來</b>——而且常常量出和直覺相反的結果。</p>
-    <div class="brief">
-      <div class="panel reveal">
-        <h3>為什麼需要一台靶機？</h3>
-        <p>
-          壓測最常見的失敗不是「不會用工具」，而是<b>分不清瓶頸在誰身上</b>：
-          你以為在測伺服器，其實在測攻擊機的 CPU；你以為 async 是魔法，
-          其實 pool 太小時 sync/async 根本沒差。<br><br>
-          靶機把每個變因做成<b>可旋轉的旋鈕</b>：同一個端點有 sync / async 兩個版本（同 driver、同 pool，唯一變因是併發模型）、
-          <code style="color:var(--amber)">DB_POOL_SIZE</code> 控制連線池、
-          <code style="color:var(--amber)">?delay_ms=</code> 模擬慢查詢。
-          一次只轉一顆，差異才能歸因。
-        </p>
+    <h1>一台 FastAPI，從能用到能擴展</h1>
+    <p class="lede">
+      <strong>sync 和 async 差在哪、async 撐不住的是什麼、搬上 Kubernetes 加 Pod 之後瓶頸又去了哪。</strong>
+      同一個服務、同一個 PostgreSQL，從 Docker Compose 一路打到本機的 Kubernetes。六章、十五個壓測 lab，
+      每個數字都能追溯到 repo 裡的原始 CSV；沒量過的地方，文件裡直接寫「未實測」。
+    </p>
+
+    <div class="who">
+      <div>
+        <h2>寫給誰</h2>
+        <p>寫過 FastAPI、Django 這類後端，服務開始變慢或準備擴展，但還沒做過壓測、沒碰過或只碰過一點 Kubernetes 的工程師。</p>
       </div>
-      <div class="panel reveal" style="--d:.1s">
-        <h3>訓練路線</h3>
-        <ul class="route">
-          <li class="done"><span class="mk">階段一</span><span>單機壓測：Async 原理 + Locust 六連 demo</span></li>
-          <li class="done"><span class="mk">階段二</span><span>容器化 + cpuset 攻防隔離、本地 K8s 部署（單 Pod baseline）</span></li>
-          <li class="now"><span class="mk">階段三</span><span>叢集：分散式 Locust + HPA 自動擴展 <span class="you">◀ 你在這</span></span></li>
-          <li><span class="mk">階段四</span><span>觀測調校：Observability + Chaos</span></li>
+      <div>
+        <h2>讀完你能</h2>
+        <ul>
+          <li>對自己的服務量出瓶頸，並確定量到的不是壓測工具</li>
+          <li>判斷該改 async、調 threadpool／連線池，還是加 Pod</li>
+          <li>算出連線預算，寫出換版不會卡死的 YAML</li>
         </ul>
       </div>
     </div>
+
+    <div class="start">
+      <a class="btn primary" href="#ch0">從第 0 章開始</a>
+      <a class="btn" href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/course/00-measure.md">直接讀第 0 章全文</a>
+      <a class="btn" href="#run">在自己電腦上跑</a>
+    </div>
+
+    <nav class="route" aria-labelledby="route-h">
+      <h2 id="route-h">六章，一條路線</h2>
+      <ol>
+        <li><a href="#ch0"><span class="no">0</span><span class="name">先學會量</span></a></li>
+        <li><a href="#ch1"><span class="no">1</span><span class="name">sync vs async</span></a></li>
+        <li><a href="#ch2"><span class="no">2</span><span class="name">async 的極限</span></a></li>
+        <li class="k8s"><a href="#ch3"><span class="no">3</span><span class="name">搬上 Kubernetes</span></a></li>
+        <li class="k8s"><a href="#ch4"><span class="no">4</span><span class="name">水平擴展</span></a></li>
+        <li class="plan"><a href="#ch5"><span class="no">5</span><span class="name">接下來</span></a></li>
+      </ol>
+      <p class="route-key"><span class="k-c">0–2 在 Docker Compose 上量</span><span class="k-k">3–4 在 OrbStack 的 Kubernetes 上量</span><span class="k-p">5 是還沒做的路線圖</span></p>
+      <p class="route-key">每章一支影片：目前是無聲動畫加繁體中文字幕，旁白之後補上。</p>
+    </nav>
   </div>
 </section>
 
-<!-- ════════════════ 02 隔離 ════════════════ -->
-<section id="isolation">
+<div class="course" id="course">
+
+<!-- ════════ 第 0 章 ════════ -->
+<section class="chapter" id="ch0" aria-labelledby="ch0-h">
   <div class="wrap">
-    <div class="sechead reveal"><span class="no">02 //</span><h2>攻防隔離：三容器 × cpuset</h2><div class="rule"></div></div>
-    <p class="lede reveal">
-      攻擊機（Locust）打到火力全開時 CPU 會吃滿 100%。如果它和靶機擠在同幾顆核心上，
-      <b>你量到的延遲一半是攻擊機自己造成的</b>。所以整套架構容器化，用 <b>cpuset 把三方鎖在不同核心</b>，互不搶資源。
-    </p>
-
-    <div class="arch reveal">
-      <div class="node atk">
-        <div class="role">ATTACKER — 攻擊機</div><h4>Locust 2.44.1</h4>
-        <div class="meta">cpuset <b>4-7</b>（給最多核）<br>mem <b>2g</b> · Web UI <b>:8089</b><br>locustfiles/ 唯讀掛載</div>
-      </div>
-      <div class="link"><span>HTTP 火力</span><div class="wire"></div><span>http://app:8000</span></div>
-      <div class="node tgt">
-        <div class="role">TARGET — 靶機</div><h4>FastAPI + uvicorn</h4>
-        <div class="meta">cpuset <b>2,3</b> · mem <b>256m</b><br>1 worker · <b>:8000</b><br>sync / async 對照端點</div>
-      </div>
-      <div class="link"><span>SQL</span><div class="wire"></div><span>db:5432</span></div>
-      <div class="node dbn">
-        <div class="role">DATABASE</div><h4>PostgreSQL 17</h4>
-        <div class="meta">cpuset <b>0,1</b> · mem <b>1g</b><br>max_connections=<b>200</b><br>host <b>:5433</b> · down 即重置 seed</div>
-      </div>
+    <div class="station" aria-hidden="true"><span>0</span></div>
+    <div class="ch-head">
+      <p class="env">lab A1、A2</p>
+      <h2 id="ch0-h">先學會量</h2>
+      <p class="q">壓測報表上的 RPS，量到的是你的服務，還是 Locust 自己的極限？</p>
     </div>
-
-    <div class="panel reveal">
-      <h3 style="font-family:var(--disp); font-size:16px; margin-bottom:4px; letter-spacing:.04em">CPU 核心地圖（Docker VM 共 10 vCPU）</h3>
-      <div class="coregrid">
-        <div class="core c-db"><span class="cid">0</span><span class="cwho">DB</span></div>
-        <div class="core c-db"><span class="cid">1</span><span class="cwho">DB</span></div>
-        <div class="core c-app"><span class="cid">2</span><span class="cwho">APP</span></div>
-        <div class="core c-app"><span class="cid">3</span><span class="cwho">APP</span></div>
-        <div class="core c-lc"><span class="cid">4</span><span class="cwho">LOCUST</span></div>
-        <div class="core c-lc"><span class="cid">5</span><span class="cwho">LOCUST</span></div>
-        <div class="core c-lc"><span class="cid">6</span><span class="cwho">LOCUST</span></div>
-        <div class="core c-lc"><span class="cid">7</span><span class="cwho">LOCUST</span></div>
-        <div class="core"><span class="cid">8</span><span class="cwho">FREE</span></div>
-        <div class="core"><span class="cid">9</span><span class="cwho">FREE</span></div>
+    <div class="ch-body" style="grid-column:2">
+      <div class="text">
+        <p>後面每一章都在比數字，所以先確定數字的意思。users 不是每秒請求數；攻擊端先用滿一顆核心時，報表量到的是工具，不是服務。這一章也帶出整門課最常用的一條式子：Little's Law。</p>
+        <div class="results">
+          <div class="result">
+            <span class="num">48.2 <small>RPS</small></span><span class="lab">A1・100 users</span>
+            <p>每個 user 送出請求後思考 1–3 秒，100 個 users 只打出 48.2 RPS。用 users ÷（思考時間 + 回應時間）預測是 47.7。</p>
+          </div>
+          <div class="result">
+            <span class="num">4,829 <small>RPS</small></span><span class="lab">A2・300 users 打 /healthz</span>
+            <p>用 <code>HttpUser</code> 時 Locust 的 CPU 是 100%、靶機只有 23%：量到的是 Locust。只換成 <code>FastHttpUser</code>，同一台靶機打出 20,349 RPS。</p>
+          </div>
+        </div>
+        <p class="links">
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/course/00-measure.md">讀第 0 章</a>
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/tree/main/labs/a1_locust_basics">lab A1</a>
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/tree/main/labs/a2_attacker_bottleneck">lab A2</a>
+        </p>
       </div>
-      <div class="legend">
-        <span><span class="sw" style="border-color:var(--blue)"></span>db：防守方的資料庫</span>
-        <span><span class="sw" style="border-color:var(--amber)"></span>app：靶機——給 2 核是刻意的（sync threadpool 可跨核，async event loop 只吃得到 1 核，不對稱本身就是考點）</span>
-        <span><span class="sw" style="border-color:var(--orange)"></span>locust：攻擊機——給最多核，它不能先成為瓶頸</span>
-      </div>
-      <div class="callout">
-        <b>macOS 誠實條款：</b>Docker Desktop 的容器全跑在同一台 Linux VM 裡，cpuset 鎖的是 VM 的 vCPU——
-        能保證「靶機與攻擊機不共用核心」，但整台 VM 仍由 macOS hypervisor 排程。要絕對乾淨的數據得攻防分機，那是階段三的事。
+      <div class="media">
+        <div class="player">
+          <video controls preload="none" playsinline poster="videos/ch00/poster.jpg" aria-label="第 0 章影片：先學會量">
+            <source src="videos/ch00/ch00.mp4" type="video/mp4">
+            <track kind="subtitles" srclang="zh-Hant" label="繁體中文" src="videos/ch00/subtitles.vtt" default>
+          </video>
+          <p class="cap"><span>3 分 56 秒</span><a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/videos/ch00/script.md">講稿</a></p>
+        </div>
+        <figure class="fig">
+          <a href="labs/a2_attacker_bottleneck/figures/attacker_vs_target.png"><img src="labs/a2_attacker_bottleneck/figures/attacker_vs_target.png" width="1600" height="1069" loading="lazy" decoding="async" alt="A2 三種攻擊方式的 RPS、p95、攻擊機 CPU、靶機 CPU：HttpUser 時攻擊機 100%、靶機只有 23%"></a>
+          <figcaption>A2：只換攻擊方式，RPS 差 4.2 倍；p95 卻只有 19、16、14 ms，光看 Locust 報表分不出瓶頸在哪一邊。</figcaption>
+        </figure>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ════════════════ 03 模擬器 ════════════════ -->
-<section id="simulator">
+<!-- ════════ 第 1 章 ════════ -->
+<section class="chapter" id="ch1" aria-labelledby="ch1-h">
   <div class="wrap">
-    <div class="sechead reveal"><span class="no">03 //</span><h2>Event Loop 體感模擬器</h2><div class="rule"></div></div>
-    <p class="lede reveal">
-      demo2 的核心戲劇點，先在這裡體感一次：靶機只有 <b>1 個 worker、1 條 event loop</b>。
-      按下紅色按鈕注入一個 <b>blocking sleep</b>，看整條服務（連 <code style="color:var(--amber)">/healthz</code> 都）瞬間凍結；
-      換成綠色的 <b>async sleep</b>，那個請求自己去旁邊等，其他人照常通行。
-    </p>
-    <div class="panel sim-shell reveal">
-      <div class="sim-bar">
-        <span class="tl"><i></i><i></i><i></i></span>
-        <span>uvicorn app.main:app — workers=1</span>
-        <span class="path">cpuset 2,3 / event loop ×1</span>
+    <div class="station" aria-hidden="true"><span>1</span></div>
+    <div class="ch-head">
+      <p class="env">lab A3、A4、A6</p>
+      <h2 id="ch1-h">sync vs async 到底差在哪</h2>
+      <p class="q">把 <code>def</code> 改成 <code>async def</code>，服務會變快嗎？</p>
+    </div>
+    <div class="ch-body" style="grid-column:2">
+      <div class="text">
+        <p><code>async def</code> 跑在唯一的一條 event loop 上，等資料庫時把自己掛起；<code>def</code> 被丟進 threadpool，每個等待佔一條 thread。<strong>async 省的是等待的成本，不是執行的速度。</strong></p>
+        <div class="results">
+          <div class="result">
+            <span class="num">0.99 <small>RPS</small></span><span class="lab">A3・20 個併發</span>
+            <p><code>async def</code> 裡呼叫 <code>time.sleep(1)</code>：每秒只完成 1 個請求，不相干的 <code>/healthz</code> 在 30 秒裡送出 5 次、4 次逾時，CPU 只有 2.6%。服務是閒著卡死的。</p>
+          </div>
+          <div class="result">
+            <span class="num"><span class="vs-sync">478</span> <small>vs</small> <span class="vs-async">479</span> <small>RPS</small></span><span class="lab">A6・200 併發、pool 100</span>
+            <p>預設 threadpool 40 條時，sync 265 RPS、async 496。threadpool 調到 160，sync 漲到 478，追平 async 的 479：兩者都撞上大約一顆核心。</p>
+          </div>
+        </div>
+        <p class="links">
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/course/01-sync-vs-async.md">讀第 1 章</a>
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/tree/main/labs/a3_event_loop">lab A3</a>
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/tree/main/labs/a4_sync_vs_async_db">lab A4</a>
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/tree/main/labs/a6_threadpool">lab A6</a>
+        </p>
       </div>
-      <canvas id="elsim"></canvas>
+      <div class="media">
+        <div class="player">
+          <video controls preload="none" playsinline poster="videos/ch01/poster.jpg" aria-label="第 1 章影片：sync vs async 到底差在哪">
+            <source src="videos/ch01/ch01.mp4" type="video/mp4">
+            <track kind="subtitles" srclang="zh-Hant" label="繁體中文" src="videos/ch01/subtitles.vtt" default>
+          </video>
+          <p class="cap"><span>3 分 35 秒</span><a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/videos/ch01/script.md">講稿</a></p>
+        </div>
+        <figure class="fig">
+          <a href="labs/a6_threadpool/figures/threadpool_sweep.png"><img src="labs/a6_threadpool/figures/threadpool_sweep.png" width="1600" height="678" loading="lazy" decoding="async" alt="threadpool 掃描：sync 從 149 爬到 478 RPS，在 160 時追平 async 的 479；async 四種設定都持平"></a>
+          <figcaption>A6：sync 輸在 thread 不夠，不是輸在寫法。async 不經過 threadpool，是這組實驗的對照組。</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- Event loop 模擬器 -->
+    <div class="tool" id="simulator" role="region" aria-labelledby="sim-h">
+      <div class="tool-head">
+        <h3 id="sim-h">event loop 模擬器</h3>
+        <p>一個 uvicorn worker 只有一條 event loop。灰點是一般請求，青點是每秒一次的 <code>/healthz</code>。送一個請求進去，看 event loop 和 <code>/healthz</code> 怎麼反應。時間是示意（A3 用的是 1 秒）。</p>
+      </div>
+      <canvas class="sim-canvas" id="simCanvas" role="img" aria-label="event loop 動畫：請求從左邊進入佇列，經過中間的 event loop，從右邊回應。下方文字即時描述目前狀態。"></canvas>
       <div class="sim-ctl">
-        <button class="btn b-sync" id="btnSync">▶ GET /experiments/sync-sleep（time.sleep 2.5s）</button>
-        <button class="btn b-async" id="btnAsync">▶ GET /experiments/async-sleep（await 2.5s）</button>
-        <button class="btn b-ghost" id="btnReset">重置</button>
-        <div class="sim-stats">
-          <span id="healthPill" class="health"><span class="dot"></span>/healthz — ok</span>
-          <span>完成 <b id="stDone">0</b></span>
-          <span>排隊 <b id="stQueue">0</b></span>
-        </div>
+        <button type="button" class="k-async" data-send="async">送一個 <code>await asyncio.sleep(2)</code></button>
+        <button type="button" class="k-block" data-send="block">送一個 <code>time.sleep(2)</code></button>
+        <button type="button" class="k-cpu" data-send="cpu">送一個 2 秒的 CPU 計算</button>
+        <span class="aux">
+          <button type="button" id="simPause" aria-pressed="false">暫停</button>
+          <button type="button" id="simReset">重置</button>
+        </span>
+      </div>
+      <dl class="sim-read">
+        <div><dt>已完成</dt><dd id="simDone">0</dd></div>
+        <div><dt>排隊中</dt><dd id="simQueue">0</dd></div>
+        <div><dt><code>/healthz</code></dt><dd id="simHealth">–</dd></div>
+        <div><dt>這個 process 的 CPU</dt><dd id="simCpu">0%</dd></div>
+      </dl>
+      <p class="sim-state" id="simState" aria-live="polite">event loop 輪流處理每個請求，每個只佔一小段時間。</p>
+      <div class="tool-foot">
+        <p>對照 A3 的實測：<code>time.sleep</code> 那輪 CPU 2.6%，CPU 計算那輪 94%，兩輪的 <code>/healthz</code> 都逾時。症狀一樣，CPU 是分辨兩者的線索。</p>
       </div>
     </div>
-    <p class="sim-note reveal">
-      ◤ 對應實驗：<code>A /experiments/sync-sleep</code>（卡死全場）、<code>B /experiments/async-sleep</code>（讓路）、
-      <code>C /experiments/cpu</code>（CPU bound——async 也救不了，模擬器沒演的那課，去 demo2 親手打）。
-    </p>
+
+    <p class="bridge"><strong>接到第 2 章：</strong>async 的優勢有條件。連線池夠大、等待夠多時它才贏；條件消失之後，剩下的是「一條 event loop 只能用一顆核心」。</p>
   </div>
 </section>
 
-<!-- ════════════════ 04 課表 ════════════════ -->
-<section id="demos">
+<!-- ════════ 第 2 章 ════════ -->
+<section class="chapter" id="ch2" aria-labelledby="ch2-h">
   <div class="wrap">
-    <div class="sechead reveal"><span class="no">04 //</span><h2>六連 Demo 課表</h2><div class="rule"></div></div>
-    <p class="lede reveal">
-      順序是設計過的：<b>先學工具（1）→ 先懂 event loop（2）→ 先排除攻擊機瓶頸（3）→ 才做靶機實驗（4、5）→ 最後整合大流量（6）</b>。
-      跳過 3 直接做 4，你測到的會是 Locust 的極限，不是靶機的。<br>
-      每張卡片展開後分三段：<b style="color:var(--blue)">實驗設計</b>（釘死哪些變因、<b style="color:var(--blue)">對照組</b> ↔ <b style="color:var(--orange)">實驗組</b> 差在哪）→
-      <b style="color:var(--amber)">步驟</b>（每一步都附「<b>為什麼現在做這個操作</b>」）→ <b style="color:var(--green)">結果</b>（實測數字）。照著做就能歸因。
-    </p>
-
-    <div class="demoline">
-      <details class="demo reveal">
-        <summary><span class="idx">01</span>
-          <span class="t"><span class="file">locustfiles/demo1_basics.py</span><h4>Locust 入門 — User / @task / wait_time / Web UI</h4></span>
-          <span class="drama">第一份 p50/p95 報表；RPS ≠ users 數</span><span class="chev">▶</span></summary>
-        <div class="body">
-          <p>三個核心概念：<b>User</b>（一個虛擬使用者 = 一個 greenlet，跑自己的任務迴圈）、<b>@task(weight)</b>（任務與權重，<code>read_posts(3):read_users(1)</code> = 75%:25%）、<b>wait_time</b>（思考時間，真人不會連發請求）。</p>
-
-          <div class="lab">
-            <div class="lab-h">實驗設計 — 這支還沒有對照組，先學會「讀報表」</div>
-            <div class="vartable">
-              <div class="vrow"><span class="vk">固定不動</span><span class="vv">端點 <code>/async/posts</code>:<code>/async/users</code> = 3:1、<code>wait_time between(1,3)</code>、靶機單 worker</span></div>
-              <div class="vrow op"><span class="vk">這次只動它</span><span class="vv">同時在線 users 數：<b>10 → 50 → 100</b>，每級各跑一輪</span></div>
-            </div>
-          </div>
-
-          <ol class="steps">
-            <li><div class="sact">全套起來：<code>docker compose up -d --build --wait</code></div>
-                <div class="swhy"><b>為什麼：</b>demo1 就是 compose 的預設腳本，三容器（db / 靶機 / Locust）一起上、cpuset 與記憶體限制全套生效，不必另外指定 LOCUSTFILE。</div></li>
-            <li><div class="sact">開 Web UI <code>http://localhost:8089/?tab=charts</code>，先用 10 users 開打</div>
-                <div class="swhy"><b>為什麼從 10 開始：</b>低負載先確認管線是通的、報表會動，當作後面兩級的基準；一上來就 100 users，「慢」是真瓶頸還是還沒暖機會分不清。</div></li>
-            <li><div class="sact">依序 50、100 users 各跑一輪，每輪記錄 <code>p50 / p95 / RPS / error rate</code></div>
-                <div class="swhy"><b>為什麼一次只加一級：</b>users 是這支唯一動的旋鈕。三級分開跑，才能畫出「users → RPS」的關係，看出它<b>不是線性</b>。</div></li>
-          </ol>
-
-          <div class="cmd"><button class="copy">COPY</button><pre><span class="c"># 全套起來（db + 靶機 + Locust），demo1 是預設腳本</span>
-docker compose up -d --build --wait
-open http://localhost:8089/?tab=charts   <span class="c"># UI 設 10 → 50 → 100 users 各跑一輪，直接看 Charts</span></pre></div>
-
-          <div class="outcome">
-            <span class="tag">結果 / 關鍵洞察</span>
-            <p>100 users 配 <code>wait_time(1,3)</code>，RPS 不會衝到 100，而是卡在 <b>≈ 50</b>：每個 user 做完一個請求要先「思考」平均 2 秒，<b>100 ÷ 2 ≈ 50 RPS</b>。<b>RPS 是吞吐量、users 是併發數，兩者不相等</b>——這是讀懂後面所有報表的第一課。</p>
-          </div>
-
-          <p class="q"><b>要能回答：</b>100 users + wait_time(1,3) 的理論 RPS 上限是多少？為什麼 users 加倍，RPS 沒跟著加倍？</p>
-        </div>
-      </details>
-
-      <details class="demo reveal">
-        <summary><span class="idx">02</span>
-          <span class="t"><span class="file">locustfiles/demo2_event_loop.py</span><h4>Event Loop 卡死實況 — 實驗 A / B / C</h4></span>
-          <span class="drama">一個 time.sleep 凍結全服務，healthz 也死</span><span class="chev">▶</span></summary>
-        <div class="body">
-          <p>上面模擬器的<b>真槍實彈版</b>。用<b>同樣 20 users、同樣 constant(0)</b>（連發）打三個只差在「怎麼等那 1 秒」的端點，把 blocking / async / CPU-bound 一次量出來。靶機只有 <b>1 worker、1 條 event loop</b>，這是所有戲劇的前提。</p>
-
-          <div class="lab">
-            <div class="lab-h">實驗設計 — 三組對照，變因是「端點怎麼等」</div>
-            <div class="vartable">
-              <div class="vrow"><span class="vk">固定不動</span><span class="vv">20 users、<code>wait_time constant(0)</code>、靶機單 event loop</span></div>
-              <div class="vrow op"><span class="vk">這次只動它</span><span class="vv">打哪個端點 = 等待方式：async sleep / blocking sleep / CPU 計算</span></div>
-            </div>
-            <div class="expgrid tri">
-              <div class="expcol ctrl">
-                <span class="tag">◆ 對照組 B — 正常基準</span>
-                <span class="ep">/async-sleep</span>
-                <p><code>await asyncio.sleep</code>：等待時 event loop 切去服務別人。<b>RPS ≈ 20、p95 ≈ 1s</b>。</p>
-              </div>
-              <div class="expcol test">
-                <span class="tag">◆ 實驗組 A — blocking</span>
-                <span class="ep">/sync-sleep</span>
-                <p><code>time.sleep</code>：卡死唯一的 event loop，全服務凍結。<b>RPS ≈ 1、p95 數十秒</b>。</p>
-              </div>
-              <div class="expcol test">
-                <span class="tag">◆ 實驗組 C — CPU bound</span>
-                <span class="ep">/cpu?n=30</span>
-                <p>純計算：宣告 <code>async def</code> 也無法切換。<b>RPS ≈ 10、全部排隊</b>。</p>
-              </div>
-            </div>
-          </div>
-
-          <ol class="steps">
-            <li><div class="sact">先跑對照組 B：在 class-picker 勾 <code>AsyncSleepUser</code>，20 users / spawn 20，按 Start</div>
-                <div class="swhy"><b>為什麼先跑 B：</b>它是「正確行為」的基準線——RPS≈20、p95≈1s。手上先有「正常長什麼樣」，A 和 C 的異常才有對照。</div></li>
-            <li><div class="sact">Stop 後改勾實驗組 A：<code>SyncSleepUser</code>（users / spawn 不變）</div>
-                <div class="swhy"><b>為什麼只換 class：</b>users、時長、spawn rate 全固定，唯一變因是端點等待方式，p95 從 1s 暴衝到數十秒就只能歸因到 blocking。</div></li>
-            <li><div class="sact">跑 A 的<b>同時</b>，另開 terminal：<code>curl -m 5 http://localhost:8000/healthz</code></div>
-                <div class="swhy"><b>為什麼這一刀最關鍵：</b><code>/healthz</code> 根本不碰 DB、理應毫秒回應，此刻卻 timeout——證明 blocking 卡的不是「某個請求」，是<b>整條服務</b>。這正是 K8s liveness probe 會誤殺 Pod 的根因。</div></li>
-            <li><div class="sact">最後改勾實驗組 C：<code>CpuUser</code></div>
-                <div class="swhy"><b>為什麼留到最後：</b>打破「async = 快」的迷思——C 是 <code>async def</code> 卻照樣串行，因為 CPU 計算期間沒有讓出點。async 解決 I/O 等待，救不了 CPU bound。</div></li>
-          </ol>
-
-          <div class="cmd"><button class="copy">COPY</button><pre><span class="c"># 起 Web UI，在 class-picker 選 class 開打（教學預設用 UI 看 Charts）</span>
-docker compose up -d --build --wait
-<span class="y">LOCUSTFILE</span>=demo2_event_loop.py docker compose up -d locust
-open http://localhost:8089/?tab=charts   <span class="c"># 先勾 AsyncSleepUser(B)，20 users / spawn 20，Start</span>
-<span class="c"># 看完一輪按 Stop → 改勾 SyncSleepUser(A)、CpuUser(C) 各跑一輪對照</span></pre></div>
-
-          <div class="outcome">
-            <span class="tag">結果 / 三組對照（20 users）</span>
-            <table class="res-tbl">
-              <thead><tr><th>組別</th><th>端點</th><th>RPS</th><th>p95</th></tr></thead>
-              <tbody>
-                <tr><td>對照 B</td><td>async-sleep</td><td>≈ 20</td><td>≈ 1s</td></tr>
-                <tr><td>實驗 A</td><td>sync-sleep</td><td>≈ 1</td><td>數十秒</td></tr>
-                <tr><td>實驗 C</td><td>cpu</td><td>≈ 10</td><td>全排隊</td></tr>
-              </tbody>
-            </table>
-            <p style="margin-top:8px">同樣 20 users，只因「怎麼等」不同，吞吐差 20 倍。<b>blocking 與 CPU-bound 都會獨佔單一 event loop</b>；async 只在 I/O 等待時有效。</p>
-          </div>
-
-          <p class="q"><b>要能回答：</b>為什麼一個 <code>time.sleep(1)</code> 連 <code>/healthz</code> 都殺死？實驗 C 是 <code>async def</code> 為什麼還是卡？哪些常見函式庫（requests、psycopg2…）會像 A 一樣偷偷 block？</p>
-        </div>
-      </details>
-
-      <details class="demo reveal">
-        <summary><span class="idx">03</span>
-          <span class="t"><span class="file">locustfiles/demo3_attacker_bottleneck.py</span><h4>攻擊機自己先陣亡 — HttpUser vs FastHttpUser</h4></span>
-          <span class="drama">5,921 → 24,762 RPS：換武器差 4.2 倍</span><span class="chev">▶</span></summary>
-        <div class="body">
-          <p>做任何靶機實驗前的<b>前置檢查</b>：先證明攻擊機自己不是瓶頸，否則 demo4/5/6 全是在測 Locust，不是測靶機。<b>同樣 300 users、同樣打 /healthz</b>（靶機最快、幾乎零成本的端點），只換攻擊機用的 HTTP client。</p>
-
-          <div class="lab">
-            <div class="lab-h">實驗設計 — 變因是「攻擊機的武器」，靶機完全不動</div>
-            <div class="vartable">
-              <div class="vrow"><span class="vk">固定不動</span><span class="vv">300 users、端點 <code>/healthz</code>、<code>constant(0)</code>、靶機設定一律不碰</span></div>
-              <div class="vrow op"><span class="vk">這次只動它</span><span class="vv">攻擊機 HTTP client（<b>武器</b>）：requests ↔ geventhttpclient ↔ 多 process</span></div>
-            </div>
-            <div class="expgrid">
-              <div class="expcol ctrl">
-                <span class="tag">◆ 對照組 — 舊武器</span>
-                <span class="ep">SlowAttacker（HttpUser）</span>
-                <p>基於 <code>requests</code>，純 Python 開銷。單一 locust process 的 CPU 會先鎖死 100%（GIL 限制）。</p>
-              </div>
-              <div class="expcol test">
-                <span class="tag">◆ 實驗組 — 新武器</span>
-                <span class="ep">FastAttacker（FastHttpUser）</span>
-                <p>基於 <code>geventhttpclient</code>（C 實作）。同樣 300 users 吞吐翻數倍；再加 <code>--processes 4</code> 吃滿 4 核又翻一次。</p>
-              </div>
-            </div>
-          </div>
-
-          <ol class="steps">
-            <li><div class="sact">另開 terminal 先掛上 <code>docker stats</code></div>
-                <div class="swhy"><b>為什麼要先開：</b>本 demo 重點不在 RPS 數字，而在<b>攻擊機的 CPU%</b>。沒同時盯攻擊方，看到「RPS 上不去」會誤判成靶機弱。</div></li>
-            <li><div class="sact">第一輪對照組：class-picker 勾 <code>SlowAttacker</code>，300 users / spawn 100，Start</div>
-                <div class="swhy"><b>觀察什麼：</b>locust 容器 CPU 鎖死 ~100%（單核），RPS 卡在 <b>5,921</b>。此刻去看靶機 uvicorn——CPU 還很閒。<b>瓶頸在攻擊機，數據是假的。</b></div></li>
-            <li><div class="sact">Stop 後改勾實驗組：<code>FastAttacker</code>，users / spawn 不變</div>
-                <div class="swhy"><b>為什麼參數要完全一樣：</b>唯一變因是武器。RPS 從 5,921 跳到 <b>24,762</b>（4.2×），靶機沒任何改動——直接證明剛才壓的是 Locust 的天花板。</div></li>
-            <li><div class="sact">第三輪 <code>--processes 4</code>：要停掉預設 locust、改用 --service-ports 起（見指令；前菜：階段三分散式）</div>
-                <div class="swhy"><b>為什麼還要加 process：</b>單 process 受 GIL 限制只吃一核；locust 容器有 4 核（cpuset 4-7），開 4 process 才吃得滿。RPS 再翻——接著瓶頸換人（靶機？網路？）。</div></li>
-          </ol>
-
-          <div class="cmd"><button class="copy">COPY</button><pre>docker compose up -d --build --wait
-<span class="y">LOCUSTFILE</span>=demo3_attacker_bottleneck.py docker compose up -d locust
-open http://localhost:8089/?tab=charts   <span class="c"># 勾 SlowAttacker 跑一輪 → Stop → 改勾 FastAttacker，皆 300 users / spawn 100</span>
-docker stats   <span class="c"># 全程盯 locust 容器 CPU% —— SlowAttacker 會先鎖死 100%</span>
-
-<span class="c"># 第三輪要 --processes 4：停掉預設 locust 讓出 8089，改用一次性 run（不加 --headless = Web UI）</span>
-docker compose stop locust
-docker compose run --rm --service-ports locust -f /mnt/locust/demo3_attacker_bottleneck.py \
-  --host http://app:8000 <span class="y">--processes 4</span> --class-picker
-open http://localhost:8089/?tab=charts   <span class="c"># 勾 FastAttacker，Start</span></pre></div>
-
-          <div class="outcome">
-            <span class="tag">結果 / 已驗證（300 users・/healthz）</span>
-            <table class="res-tbl">
-              <thead><tr><th>武器</th><th>RPS</th><th>瓶頸落點</th></tr></thead>
-              <tbody>
-                <tr><td>SlowAttacker</td><td>5,921</td><td>攻擊機 CPU 100%（單核）</td></tr>
-                <tr><td>FastAttacker</td><td>24,762</td><td>攻擊機，但已大幅鬆綁</td></tr>
-              </tbody>
-            </table>
-            <p style="margin-top:8px">同參數差 <b>4.2×</b>——差的全是攻擊機自己。<b>判斷瓶頸在攻擊機的訊號：靶機 CPU 還很閒，RPS 卻上不去。</b></p>
-          </div>
-
-          <p class="q"><b>要能回答：</b>怎麼從 metrics 判斷「瓶頸在攻擊機」而非靶機？Python GIL 在這裡扮演什麼角色？單機 <code>--processes</code> 和 K8s 分散式 Locust 差在哪？</p>
-        </div>
-      </details>
-
-      <details class="demo reveal">
-        <summary><span class="idx">04</span>
-          <span class="t"><span class="file">locustfiles/demo4_sync_vs_async_db.py</span><h4>sync vs async 打真 PG — 核心對照組</h4></span>
-          <span class="drama">同 100 併發：async 512 RPS vs sync 335 RPS</span><span class="chev">▶</span></summary>
-        <div class="body">
-          <p>本訓練的<b>核心對照實驗</b>。前置都做完了（會用工具、懂 event loop、攻擊機不是瓶頸），現在打真 PostgreSQL。<code>?delay_ms=100</code> 讓每個查詢佔住 connection 100ms，模擬慢查詢。</p>
-
-          <div class="lab">
-            <div class="lab-h">實驗設計 — 變因只有併發模型，其餘全部釘死</div>
-            <div class="vartable">
-              <div class="vrow"><span class="vk">固定不動</span><span class="vv">同 driver <code>psycopg3</code>、同 <code>pool=100</code>、100 users、<code>delay_ms=100</code></span></div>
-              <div class="vrow op"><span class="vk">這次只動它</span><span class="vv"><code>create_engine</code>（sync）↔ <code>create_async_engine</code>（async）</span></div>
-            </div>
-            <div class="expgrid">
-              <div class="expcol ctrl">
-                <span class="tag">◆ 對照組 — 傳統 sync</span>
-                <span class="ep">/sync/posts</span>
-                <p>FastAPI 把它丟進 <b>threadpool（預設 40 條）</b>跑，每條 thread 佔住一個連線等 DB。瓶頸 = 40 條 thread。</p>
-              </div>
-              <div class="expcol test">
-                <span class="tag">◆ 實驗組 — async</span>
-                <span class="ep">/async/posts</span>
-                <p>等 DB 時 <b>event loop 切去服務別人</b>，不佔 thread。瓶頸往後推到 pool（100）或 CPU。</p>
-              </div>
-            </div>
-          </div>
-
-          <ol class="steps">
-            <li><div class="sact"><code>export DB_POOL_SIZE=100</code>，再 <code>docker compose up -d --build --wait</code></div>
-                <div class="swhy"><b>為什麼先把 pool 開大：</b>要讓 sync 的瓶頸<b>確定落在 threadpool（40）</b>而不是 pool。pool 太小兩組都卡 pool、看不出差異（demo5 會證明）。<b>為什麼一定要 export：</b>不 export，下一個 compose 指令會用預設 <code>pool=5</code> 把 app 默默重建回去——真踩過，四輪數據一模一樣。</div></li>
-            <li><div class="sact">先跑對照組：class-picker 勾 <code>SyncPostsUser</code>，100 users / spawn 50，Start</div>
-                <div class="swhy"><b>為什麼當對照：</b>sync 是「沒做任何特別處理」的基準。先量它，才知道 async 到底快多少。</div></li>
-            <li><div class="sact">Stop 後改勾實驗組：<code>AsyncPostsUser</code>，users / spawn 不變</div>
-                <div class="swhy"><b>為什麼只換 class：</b>唯一變因是併發模型。100 併發 > threadpool 40 時，sync 被迫排隊、async 不必，差異此刻才現形。</div></li>
-            <li><div class="sact">跑完驗證旋鈕：<code>docker inspect k8s-app-1 … | grep DB_POOL</code></div>
-                <div class="swhy"><b>為什麼養成這習慣：</b>確認 app 真的吃到 pool=100 而非被默默重建回 5。「改了變因卻沒變化，先驗證旋鈕接上了」是 LESSON 04。</div></li>
-          </ol>
-
-          <div class="cmd"><button class="copy">COPY</button><pre><span class="c"># pool 開大，逼 sync 瓶頸落在 threadpool（40）而非 pool</span>
-<span class="c"># 一定要 export，否則下個指令以預設 pool=5 把 app 重建回去（真實踩過）</span>
-<span class="y">export DB_POOL_SIZE=100</span>
-docker compose up -d --build --wait
-<span class="c"># 起 Web UI，對照組 → 實驗組只在 class-picker 換 class，users / spawn 不變</span>
-<span class="y">LOCUSTFILE</span>=demo4_sync_vs_async_db.py docker compose up -d locust
-open http://localhost:8089/?tab=charts   <span class="c"># 勾 SyncPostsUser → Stop → 改勾 AsyncPostsUser，皆 100 users / spawn 50</span>
-<span class="c"># 驗證旋鈕真的生效</span>
-docker inspect k8s-app-1 --format '{{.Config.Env}}' | tr ' ' '\n' | grep DB_POOL</pre></div>
-
-          <div class="outcome">
-            <span class="tag">結果 / 已驗證（pool=100・100 users）</span>
-            <table class="res-tbl">
-              <thead><tr><th>組別</th><th>端點</th><th>RPS</th><th>瓶頸</th></tr></thead>
-              <tbody>
-                <tr><td>對照 sync</td><td>/sync/posts</td><td>335</td><td>threadpool 40 條</td></tr>
-                <tr><td>實驗 async</td><td>/async/posts</td><td>512</td><td>pool / event loop CPU</td></tr>
-              </tbody>
-            </table>
-            <p style="margin-top:8px">pool 夠大時 async 領先（<b>512 vs 335 RPS</b>）。但領先幅度被 ORM 序列化的 CPU 成本吃掉一截（理論 3× → 實測 ~1.5×，LESSON 03）——把 -u 拉到 200/400，看 sync 的 p95 線性惡化、async 撐到 pool 滿才惡化。</p>
-          </div>
-
-          <p class="q"><b>要能回答：</b>sync 版的 40 哪來的（AnyIO threadpool 預設）？把它調大是對的解法嗎？瓶頸是 threadpool 還是 pool 連線數，怎麼設計實驗分開驗證？</p>
-        </div>
-      </details>
-
-      <details class="demo reveal">
-        <summary><span class="idx">05</span>
-          <span class="t"><span class="file">locustfiles/demo5_pool_starvation.py</span><h4>Pool Starvation — DB_POOL_SIZE 10 → 100 掃描</h4></span>
-          <span class="drama">167 → 642 RPS：pool 翻倍 p95 砍半，直到 CPU 102%</span><span class="chev">▶</span></summary>
-        <div class="body">
-          <p>固定攻擊參數，<b>只掃一個旋鈕 <code>DB_POOL_SIZE</code></b>，畫出「p95 對 pool 大小」的曲線。這支證明：connection pool 才是 p95 的主宰，async 不是魔法。<code>?delay_ms=50</code> 讓查詢佔住連線、放大 pool 的影響。</p>
-
-          <div class="lab">
-            <div class="lab-h">實驗設計 — 四輪掃描，變因只有 pool 大小</div>
-            <div class="vartable">
-              <div class="vrow"><span class="vk">固定不動</span><span class="vv">200 users、<code>delay_ms=50</code>、打 <code>/async/posts</code>、每輪重置 DB</span></div>
-              <div class="vrow op"><span class="vk">這次只動它</span><span class="vv"><code>DB_POOL_SIZE</code>：<b>10 → 20 → 50 → 100</b>，四輪</span></div>
-            </div>
-            <div class="expgrid">
-              <div class="expcol ctrl">
-                <span class="tag">◆ 對照組 — 基準</span>
-                <span class="ep">DB_POOL_SIZE = 10</span>
-                <p>pool 嚴重不足，請求在 pool 前大排長龍。此時 <b>sync ≈ async（1.28s ≈ 1.28s）</b>——瓶頸在 pool，誰都救不了。</p>
-              </div>
-              <div class="expcol test">
-                <span class="tag">◆ 實驗組 — 逐級放大</span>
-                <span class="ep">20 / 50 / 100</span>
-                <p>每翻一倍看 p95 怎麼走。一路砍半，直到靶機 CPU 撞 102%、瓶頸從 pool 轉移到 event loop 為止。</p>
-              </div>
-            </div>
-          </div>
-
-          <ol class="steps">
-            <li><div class="sact">每輪開頭先重置：<code>docker compose down</code></div>
-                <div class="swhy"><b>為什麼每輪都重置（鐵則 03）：</b>不掛 volume，down 即回到同一份 seed（50 users / 200 posts）。每輪從相同起點出發，四條 p95 數據才能放同一張圖比較。</div></li>
-            <li><div class="sact">設這一輪 pool：<code>export DB_POOL_SIZE=10</code>，再 <code>up -d --wait</code></div>
-                <div class="swhy"><b>為什麼從 10 當對照：</b>先量「pool 嚴重不足」長什麼樣，當基準線。<b>為什麼 export：</b>同 demo4——不 export 會被下個 compose run 默默重設回 5，四輪全是假數據（LESSON 04 的由來）。</div></li>
-            <li><div class="sact">打固定攻擊：UI 設 200 users / spawn 100，跑 ~60s 記錄 RPS / p95</div>
-                <div class="swhy"><b>為什麼攻擊參數一字不動：</b>四輪唯一變因是 pool。攻擊一變，p95 的變化就無法單純歸因到 pool。</div></li>
-            <li><div class="sact">換 <code>export DB_POOL_SIZE=20 / 50 / 100</code>，重複步驟 1–3</div>
-                <div class="swhy"><b>為什麼掃四級而非只比兩點：</b>要看出「報酬遞減」的轉折——pool 50→100 幾乎不再有效益，代表瓶頸已換人。一條曲線比兩個點更有說服力。</div></li>
-          </ol>
-
-          <div class="cmd"><button class="copy">COPY</button><pre><span class="c"># 每輪：重置 DB（鐵則 3）→ 換 pool 重啟 → 同一個攻擊 → 記錄</span>
-docker compose down
-<span class="y">export DB_POOL_SIZE=10</span>    <span class="c"># 下一輪換 20 / 50 / 100，攻擊參數不動</span>
-docker compose up -d --build --wait
-<span class="y">LOCUSTFILE</span>=demo5_pool_starvation.py docker compose up -d locust
-open http://localhost:8089/?tab=charts   <span class="c"># UI 設 200 users / spawn 100，跑 ~60s 看 Charts 的 p95</span>
-docker inspect k8s-app-1 --format '{{.Config.Env}}' | tr ' ' '\n' | grep DB_POOL  <span class="c"># 驗證旋鈕</span></pre></div>
-
-          <div class="outcome">
-            <span class="tag">結果 / 已驗證（200 users・delay_ms=50）</span>
-            <table class="res-tbl">
-              <thead><tr><th>DB_POOL_SIZE</th><th>RPS</th><th>p95</th></tr></thead>
-              <tbody>
-                <tr><td>10（對照）</td><td>167</td><td>1400ms</td></tr>
-                <tr><td>20</td><td>302</td><td>740ms</td></tr>
-                <tr><td>50</td><td>620</td><td>390ms</td></tr>
-                <tr><td>100</td><td>642</td><td>420ms</td></tr>
-              </tbody>
-            </table>
-            <p style="margin-top:8px">pool 翻倍、p95 砍半——直到 50→100 只 +3.6% RPS、p95 反而微升：靶機 CPU 撞 102%，<b>瓶頸從 pool 轉移到 event loop</b>。pool=10 時 sync/async 幾乎沒差：<b>瓶頸在誰身上，誰就決定 p95。</b></p>
-          </div>
-
-          <p class="q"><b>要能回答：</b>pool 開越大越好嗎？PG 每條 connection 都是一個 process，<code>max_connections</code> 撞到會怎樣？<code>pool_timeout 30s</code> 到了會發生什麼——demo6 看到的某些 error 就是它。</p>
-        </div>
-      </details>
-
-      <details class="demo reveal">
-        <summary><span class="idx">06</span>
-          <span class="t"><span class="file">locustfiles/demo6_step_load_social.py</span><h4>階梯大流量 — 10 → 100 → 1000 → 5000 混合流量</h4></span>
-          <span class="drama">1000 users 撐住、5000 崩：p95 = 30s pool timeout</span><span class="chev">▶</span></summary>
-        <div class="body">
-          <p>整合戰：用<b>擬真的讀寫混合流量</b>（滑 feed:看用戶:發訊息 = 10:3:1）做階梯式加壓，找出靶機的<b>崩潰點</b>。<code>StepLoadShape</code> 自動控制階梯，不必手動調 users。</p>
-
-          <div class="lab">
-            <div class="lab-h">實驗設計 — 階梯加壓找崩潰點（不是兩組對照，是逐級逼近）</div>
-            <div class="vartable">
-              <div class="vrow"><span class="vk">固定不動</span><span class="vv"><code>pool=100</code>、讀寫比 10:3:1、<code>wait_time between(1,3)</code></span></div>
-              <div class="vrow op"><span class="vk">這次只動它</span><span class="vv">同時在線 users，每 2 分鐘一階：<b>10 → 100 → 1000 → 5000</b></span></div>
-            </div>
-            <div class="expgrid">
-              <div class="expcol ctrl">
-                <span class="tag">◆ 撐得住 — 健康區</span>
-                <span class="ep">≤ 1000 users</span>
-                <p>1000 users：CPU 56–69%、<b>零 error</b>。系統還有餘裕。</p>
-              </div>
-              <div class="expcol test">
-                <span class="tag">◆ 崩潰 — 過載區</span>
-                <span class="ep">5000 users</span>
-                <p>CPU 100%、MEM 貼死 256MiB limit、HTTP 500 ×2,802（3.23%），p95 = 30 秒整 = <code>QueuePool timeout</code>。</p>
-              </div>
-            </div>
-          </div>
-
-          <ol class="steps">
-            <li><div class="sact"><code>export DB_POOL_SIZE=100</code>，再 <code>up -d --build --wait</code></div>
-                <div class="swhy"><b>為什麼用最大 pool：</b>要找的是「系統極限」，不是 pool 瓶頸——pool 先開到最大，崩潰點才反映真正的天花板（CPU / MEM / 連線數）。export 理由同前。</div></li>
-            <li><div class="sact">三容器一起掛 <code>docker stats</code></div>
-                <div class="swhy"><b>為什麼三方都要盯：</b>崩潰時要立刻分辨誰先死——靶機 CPU？靶機 MEM？攻擊機？只看 RPS 看不出崩在哪一層。</div></li>
-            <li><div class="sact">用多 process 起 Web UI：<code>--processes 4 --service-ports</code>（不加 --headless；階梯由腳本控制，免設 users）</div>
-                <div class="swhy"><b>為什麼一定要多 process：</b>5000 users 單 process 會先讓<b>攻擊機</b>變瓶頸（demo3 的教訓）；locust 容器有 4 核，開 4 process 才打得出 5000。<b>坑：</b>--processes 下別加 <code>--csv-full-history</code>，worker 繼承 flag 卻拿不到 prefix、啟動即死。</div></li>
-            <li><div class="sact">逐階記錄，盯住「哪一階開始噴 error、第一個 error 是什麼」</div>
-                <div class="swhy"><b>為什麼盯第一個 error 類型：</b>它指向崩在哪一層——<code>pool timeout 30s</code>（pool/DB）？<code>connection refused</code>？OOM？這條崩潰曲線就是<b>階段三 HPA 要對抗的敵人</b>。</div></li>
-          </ol>
-
-          <div class="cmd"><button class="copy">COPY</button><pre><span class="c"># 兩側容器 fd 上限 nofile=10240 已在 compose 設好，免調 ulimit</span>
-<span class="y">export DB_POOL_SIZE=100</span>
-docker compose up -d --build --wait
-<span class="c"># 5000 users 要多 process；先停掉預設 locust 讓出 8089，再用 --service-ports 起 Web UI（不加 --headless）</span>
-docker compose stop locust
-docker compose run --rm --service-ports locust -f /mnt/locust/demo6_step_load_social.py \
-  --host http://app:8000 <span class="y">--processes 4</span>
-open http://localhost:8089/?tab=charts   <span class="c"># 按 Start，StepLoadShape 自動跑 10→100→1000→5000</span>
-docker stats   <span class="c"># 三容器一起盯：誰先死？</span></pre></div>
-
-          <div class="outcome">
-            <span class="tag">結果 / 已驗證（pool=100）</span>
-            <table class="res-tbl">
-              <thead><tr><th>階</th><th>靶機 CPU</th><th>error</th><th>p95</th></tr></thead>
-              <tbody>
-                <tr><td>1000 users</td><td>56–69%</td><td>0</td><td>正常</td></tr>
-                <tr><td>5000 users</td><td>100%</td><td>HTTP 500 ×2,802（3.23%）</td><td>30s</td></tr>
-              </tbody>
-            </table>
-            <p style="margin-top:8px">崩潰點現形：5000 users 下 MEM 貼死 256MiB、p95 = 30 秒整 = <code>QueuePool limit reached, timeout 30.00</code>。<b>單 Pod baseline：1000 撐住、5000 必崩</b>——這就是階段三「3 Pods 是否撐到 3N」的對照基準。</p>
-          </div>
-
-          <p class="q"><b>要能回答：</b>崩潰時第一個 error 是哪種（pool timeout？connection refused？OOM？），它指向哪一層？<code>wait_time(1,3)</code> 下 5000 users 的理論 RPS 是多少？（≈ 2500，不是 5000）</p>
-        </div>
-      </details>
+    <div class="station" aria-hidden="true"><span>2</span></div>
+    <div class="ch-head">
+      <p class="env">lab A5、A7、A8</p>
+      <h2 id="ch2-h">async 撐不住的時候，是撐不住什麼</h2>
+      <p class="q">async 也停在某個數字不動了。卡住它的是什麼？</p>
     </div>
-  </div>
-</section>
-
-<!-- ════════════════ 05 運行 ════════════════ -->
-<section id="runbook">
-  <div class="wrap">
-    <div class="sechead reveal"><span class="no">05 //</span><h2>Runbook — 如何運行</h2><div class="rule"></div></div>
-
-    <div class="reveal">
-      <div class="tabs">
-        <button class="tab on" data-pane="p-docker">容器模式（壓測用）</button>
-        <button class="tab" data-pane="p-local">本機模式（開發用）</button>
-      </div>
-      <div class="panel">
-        <div class="tabpane on" id="p-docker">
-          <div class="cmd"><button class="copy">COPY</button><pre><span class="c"># 一鍵全上：db + 靶機(:8000) + Locust Web UI(:8089)，cpuset / 記憶體限制全套生效</span>
-docker compose up -d --build --wait
-open http://localhost:8089/?tab=charts   <span class="c"># 預設開 Web UI：class-picker 選 class、設 users 後 Start，直接看 Charts</span>
-
-<span class="c"># 換 demo 腳本（蓋掉預設的 demo1，重開 Web UI）</span>
-<span class="y">LOCUSTFILE</span>=demo4_sync_vs_async_db.py docker compose up -d locust
-
-<span class="c"># 實驗旋鈕：pool 大小</span>
-<span class="y">DB_POOL_SIZE</span>=100 docker compose up -d app
-
-<span class="c"># 每輪重置 DB（不掛 volume，down 即回到同一份 seed：50 users / 200 posts）</span>
-docker compose down && docker compose up -d --wait
-
-<span class="c"># 只有自動化／CI 才用 headless（教學一律用上面的 Web UI 看 Charts）</span>
-docker compose run --rm locust \
-  -f /mnt/locust/demo1_basics.py --host http://app:8000 \
-  --headless -u 50 -r 10 -t 60s
-
-<span class="c"># 鐵則 1：同時盯攻防兩側的 CPU / MEM</span>
-<span class="g">docker stats</span></pre></div>
+    <div class="ch-body" style="grid-column:2">
+      <div class="text">
+        <p>三種：連線池、event loop 的那一顆 CPU、整個實例的記憶體與排隊。前兩種在單機上還能調，調到最後都指向同一件事：<strong>一個 Python process 大約只能用一顆核心</strong>，容器給兩顆也一樣。</p>
+        <div class="results">
+          <div class="result">
+            <span class="num"><span class="vs-async">153</span> <small>vs</small> <span class="vs-sync">147</span> <small>RPS</small></span><span class="lab">A5・pool 10、200 併發</span>
+            <p>連線池只有 10 條時，async 和 sync 幾乎一樣，CPU 只有 37–42%。兩邊卡在同一個池子前面，改寫成 async 沒有用。</p>
+          </div>
+          <div class="result">
+            <span class="num">806 → 379 <small>RPS</small></span><span class="lab">A7・async、100 併發</span>
+            <p>同一句 SQL，只把 row 從 dict 換成 SQLAlchemy ORM 物件：每個請求的 CPU 從 0.61 ms 變成 1.83 ms，RPS 掉 53%。這些工作全在那一條 event loop 上排隊。</p>
+          </div>
         </div>
-        <div class="tabpane" id="p-local">
-          <div class="cmd"><button class="copy">COPY</button><pre><span class="c"># 攻防同擠一台機器會互搶 CPU（demo3 的教訓）—— 開發、改 code 時用</span>
-docker compose up -d --wait db        <span class="c"># 只起 PostgreSQL（host port 5433）</span>
-uv sync
-uv run main.py                        <span class="c"># hot-reload，http://127.0.0.1:8000</span>
-
-<span class="c"># 本機壓測：關 reload、固定 1 worker、關 access log</span>
-ulimit -n 10240
-uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-access-log
-uv run locust -f locustfiles/demo1_basics.py --class-picker   <span class="c"># Web UI :8089</span>
-open http://localhost:8089/?tab=charts</pre></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="rules">
-      <div class="rule-card reveal"><span class="rn">鐵則 01</span><b>同時監控攻擊方與防守方</b>（CPU / MEM）——分不清瓶頸在誰身上的數據沒有意義。容器模式一行搞定：<code>docker stats</code></div>
-      <div class="rule-card reveal" style="--d:.06s"><span class="rn">鐵則 02</span><b>一次只改一個變因</b>：users 數、pool 大小、sync/async——不要同時動，動了就無法歸因。</div>
-      <div class="rule-card reveal" style="--d:.12s"><span class="rn">鐵則 03</span><b>每輪重置 DB</b>：<code>docker compose down && up</code>，每輪都從同一份 seed 開始，數據才可比。</div>
-      <div class="rule-card reveal" style="--d:.18s"><span class="rn">鐵則 04</span><b>用 Problem-Driven 格式記錄</b>每一輪實驗——寫不出 Lesson 的實驗等於沒做：</div>
-    </div>
-    <div class="cmd reveal" style="margin-top:14px"><button class="copy">COPY</button><pre><span class="y">Problem:</span>    （觀察到什麼異常／想驗證什麼）
-<span class="y">Hypothesis:</span> （你認為的原因）
-<span class="y">Experiment:</span> （改了什麼、攻擊參數）
-<span class="y">Result:</span>     （p50 / p95 / RPS / error rate / 兩側 CPU·MEM）
-<span class="y">Lesson:</span>     （一句話，能教給別人的那種）</pre></div>
-  </div>
-</section>
-
-<!-- ════════════════ 06 K8S ════════════════ -->
-<section id="k8s">
-  <div class="wrap">
-    <div class="sechead reveal"><span class="no">06 //</span><h2>上 K8s：同一台靶機，換個戰場</h2><div class="rule"></div></div>
-    <p class="lede reveal">
-      階段二（下）：整套攻防搬上本地 K8s（OrbStack 內建叢集，namespace <code style="color:var(--amber)">loadtest</code>）。
-      重點不是會打 kubectl，而是<b>同一份壓測在兩種調度機制下會量出什麼差異</b>——
-      cpuset 換成 CFS quota、docker stats 換成 kubectl top，然後跑同一支 demo4 對答案。
-      manifest 全在 <a href="https://github.com/Tylerastro/sync-async-k8s-path/tree/main/k8s">k8s/</a>，每個欄位（連預設值）都有教學註解。
-      下方「<b style="color:var(--amber)">部署實戰</b>」把上線到清理拆成八步，每步都說明<b>為什麼現在做這個操作</b>。
-    </p>
-
-    <div class="arch reveal">
-      <div class="node atk">
-        <div class="role">ATTACKER — 攻擊機</div><h4>Locust @ host</h4>
-        <div class="meta">跑在 host 上（<b>uv run locust</b>）<br>不進 K8s · 沒有 cpuset<br>直打 LoadBalancer EXTERNAL-IP</div>
-      </div>
-      <div class="link"><span>HTTP 火力</span><div class="wire"></div><span>LB → :8000</span></div>
-      <div class="node tgt">
-        <div class="role">TARGET — 靶機 Pod</div><h4>Deployment ×1</h4>
-        <div class="meta">cpu limit <b>2</b>（CFS quota）· mem <b>256Mi</b><br>strategy <b>Recreate</b> · liveness + readiness<br>Service type <b>LoadBalancer</b></div>
-      </div>
-      <div class="link"><span>SQL</span><div class="wire"></div><span>db:5432 / CoreDNS</span></div>
-      <div class="node dbn">
-        <div class="role">DATABASE — db Pod</div><h4>PostgreSQL 17</h4>
-        <div class="meta">Deployment + <b>emptyDir</b>（刻意揮發）<br>max_connections=<b>200</b> · init.sql 進 ConfigMap<br>Service type <b>ClusterIP</b>（不對外）</div>
-      </div>
-    </div>
-
-    <div class="panel reveal">
-      <h3 style="font-family:var(--disp); font-size:16px; margin-bottom:4px; letter-spacing:.04em; color:var(--amber)">compose ↔ K8s 對照表：同一台靶機，兩種調度語言</h3>
-      <div class="tblwrap">
-      <table class="cmptable">
-        <thead><tr><th>變因</th><th style="color:var(--amber)">COMPOSE（階段二上）</th><th style="color:var(--blue)">K8S（階段二下）</th></tr></thead>
-        <tbody>
-          <tr><td>靶機 CPU 隔離</td><td><code>cpuset: "2,3"</code> — 鎖死核心編號，真隔離</td><td><code>cpu limit: "2"</code> — CFS quota：每 100ms 最多 200ms CPU 時間，可跨核但<b>不鎖核</b>，App 和 DB 可能擠同一顆</td></tr>
-          <tr><td>攻擊機位置</td><td>locust 容器，cpuset 4-7</td><td>host 上 <code>uv run locust</code>，與 Docker VM 共擠——量出來的差異來源之一</td></tr>
-          <tr><td>監控</td><td><code>docker stats</code></td><td><code>kubectl top pod -n loadtest</code>（單位是 millicpu：648m = 0.648 vCPU）</td></tr>
-          <tr><td>實驗旋鈕（pool）</td><td><code>export DB_POOL_SIZE=100</code> 再 up</td><td>patch ConfigMap + <code>rollout restart</code>——<b>改了不會自動生效</b>（踩坑 03）</td></tr>
-          <tr><td>重置 DB（鐵則 03）</td><td><code>compose down && up</code></td><td>刪 db Pod 即可：emptyDir 揮發 + init.sql 重跑，回到同一份 seed</td></tr>
-          <tr><td>image 來源</td><td>本地 build</td><td><code>imagePullPolicy: Never</code> — OrbStack K8s 與 Docker 共用 image store，免推 registry（Minikube/Kind 都要多一步 load）</td></tr>
-          <tr><td>服務發現</td><td>compose DNS（container name）</td><td>CoreDNS + Service：<code>db:5432</code> 同名直接沿用，<b>DATABASE_URL 一字不改</b>無縫切換</td></tr>
-        </tbody>
-      </table>
-      </div>
-    </div>
-
-    <div class="brief" style="margin-top:22px">
-      <div class="panel reveal">
-        <h3>兩支探針，兩個問題</h3>
-        <p>
-          <b>livenessProbe → <code style="color:var(--amber)">/healthz</code>：「死了嗎？」</b>失敗就重啟 container。
-          刻意<b>不碰 DB</b>——如果 liveness 打 DB，pool 耗盡時 K8s 會誤判 App 死了而瘋狂重啟，
-          那不是 App 的問題，是探針設計錯誤。<br><br>
-          <b>readinessProbe → <code style="color:var(--amber)">/readyz</code>：「準備好了嗎？」</b>真打一次 DB，
-          失敗只是暫時從 Service 摘掉、不重啟。DB 還沒好，Pod 就不收流量。
-        </p>
-        <div class="callout" style="margin-top:18px">
-          <b>demo2 的 K8s 進階版：</b>sync-sleep 卡死 event loop → 連 /healthz 都回不了 →
-          liveness 連續 fail → 重啟 → 新 Pod 起來又被打 → 又重啟——這就是 K8s 下的雪崩迴圈。
-          模擬器（03）演的那一幕，在 K8s 裡會被 kubelet 放大。
-        </div>
-      </div>
-      <div class="panel reveal" style="--d:.1s">
-        <h3>單 Pod baseline：押注 → 跑 → 對答案</h3>
-        <div class="tblwrap">
-        <table class="cmptable">
-          <thead><tr><th>demo4 async・100u・delay 100ms・pool 100</th><th>RPS</th><th>p50</th></tr></thead>
-          <tbody>
-            <tr><td>compose（cpuset 隔離）</td><td>512</td><td>200ms</td></tr>
-            <tr><td>K8s 單 Pod（CFS quota）</td><td><b>440</b></td><td><b>180ms</b></td></tr>
-          </tbody>
-        </table>
-        </div>
-        <p style="margin-top:10px; font-size:13.5px">
-          RPS 低 ~14%、p50 反而略好——差異來自攻擊機在 host 與 VM 共擠 +
-          kube-proxy/LoadBalancer 多一跳 + CFS 無核心隔離。靶機 CPU 648m，離 limit 2000m 還遠。
-          <b>量級一致 → 單 Pod baseline 成立</b>，「1000 撐住、5000 必崩」就是階段三 HPA 的對照組。
+        <p class="links">
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/course/02-async-limits.md">讀第 2 章</a>
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/tree/main/labs/a5_pool_starvation">lab A5</a>
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/tree/main/labs/a7_orm_cost">lab A7</a>
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/tree/main/labs/a8_step_load">lab A8</a>
         </p>
       </div>
+      <div class="media">
+        <div class="player">
+          <video controls preload="none" playsinline poster="videos/ch02/poster.jpg" aria-label="第 2 章影片：async 撐不住的時候">
+            <source src="videos/ch02/ch02.mp4" type="video/mp4">
+            <track kind="subtitles" srclang="zh-Hant" label="繁體中文" src="videos/ch02/subtitles.vtt" default>
+          </video>
+          <p class="cap"><span>3 分 57 秒</span><a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/videos/ch02/script.md">講稿</a></p>
+        </div>
+        <figure class="fig">
+          <a href="labs/a5_pool_starvation/figures/pool_sweep.png"><img src="labs/a5_pool_starvation/figures/pool_sweep.png" width="1600" height="638" loading="lazy" decoding="async" alt="pool 掃描：pool 10、20 時 sync 與 async 兩條線重疊；pool 50 起 async 才領先，pool 100 時 562 vs 389 RPS"></a>
+          <figcaption>A5：pool 50 → 100 時 async 只多 6%，穩態 CPU 已經 99.5%，瓶頸換成了 event loop 的那一顆核心。</figcaption>
+        </figure>
+      </div>
     </div>
+    <p class="bridge"><strong>接到第 3 章：</strong>單一 process 的上限是一顆核心，要更多 process。你應該會問：<strong>那開 <code>uvicorn --workers 4</code> 不就好了？</strong>先把同一台靶機搬上 Kubernetes，第 4 章的 C1 用數據回答。</p>
+  </div>
+</section>
 
-    <div class="rules" style="margin-top:22px">
-      <div class="rule-card pitcard reveal"><span class="rn">踩坑 01 · 真實案發</span><b>K8s 的 <code>command:</code> 蓋掉的是 ENTRYPOINT</b>，<code>args:</code> 才對應 Docker 的 CMD。把 compose 的 command 原樣搬過來 → docker-entrypoint.sh 被跳過 → init.sql 沒跑、PG 以 root 啟動被拒 → db 和 app 一起 CrashLoopBackOff。</div>
-      <div class="rule-card pitcard reveal" style="--d:.06s"><span class="rn">踩坑 02 · 真實案發</span><b>RollingUpdate 讓 DB 連線足跡翻倍。</b>新舊 Pod 並存的瞬間，pool 預熱撞上 <code>too many clients</code> → 新 Pod CrashLoop、舊 Pod 不退 → rollout 永久死鎖。本 demo 用 <b>Recreate</b> 治標，production 正解是 pgbouncer（→ LESSON 05）。</div>
-      <div class="rule-card pitcard reveal" style="--d:.12s"><span class="rn">踩坑 03</span><b>改 ConfigMap 不會自動生效。</b><code>configMapKeyRef</code> 的 env 只在容器啟動時讀一次，必須 <code>kubectl rollout restart</code> 才收斂——驗證方式：<code>kubectl exec ... env | grep DB_POOL_SIZE</code>（LESSON 04 的 K8s 版：先驗證旋鈕接上了）。</div>
-      <div class="rule-card pitcard reveal" style="--d:.18s"><span class="rn">踩坑 04</span><b>kubectl patch 是暫時的。</b>patch 是 imperative 操作，下次 <code>kubectl apply</code> 會把 ConfigMap 蓋回 YAML 宣告的值——<b>declarative 才是真相</b>，實驗完想保留設定就改 manifest 再 apply。</div>
+<div class="transfer" aria-hidden="true"><div class="wrap"><span></span><p>從這裡換到 Kubernetes（OrbStack 單節點）：同一顆 image、同一組旋鈕。</p></div></div>
+
+<!-- ════════ 第 3 章 ════════ -->
+<section class="chapter k8s" id="ch3" aria-labelledby="ch3-h">
+  <div class="wrap">
+    <div class="station" aria-hidden="true"><span>3</span></div>
+    <div class="ch-head">
+      <p class="env">lab B1–B4</p>
+      <h2 id="ch3-h">搬上 Kubernetes：同一台靶機、新的規則</h2>
+      <p class="q">同一顆 image 搬上 K8s，什麼變了、什麼沒變？</p>
     </div>
+    <div class="ch-body" style="grid-column:2">
+      <div class="text">
+        <p>瓶頸沒變，還是同一個 process 的那一顆核心（B1 量到的差距不超過重跑一次的變異）。變的是三組規則：CPU limit 是配額、probe 只看得到它被告知的訊號、換版時 Service 的更新有延遲。</p>
+        <div class="results">
+          <div class="result">
+            <span class="num">519 → 516 <small>RPS</small></span><span class="lab">B2・async、單一 worker</span>
+            <p>CPU limit 從 1 核加到 2 核，RPS 沒有增加；limit 2 核時 process 實際只用了 0.78–0.79 核。<strong>加大單一 Pod 的 limit，買不到吞吐量。</strong></p>
+          </div>
+          <div class="result">
+            <span class="num">0 <small>vs</small> 253 <small>個失敗</small></span><span class="lab">B4・換版中 100 users</span>
+            <p>RollingUpdate 加 preStop：0 失敗。Recreate：253 個失敗，沒有 Pod 的時間只有 6 秒，但使用者卡了 61 秒，等 client 的 60 秒逾時到了才連到新 Pod。</p>
+          </div>
+        </div>
+        <p class="links">
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/course/03-kubernetes.md">讀第 3 章</a>
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/tree/main/labs/b1_first_deploy">B1</a>
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/tree/main/labs/b2_resources">B2</a>
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/tree/main/labs/b3_probes">B3</a>
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/tree/main/labs/b4_rollout">B4</a>
+        </p>
+      </div>
+      <div class="media">
+        <div class="player">
+          <video controls preload="none" playsinline poster="videos/ch03/poster.jpg" aria-label="第 3 章影片：搬上 Kubernetes">
+            <source src="videos/ch03/ch03.mp4" type="video/mp4">
+            <track kind="subtitles" srclang="zh-Hant" label="繁體中文" src="videos/ch03/subtitles.vtt" default>
+          </video>
+          <p class="cap"><span>3 分 49 秒</span><a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/videos/ch03/script.md">講稿</a></p>
+        </div>
+        <figure class="fig">
+          <a href="labs/b4_rollout/figures/rollout_timeline.png"><img src="labs/b4_rollout/figures/rollout_timeline.png" width="1600" height="1025" loading="lazy" decoding="async" alt="換版時間軸：RollingUpdate + preStop 成功 RPS 持平；沒有 preStop 掉到 430 RPS 上下並持續 60 秒；Recreate 掉到 0 長達 61 秒"></a>
+          <figcaption>B4：停機多久，由 client 的逾時決定，不只是 Pod 換多快。</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <div class="lab reveal" style="margin-top:24px">
-      <div class="lab-h">部署實戰 — 八步上線到清理，每步都附「為什麼現在做」</div>
-      <div style="padding:4px 16px 10px">
-        <ol class="steps">
-          <li><div class="sact"><b>① 前置 ·</b> build image：<code>docker compose build app</code>，確認 <code>kubectl config current-context</code> 是 orbstack</div>
-              <div class="swhy"><b>為什麼現在做：</b>OrbStack 的 K8s 跟 Docker 共用同一個 image store，build 完那顆 image kubelet 直接看得到、<b>免推 registry</b>——這正是 app.yaml 用 <code>imagePullPolicy: Never</code> 的前提。沒先 build，Pod 會卡在 <code>ErrImageNeverPull</code>。</div></li>
-          <li><div class="sact"><b>② 部署 ·</b> 按依賴順序 apply：先 <code>namespace.yaml</code>，再 <code>kubectl apply -f k8s/</code></div>
-              <div class="swhy"><b>為什麼有順序：</b>namespace 是其他資源的容器，必須先存在；其餘同目錄一起 apply，K8s 會自理建立順序。<code>db.yaml</code> 一檔含四物件（ConfigMap 裝 init.sql、Secret 裝帳密、Deployment、ClusterIP Service）。</div></li>
-          <li><div class="sact"><b>③ 驗證 Pod ·</b> <code>kubectl get pods -n loadtest -w</code> 等到 <code>1/1 Running</code></div>
-              <div class="swhy"><b>為什麼盯 Ready 而不只看 Running：</b>db 的 readiness 用 <code>pg_isready</code>、app 的 readiness 打 <code>/readyz</code> 真連一次 DB——<b>app 要等 DB 通了才會 Ready</b>，這是刻意的啟動順序保護。卡住就 <code>kubectl describe pod</code> / <code>logs</code> 看事件。</div></li>
-          <li><div class="sact"><b>④ 驗證 Service ·</b> 拿 LoadBalancer 的 EXTERNAL-IP，<code>curl …/healthz</code></div>
-              <div class="swhy"><b>為什麼分兩種 Service：</b>db 是 <code>ClusterIP</code>（只在叢集內、不對外＝正確）；app 是 <code>LoadBalancer</code>（OrbStack 自動配 EXTERNAL-IP 給 host 直打）。IP 還沒分配就先 <code>kubectl port-forward svc/app 8000:8000</code> 頂著。</div></li>
-          <li><div class="sact"><b>⑤ 開打 ·</b> host 上 <code>uv run locust … --host http://$APP_IP:8000 --class-picker</code>，開 <code>:8089/?tab=charts</code></div>
-              <div class="swhy"><b>為什麼 Locust 跑 host、不進 K8s：</b>沿用攻防分離；也因此 K8s baseline 比 compose 多了「攻擊機與 VM 共擠 + LoadBalancer 一跳」的成本（對答案見上方 baseline）。換 demo 只換 <code>-f</code>，靶機不必重部署。</div></li>
-          <li><div class="sact"><b>⑥ 監控 ·</b> <code>kubectl top pod -n loadtest</code>（docker stats 的 K8s 版）</div>
-              <div class="swhy"><b>為什麼一定要盯（鐵則 01）：</b>單位是 millicpu（<code>648m</code> = 0.648 vCPU）。重點看 <b>app 和 db 會不會擠到同一顆核心</b>——CFS quota 只限「CPU 時間」、不鎖核，這是和 compose <code>cpuset</code> 最大的行為差異。</div></li>
-          <li><div class="sact"><b>⑦ 實驗旋鈕 ·</b> 改 pool 要<b>三步</b>：patch ConfigMap → <code>rollout restart</code> → exec 驗證</div>
-              <div class="swhy"><b>為什麼不能只 patch：</b><code>configMapKeyRef</code> 的 env 只在容器啟動時讀一次，patch 完 Deployment 模板沒變 → 不觸發 rollout → 跑著的 Pod 還拿舊值（踩坑 03）。必須 <code>rollout restart</code> 收斂，再 <code>exec … | grep DB_POOL_SIZE</code> 驗證旋鈕真的接上（LESSON 04 的 K8s 版）。注意 patch 是暫時的，下次 <code>apply</code> 會蓋回（踩坑 04）。</div></li>
-          <li><div class="sact"><b>⑧ 清理 ·</b> <code>kubectl delete namespace loadtest</code> 一刀全清</div>
-              <div class="swhy"><b>為什麼這樣等於重置：</b>namespace 是隔離邊界，刪它連帶刪光裡面所有物件。db 用 <code>emptyDir</code>（揮發），下次 apply 時 init.sql 重跑、回到 50 users / 200 posts 的 seed——這就是鐵則 03「每輪重置 DB」的 K8s 版。</div></li>
-        </ol>
+<!-- ════════ 第 4 章 ════════ -->
+<section class="chapter k8s" id="ch4" aria-labelledby="ch4-h">
+  <div class="wrap">
+    <div class="station" aria-hidden="true"><span>4</span></div>
+    <div class="ch-head">
+      <p class="env">lab C1–C3</p>
+      <h2 id="ch4-h">水平擴展：加 Pod 之後瓶頸去了哪</h2>
+      <p class="q">加 Pod 能線性增加吞吐嗎？加到哪裡會撞牆？</p>
+    </div>
+    <div class="ch-body" style="grid-column:2">
+      <div class="text">
+        <p>吞吐量的單位是 process。CPU 可以跟著 Pod 加，資料庫的 <code>max_connections</code> 不會；HPA 看的是 CPU 的平均，看不到在等連線的請求，也看不到負載沒有平分。</p>
+        <div class="results">
+          <div class="result">
+            <span class="num">517 → 1,952 <small>RPS</small></span><span class="lab">C1・1 → 4 個 Pod</span>
+            <p>每個 Pod 1 worker、1 核，users 跟著 Pod 數加：理想線性的 94%。同樣 4 個 process 擠成 1 Pod × 4 workers 是 1,913 RPS，吞吐量一樣，差在連線、記憶體與失敗的隔離。</p>
+          </div>
+          <div class="result" id="c3-result">
+            <span class="num">637 <small>vs</small> 1,439 <small>RPS</small></span><span class="lab">C3・3,000 users</span>
+            <p>HPA 從 1 個 Pod 擴到 2 個：637 RPS、p95 13 秒。4 個 Pod 一開始就在：1,439 RPS、p95 150 ms、0 失敗。新 Pod 幾秒就 Ready，但已經建立的 keep-alive 連線留在舊 Pod，平均 CPU 看不出舊 Pod 已經滿了。HPA 一直停在 2 個 Pod，其中一段平均已到 67–68% 也沒再擴，原因未查明。</p>
+          </div>
+        </div>
+        <p class="links">
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/course/04-scale-out.md">讀第 4 章</a>
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/tree/main/labs/c1_replicas">C1</a>
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/tree/main/labs/c2_pgbouncer">C2</a>
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/tree/main/labs/c3_hpa">C3</a>
+          <a href="https://github.com/Tylerastro/sync-async-k8s-path/tree/main/k8s">最終的 k8s/ YAML</a>
+        </p>
+      </div>
+      <div class="media">
+        <div class="player">
+          <video controls preload="none" playsinline poster="videos/ch04/poster.jpg" aria-label="第 4 章影片：水平擴展">
+            <source src="videos/ch04/ch04.mp4" type="video/mp4">
+            <track kind="subtitles" srclang="zh-Hant" label="繁體中文" src="videos/ch04/subtitles.vtt" default>
+          </video>
+          <p class="cap"><span>3 分 59 秒</span><a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/videos/ch04/script.md">講稿</a></p>
+        </div>
+        <figure class="fig">
+          <a href="labs/c1_replicas/figures/replicas_sweep.png"><img src="labs/c1_replicas/figures/replicas_sweep.png" width="1600" height="1131" loading="lazy" decoding="async" alt="1 到 4 個 Pod：517 到 1,952 RPS，貼著理想線性；PostgreSQL 與攻擊機的 CPU 都還很低"></a>
+          <figcaption>C1：4 個 Pod 內沒有找到線性斷掉的地方。沒有量 5 個以上，因為 pool 20 時連線預算只允許 4 個。</figcaption>
+        </figure>
       </div>
     </div>
 
-    <div class="cmd reveal" style="margin-top:14px"><button class="copy">COPY</button><pre><span class="c"># ① 前置：build image（OrbStack K8s 直接看得到，免推 registry）</span>
-docker compose build app
-kubectl config current-context        <span class="c"># 應為 orbstack</span>
-
-<span class="c"># ② 部署：namespace 先行，其餘同目錄一起 apply</span>
-kubectl apply -f k8s/namespace.yaml
-kubectl apply -f k8s/
-
-<span class="c"># ③④ 驗證：等 1/1 Running，再拿 LoadBalancer 的 EXTERNAL-IP</span>
-kubectl get pods -n loadtest -w
-<span class="y">APP_IP</span>=$(kubectl get svc app -n loadtest -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
-curl http://$APP_IP:8000/healthz      <span class="c"># {"status":"ok"}；沒 IP 就 kubectl port-forward svc/app 8000:8000</span>
-
-<span class="c"># ⑤ 開打：host 上的 Locust Web UI 直打 LB（換 demo 只換 -f，靶機不用重部署）</span>
-uv run locust -f locustfiles/demo4_sync_vs_async_db.py --host http://$APP_IP:8000 --class-picker
-open http://localhost:8089/?tab=charts   <span class="c"># 設 users 後 Start</span>
-
-<span class="c"># ⑥ 監控：鐵則 01 的 K8s 版（millicpu：648m = 0.648 vCPU）</span>
-<span class="g">kubectl top pod -n loadtest</span>
-
-<span class="c"># ⑦ 實驗旋鈕：改 pool 三步，少一步就拿到舊值（踩坑 03）</span>
-kubectl patch configmap app-config -n loadtest --patch '{"data":{"DB_POOL_SIZE":"100"}}'
-kubectl rollout restart deployment/app -n loadtest
-kubectl exec -n loadtest deploy/app -- env | grep DB_POOL_SIZE   <span class="c"># 驗證旋鈕接上了</span>
-
-<span class="c"># ⑧ 清理：一刀刪 namespace（emptyDir 揮發，下次 apply 回到 seed）</span>
-kubectl delete namespace loadtest</pre></div>
+    <!-- 連線預算計算器 -->
+    <div class="tool" id="budget" role="region" aria-labelledby="calc-h">
+      <div class="tool-head">
+        <h3 id="calc-h">連線預算計算器</h3>
+        <p>每個 process 的每個 engine 最多開 <code>pool_size + max_overflow</code> 條連線。Pod 一多，所有 Pod 的池子加起來就會撞上 PostgreSQL 的 <code>max_connections</code>；換版當下還會多出 maxSurge 個 Pod。公式和第 3、4 章相同，預設值是 C1 實測的設定。</p>
+      </div>
+      <div class="calc">
+        <form id="calcForm" novalidate>
+          <div class="presets" role="group" aria-label="套用實測過的設定">
+            <button type="button" data-preset="c1" aria-pressed="true">C1：4 Pod、pool 20</button>
+            <button type="button" data-preset="c1over" aria-pressed="false">C1：4 Pod、pool 30</button>
+            <button type="button" data-preset="b4" aria-pressed="false">B4：2 Pod、pool 30</button>
+            <button type="button" data-preset="b4dead" aria-pressed="false">B4：2 Pod、pool 50</button>
+            <button type="button" data-preset="workers" aria-pressed="false">1 Pod × 4 workers（未實測）</button>
+          </div>
+          <div class="fields">
+            <div class="field"><label for="fReplicas">replicas（Pod 數）</label><input id="fReplicas" name="replicas" type="number" inputmode="numeric" min="1" max="500" step="1" value="4"></div>
+            <div class="field"><label for="fSurge">maxSurge</label>
+              <div class="pair"><input id="fSurge" name="surge" type="number" inputmode="numeric" min="0" max="500" step="1" value="1" aria-describedby="hSurge"><select id="fSurgeUnit" name="surgeUnit" aria-label="maxSurge 的單位"><option value="n">個</option><option value="pct">%</option></select></div>
+              <span class="hint" id="hSurge">百分比會無條件進位：6 個 × 25% = 1.5 → 2</span></div>
+            <div class="field"><label for="fWorkers">每個 Pod 的 worker 數</label><input id="fWorkers" name="workers" type="number" inputmode="numeric" min="1" max="64" step="1" value="1"></div>
+            <div class="field"><label for="fEngines">每個 process 的 engine 數</label><input id="fEngines" name="engines" type="number" inputmode="numeric" min="1" max="8" step="1" value="2" aria-describedby="hEngines"><span class="hint" id="hEngines">本專案 2 個：sync 與 async</span></div>
+            <div class="field"><label for="fPool">pool_size（每個 engine）</label><input id="fPool" name="pool" type="number" inputmode="numeric" min="1" max="1000" step="1" value="20" aria-describedby="hPool"><span class="hint" id="hPool">本專案用 <code>DB_POOL_SIZE</code> 設定；SQLAlchemy 預設 5</span></div>
+            <div class="field"><label for="fOverflow">max_overflow（每個 engine）</label><input id="fOverflow" name="overflow" type="number" inputmode="numeric" min="0" max="1000" step="1" value="0" aria-describedby="hOverflow"><span class="hint" id="hOverflow">本專案設 0；SQLAlchemy 預設 10</span></div>
+            <div class="field"><label for="fMax">max_connections</label><input id="fMax" name="max" type="number" inputmode="numeric" min="1" max="100000" step="1" value="200" aria-describedby="hMax"><span class="hint" id="hMax">本專案 200；PostgreSQL 預設 100</span></div>
+            <div class="field"><label for="fReserve">保留連線</label><input id="fReserve" name="reserve" type="number" inputmode="numeric" min="0" max="100000" step="1" value="0" aria-describedby="hReserve"><span class="hint" id="hReserve">留給 psql、監控、migration</span></div>
+          </div>
+        </form>
+        <div class="out">
+          <div class="formula" id="calcFormula" aria-label="代入後的公式"></div>
+          <div class="bars">
+            <div class="bar"><div class="lbl"><span>平常：replicas 個 Pod</span><b id="calcSteady"></b></div><div class="track"><div class="fill" id="barSteady"></div><div class="limit" id="limSteady"></div></div></div>
+            <div class="bar"><div class="lbl"><span>換版當下：replicas + maxSurge 個 Pod</span><b id="calcPeak"></b></div><div class="track"><div class="fill" id="barPeak"></div><div class="limit" id="limPeak"></div></div></div>
+          </div>
+          <div class="verdict" id="calcVerdict" role="status" aria-live="polite"></div>
+          <dl class="facts">
+            <div><dt>換版也不會卡住的最多 Pod 數</dt><dd id="calcMaxPods"></dd></div>
+            <div><dt>這個 Pod 數下，pool_size 最大可以開到</dt><dd id="calcMaxPool"></dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="tool-foot">
+        <p>這是直連 PostgreSQL 的預算。經過 PgBouncer 時拆成兩段：所有 Pod 的池子改和 <code>MAX_CLIENT_CONN</code> 比，PostgreSQL 只看到 <code>DEFAULT_POOL_SIZE</code> 條；但它至少要有「尖峰 RPS × 每個交易佔住連線的時間」條，C2 量到 server 連線 20 條時只剩 187 RPS。</p>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- ════════════════ 07 實測數據 ════════════════ -->
-<section id="fielddata">
+<!-- ════════ 第 5 章 ════════ -->
+<section class="chapter plan" id="ch5" aria-labelledby="ch5-h">
   <div class="wrap">
-    <div class="sechead reveal"><span class="no">07 //</span><h2>已驗證的實測數據</h2><div class="rule"></div></div>
-    <p class="lede reveal">不是理論值——都是在這台靶機上打出來的（SQLAlchemy ORM stack，攻擊參數見各卡片）。</p>
-    <div class="datagrid">
-      <div class="datum reveal"><div class="big"><span data-count="24762">0</span><em> RPS</em></div><div class="cap">FastHttpUser 峰值（vs HttpUser 5,921）——同參數差 <b style="color:var(--ink)">4.2×</b>，攻擊機武器很重要</div></div>
-      <div class="datum reveal" style="--d:.06s"><div class="big"><span data-count="512">0</span><em> vs 335 RPS</em></div><div class="cap">pool=100 時 async vs sync——threadpool 40 條成為 sync 的瓶頸</div></div>
-      <div class="datum warn reveal" style="--d:.12s"><div class="big">1.28<em>s</em> ≈ 1.28<em>s</em></div><div class="cap">pool=10 時 async wall ≈ sync wall——<b style="color:var(--ink)">pool 是共同瓶頸，async 不是魔法</b></div></div>
-      <div class="datum warn reveal" style="--d:.18s"><div class="big">3× → 1.5×</div><div class="cap">換上 ORM 後 async 的領先幅度腰斬——抽象層的 CPU 成本全擠在單一 event loop</div></div>
-      <div class="datum reveal" style="--d:.24s"><div class="big"><span data-count="642">0</span><em> RPS 天花板</em></div><div class="cap">demo5 掃描：pool 50→100 翻倍、RPS 只 +3.6%——靶機 CPU 102%，<b style="color:var(--ink)">瓶頸從 pool 轉移到 event loop</b></div></div>
-      <div class="datum warn reveal" style="--d:.30s"><div class="big">30<em>s</em> p95</div><div class="cap">demo6 崩潰點：5000 users 下 <b style="color:var(--ink)">QueuePool timeout 30s</b> 全數現形（HTTP 500 ×2,802）。單 Pod baseline：1000 撐住、5000 必崩</div></div>
+    <div class="station" aria-hidden="true"><span>5</span></div>
+    <div class="ch-head">
+      <p class="env">沒有影片、沒有數據</p>
+      <h2 id="ch5-h">接下來：觀測、雲端</h2>
+      <p class="q">前面哪些結論還只是推論？</p>
     </div>
-    <div class="lessons">
-      <div class="lesson reveal"><span class="ln">LESSON 01</span><b>瓶頸在誰身上，誰就決定 p95。</b>pool 小的時候 sync/async 沒差——先找到瓶頸，再談優化。</div>
-      <div class="lesson reveal" style="--d:.08s"><span class="ln">LESSON 02</span><b>攻擊機也會是瓶頸。</b>xargs+curl 起 100 個 process 的 fork 開銷就吃掉 0.3s，差異完全被淹沒——所以 Locust 要用 FastHttpUser，所以容器要分核。</div>
-      <div class="lesson reveal" style="--d:.16s"><span class="ln">LESSON 03</span><b>ORM 不是免費的。</b>200 筆 row → ORM 物件的序列化是 CPU 工作，async 版全擠在單一 event loop 上無法重疊——抽象層的成本，async 要自己扛。</div>
-      <div class="lesson reveal" style="--d:.24s"><span class="ln">LESSON 04</span><b>改了變因卻沒變化？先驗證旋鈕真的接上了。</b>沒 export 的 DB_POOL_SIZE 被下一個 compose 指令默默重設回 5，掃了四輪全是同一份假數據——差點寫成教材。每輪跑完 <code>docker inspect</code> 驗 env。</div>
-      <div class="lesson reveal" style="--d:.32s"><span class="ln">LESSON 05</span><b>零停機部署會讓 DB 連線足跡翻倍。</b>K8s RollingUpdate 新舊 Pod 並存的瞬間，pool 預熱撞上 <code>too many clients</code> → rollout 永久死鎖——壓測靶機改用 Recreate，production 用 pgbouncer。</div>
+    <div class="ch-body" style="grid-column:2; grid-template-columns:minmax(0,1fr)">
+      <div class="text">
+        <p>這門課只從外面量：Locust 的延遲與 RPS，加上每幾秒一次的 CPU、記憶體取樣。連線池借出數、event loop lag、請求在哪一段排隊，都還是推論。第 5 章列出兩條路線，<strong>全部尚未實作</strong>：D 是觀測（Prometheus、Grafana、連線池與 event loop lag 指標、用自訂指標驅動 HPA），E 是上 GCP（GKE、Cloud SQL、Cluster Autoscaler、每 1,000 RPS 的成本）。</p>
+        <p class="links"><a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/course/05-next.md">讀第 5 章</a><a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/CURRICULUM.md">課程地圖</a></p>
+      </div>
     </div>
   </div>
 </section>
+</div>
 
-<!-- ════════════════ FOOTER ════════════════ -->
+<!-- ════════ 自己跑 ════════ -->
+<section class="run" id="run" aria-labelledby="run-h">
+  <div class="wrap">
+    <h2 id="run-h">在自己電腦上跑</h2>
+    <p>攻擊機、靶機、資料庫各自鎖在不同的 CPU 上，所以 Docker 的 Linux VM 需要 10 顆 vCPU；不夠時要縮小 <code>compose.yaml</code> 的 cpuset。Kubernetes 的 lab 用 OrbStack 內建的 Kubernetes，VM 設 10 vCPU、8 GB。</p>
+    <ol class="steps">
+      <li>
+        <h3>起服務</h3>
+        <p>資料庫、靶機和 Locust 的 Web UI 一次起來。</p>
+<pre><code>docker compose up -d --build --wait
+open http://localhost:8089</code></pre>
+      </li>
+      <li>
+        <h3>重跑一個 lab</h3>
+        <p>labkit 每輪重置資料庫、記下兩邊的 CPU 與記憶體，再出圖。</p>
+<pre><code>uv run python -m labkit run  a4_sync_vs_async_db
+uv run python -m labkit plot a4_sync_vs_async_db</code></pre>
+      </li>
+      <li>
+        <h3>搬上 Kubernetes</h3>
+        <p>B、C 系列的部署步驟寫在每個 lab 的 README；最終的 YAML 與 runbook 在 <code>k8s/</code>。</p>
+<pre><code>kubectl --context orbstack get nodes
+uv run python -m labkit run b1_first_deploy</code></pre>
+      </li>
+    </ol>
+    <p class="more">
+      <a href="https://github.com/Tylerastro/sync-async-k8s-path">GitHub repo</a>
+      <a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/CURRICULUM.md">課程地圖與 lab 前置關係</a>
+      <a href="https://github.com/Tylerastro/sync-async-k8s-path/tree/main/labs">全部 lab</a>
+      <a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/course/reference.md">參考：環境變數、端點、常見坑</a>
+      <a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/k8s/README.md">k8s runbook</a>
+      <a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/videos/README.md">影片與配音</a>
+    </p>
+  </div>
+</section>
+</main>
+
 <footer>
   <div class="wrap">
-    <div class="sechead"><span class="no">// </span><h2 style="font-size:22px">Roadmap 進度</h2><div class="rule"></div></div>
-    <div class="prog">
-      <div class="pstep done"><span class="ps">✓ DONE</span><div class="pt">階段一 — 單機壓測（demo1~6 腳本 + 實測）</div></div>
-      <div class="pstep done"><span class="ps">✓ DONE</span><div class="pt">階段二（上）— 容器化 + cpuset 攻防隔離</div></div>
-      <div class="pstep done"><span class="ps">✓ DONE</span><div class="pt">階段二（下）— 本地 K8s 部署（單 Pod baseline 440 RPS）</div></div>
-      <div class="pstep now"><span class="ps">▶ NEXT</span><div class="pt">階段三 — 分散式 Locust + HPA（單 Pod 崩潰點 5000 users 是對照組）</div></div>
-      <div class="pstep"><span class="ps">◌ TODO</span><div class="pt">階段四 — Observability + Chaos</div></div>
-    </div>
-    <p class="fin">
-      TARGET RANGE — Mini Social Platform · FastAPI × Locust × PostgreSQL ·
-      詳細文件見 <a href="https://github.com/Tylerastro/sync-async-k8s-path#readme">README.md</a>、<a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/locustfiles/README.md">locustfiles/README.md</a> 與 <a href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/k8s/README.md">k8s/README.md</a> ·
-      API 文件 <span style="color:var(--muted)">http://localhost:8000/docs</span>
-    </p>
+    <p>頁面上的數字全部來自 <code>labs/*/results/</code> 的原始數據：階段 A 是 2026-10-02 在 Docker Compose 上跑的，B、C 是 2026-12-17 在 OrbStack 的 Kubernetes 上跑的。條件不同的數字不互相比較。</p>
   </div>
 </footer>
 
 <script>
-/* ════════════════ 共用：reveal + 數字滾動 ════════════════ */
+(() => {
+'use strict';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const io = new IntersectionObserver(es => es.forEach(e => {
-  if (!e.isIntersecting) return;
-  e.target.classList.add('in');
-  e.target.querySelectorAll('[data-count]').forEach(animateCount);
-  if (e.target.matches('[data-count]')) animateCount(e.target);
-  io.unobserve(e.target);
-}), {threshold:.18});
-document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-
-function animateCount(el){
-  if (el._ran) return; el._ran = true;
-  const target = +el.dataset.count, t0 = performance.now(), dur = reduced ? 0 : 1100;
-  const em = el.querySelector('em'), suffix = em ? em.outerHTML : '';
-  (function tick(t){
-    const k = dur ? Math.min(1,(t-t0)/dur) : 1, e = 1-Math.pow(1-k,3);
-    el.innerHTML = Math.round(target*e).toLocaleString() + suffix;
-    if (k<1) requestAnimationFrame(tick);
-  })(t0);
-}
-
-/* ════════════════ 複製按鈕 ════════════════ */
-document.querySelectorAll('.cmd').forEach(box => {
-  const btn = box.querySelector('.copy');
-  btn.addEventListener('click', () => {
-    navigator.clipboard.writeText(box.querySelector('pre').innerText).then(() => {
-      btn.textContent = '已複製 ✓'; btn.classList.add('ok');
-      setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('ok'); }, 1400);
-    });
-  });
+/* ═════════ 影片：檔案載入失敗時換成說明，不讓播放器壞掉 ═════════ */
+document.querySelectorAll('.player video').forEach(v => {
+  const src = v.querySelector('source');
+  const fail = () => {
+    const box = document.createElement('div');
+    box.className = 'missing';
+    box.textContent = '這支影片還在製作中。先讀這一章的全文。';
+    v.replaceWith(box);
+  };
+  if (src) src.addEventListener('error', fail);
 });
 
-/* ════════════════ Tabs ════════════════ */
-document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
-  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x===t));
-  document.querySelectorAll('.tabpane').forEach(p => p.classList.toggle('on', p.id===t.dataset.pane));
-}));
-
-/* ════════════════ Hero 曳光彈 ════════════════ */
+/* ═════════ 主線的顏色：第 3、4 章（Kubernetes）那一段是琥珀色 ═════════ */
 (() => {
-  const cv = document.getElementById('tracers'), ctx = cv.getContext('2d');
-  if (reduced) return;
-  let W, H, shots = [], flashes = [];
-  const fit = () => { const r = cv.getBoundingClientRect();
-    W = cv.width = r.width * devicePixelRatio; H = cv.height = r.height * devicePixelRatio; };
-  fit(); addEventListener('resize', fit);
-  const impactX = () => W * .80;
-  setInterval(() => { if (document.hidden || shots.length > 26) return;
-    shots.push({ x: -80*devicePixelRatio, y: H*(.15+Math.random()*.62),
-      v: (5+Math.random()*4)*devicePixelRatio, len: (90+Math.random()*120)*devicePixelRatio });
-  }, 240);
-  (function frame(){
-    ctx.clearRect(0,0,W,H);
-    shots = shots.filter(s => s.x - s.len < W);
-    for (const s of shots){
-      s.x += s.v;
-      const g = ctx.createLinearGradient(s.x-s.len, s.y, s.x, s.y);
-      g.addColorStop(0,'rgba(255,180,84,0)'); g.addColorStop(1,'rgba(255,180,84,.5)');
-      ctx.strokeStyle = g; ctx.lineWidth = 1.4*devicePixelRatio;
-      ctx.beginPath(); ctx.moveTo(s.x-s.len, s.y); ctx.lineTo(s.x, s.y); ctx.stroke();
-      if (!s.hit && s.x >= impactX()){ s.hit = true; flashes.push({x:s.x, y:s.y, r:2, a:.55}); }
-    }
-    flashes = flashes.filter(f => f.a > .02);
-    for (const f of flashes){
-      f.r += 1.7*devicePixelRatio; f.a *= .9;
-      ctx.strokeStyle = `rgba(255,140,60,${f.a})`; ctx.lineWidth = devicePixelRatio;
-      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI*2); ctx.stroke();
-    }
-    requestAnimationFrame(frame);
-  })();
+  const course = document.getElementById('course');
+  const s3 = document.querySelector('#ch3 .station span'), s5 = document.querySelector('#ch5 .station span');
+  if (!course || !s3 || !s5) return;
+  const place = () => {
+    const top = course.getBoundingClientRect().top, h = course.offsetHeight || 1;
+    const y3 = document.getElementById('ch3').getBoundingClientRect().top - top + s3.offsetHeight / 2 + 56;
+    const y5 = document.getElementById('ch5').getBoundingClientRect().top - top + 56;
+    course.style.setProperty('--k8s-start', (y3 / h * 100).toFixed(2) + '%');
+    course.style.setProperty('--k8s-end', (y5 / h * 100).toFixed(2) + '%');
+  };
+  new ResizeObserver(place).observe(course);
 })();
 
-/* ════════════════ Event Loop 模擬器 ════════════════ */
+/* ═════════ event loop 模擬器 ═════════ */
 (() => {
-  const cv = document.getElementById('elsim'), ctx = cv.getContext('2d');
+  const cv = document.getElementById('simCanvas');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
   const $ = id => document.getElementById(id);
-  const pill = $('healthPill'), stDone = $('stDone'), stQueue = $('stQueue');
-  let W, H, D = devicePixelRatio;
-  const fit = () => { const r = cv.getBoundingClientRect();
-    W = cv.width = r.width * D; H = cv.height = 240 * D; };
-  fit(); addEventListener('resize', fit);
+  const out = { done:$('simDone'), queue:$('simQueue'), health:$('simHealth'), cpu:$('simCpu'), state:$('simState') };
+  const pauseBtn = $('simPause');
 
-  const C = { norm:'#ffb454', health:'#62b6ff', async:'#5ce28a', done:'#5ce28a', blocked:'#ff5560' };
-  const PROC_MS = 90, BLOCK_MS = 2500;
-  let dots, queue, current, procUntil, blockedUntil, parked, done, lastHealth, healthLat, spin;
+  // 時間都是模擬時間（毫秒），只在執行中前進
+  const ARRIVE = 420, HEALTH = 1000, PROC = 60, HOLD = 2000, MAXREQ = 70;
+  const COL = { norm:'#c4ced8', health:'#59d2c8', async:'#5ce28a', block:'#ff6f78', cpu:'#b99bff' };
+  let W = 0, H = 0, dpr = 1;
+  let S;
 
   function reset(){
-    dots = []; queue = []; current = null; parked = [];
-    procUntil = 0; blockedUntil = 0; done = 0; spin = 0;
-    lastHealth = performance.now(); healthLat = 6;
+    S = { t:0, nextArrive:200, nextHealth:500, reqs:[], queue:[], cur:null, until:0, mode:'idle',
+          done:0, cpu:0, lastHealth:null, said:'' };
   }
   reset();
 
-  const loopX = () => W*.52, loopY = () => H*.5;
+  function fit(){
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+  const loopX = () => W * (W < 520 ? 0.6 : 0.56), loopY = () => H * 0.58;
+
   function spawn(kind){
-    if (dots.length > 90) return;
-    dots.push({ kind, born: performance.now(),
-      x: -16*D, y: H*(.25+Math.random()*.5), state:'in', wake:0 });
+    if (S.reqs.length >= MAXREQ) return false;
+    const q = { kind, born:S.t, x:-12, y:H * (0.3 + Math.random() * 0.55), state:'queued', awaited:false };
+    S.reqs.push(q); S.queue.push(q);
+    return true;
   }
-  let spawnT = setInterval(() => !document.hidden && spawn('norm'), 380);
-  let healthT = setInterval(() => !document.hidden && spawn('health'), 1000);
 
-  function update(now, dt){
-    const blocked = now < blockedUntil;
-    spin += dt * (blocked ? 0 : .004);
-    for (const d of dots){
-      if (d.state === 'in'){           // 飛向佇列
-        if (!queue.includes(d)) queue.push(d);
-        const i = queue.indexOf(d);
-        const tx = loopX() - (34 + i*16)*D, ty = loopY();
-        const k = Math.min(1, dt*.018);
-        d.x += (tx-d.x)*k; d.y += (ty-d.y)*k;
-      } else if (d.state === 'parked'){ // async 等待：繞軌道
-        const a = now*.004 + d.phase;
-        d.x = loopX() + Math.cos(a)*46*D; d.y = loopY() - 52*D + Math.sin(a)*14*D;
-        if (now >= d.wake && !blocked && !current){ d.state='in'; queue.unshift(d); }
-      } else if (d.state === 'done'){   // 飛出右側
-        d.x += dt*.42*D;
+  function step(dt){
+    S.t += dt;
+    while (S.t >= S.nextArrive){ spawn('norm'); S.nextArrive += ARRIVE * (0.6 + Math.random() * 0.8); }
+    while (S.t >= S.nextHealth){ spawn('health'); S.nextHealth += HEALTH; }
+
+    // event loop：一次只做一件事
+    if (S.cur && S.t >= S.until){
+      const q = S.cur; S.cur = null; S.mode = 'idle';
+      if (q.kind === 'async' && !q.awaited){ q.awaited = true; q.state = 'parked'; q.wake = S.t + HOLD; q.phase = Math.random() * 6.28; }
+      else {
+        q.state = 'out'; S.done++;
+        if (q.kind === 'health') S.lastHealth = S.t - q.born;
       }
     }
-    // event loop 取件（被 block 時完全停擺 —— 這就是重點）
-    if (!blocked && !current && queue.length){
-      current = queue.shift(); procUntil = now + PROC_MS;
-      current.state = 'proc'; current.x = loopX(); current.y = loopY();
+    for (const q of S.reqs){
+      if (q.state === 'parked' && S.t >= q.wake){ q.state = 'queued'; S.queue.push(q); }
     }
-    if (current && !blocked && now >= procUntil){
-      const d = current; current = null;
-      if (d.kind === 'async' && !d.slept){   // async sleep：去旁邊軌道等
-        d.slept = true; d.state = 'parked'; d.wake = now + BLOCK_MS; d.phase = Math.random()*6.28;
-      } else {
-        d.state = 'done'; done++;
-        if (d.kind === 'health'){ lastHealth = now; healthLat = Math.round(now - d.born); }
+    if (!S.cur && S.queue.length){
+      const q = S.queue.shift(); S.cur = q; q.state = 'run';
+      if (q.kind === 'block'){ S.mode = 'sleep'; S.until = S.t + HOLD; }
+      else if (q.kind === 'cpu'){ S.mode = 'cpu'; S.until = S.t + HOLD; }
+      else { S.mode = 'run'; S.until = S.t + PROC; }
+    }
+    // CPU：event loop 在跑 Python 程式碼才算忙；time.sleep 時 thread 睡著，不吃 CPU
+    const busy = S.mode === 'run' || S.mode === 'cpu' ? 1 : 0;
+    S.cpu += (busy - S.cpu) * (1 - Math.exp(-dt / 600));
+
+    // 位置
+    const lx = loopX(), ly = loopY(), k = 1 - Math.exp(-dt / 90);
+    S.queue.forEach((q, i) => {
+      const tx = Math.max(16, lx - 44 - i * 13), ty = ly + (lx - 44 - i * 13 < 16 ? ((i % 3) - 1) * 10 : 0);
+      q.x += (tx - q.x) * k; q.y += (ty - q.y) * k;
+    });
+    if (S.cur){ S.cur.x += (lx - S.cur.x) * k; S.cur.y += (ly - S.cur.y) * k; }
+    for (const q of S.reqs){
+      if (q.state === 'parked'){
+        const a = S.t * 0.003 + q.phase;
+        const tx = lx + Math.cos(a) * 46, ty = ly - 78 + Math.sin(a) * 13;
+        q.x += (tx - q.x) * k; q.y += (ty - q.y) * k;
+      } else if (q.state === 'out'){
+        q.x += dt * 0.5; q.y += (ly - q.y) * k * 0.3;
       }
     }
-    dots = dots.filter(d => d.x < W + 30*D);
-    queue = queue.filter(d => dots.includes(d));
-    // 儀表
-    stDone.textContent = done; stQueue.textContent = queue.length + (current?1:0);
-    const stale = now - lastHealth;
-    if (blocked || stale > 1600){
-      pill.className = 'health bad'; pill.innerHTML = '<span class="dot"></span>/healthz — TIMEOUT';
+    S.reqs = S.reqs.filter(q => q.x < W + 20);
+    read();
+  }
+
+  function oldestHealthWait(){
+    let w = 0;
+    for (const q of S.reqs) if (q.kind === 'health' && q.state !== 'out') w = Math.max(w, S.t - q.born);
+    return w;
+  }
+
+  function read(){
+    out.done.textContent = S.done;
+    out.queue.textContent = S.queue.length;
+    const wait = oldestHealthWait();
+    const stuckNow = S.mode === 'sleep' || S.mode === 'cpu';
+    if (wait > 700 || (stuckNow && wait > 0)){ out.health.textContent = '等了 ' + (wait / 1000).toFixed(1) + ' 秒'; out.health.className = 'bad'; }
+    else { out.health.textContent = S.lastHealth == null ? '–' : Math.round(S.lastHealth) + ' ms'; out.health.className = ''; }
+    out.cpu.textContent = Math.round(S.cpu * 100) + '%';
+    const parked = S.reqs.some(q => q.state === 'parked');
+    let say;
+    if (S.mode === 'sleep') say = '<strong>time.sleep 卡住了 event loop。</strong>它不交出執行權，所有請求和 /healthz 都在排隊；thread 在睡覺，所以 CPU 幾乎是 0。';
+    else if (S.mode === 'cpu') say = '<strong>CPU 計算佔住了 event loop。</strong>寫成 async def 也一樣：沒有 await，就不會讓出執行權。這次 CPU 接近 100%。';
+    else if (parked) say = '<strong>await 中的請求掛在旁邊等，</strong>不佔 event loop。其他請求和 /healthz 照常通過；時間到了它再回佇列做完剩下的部分。';
+    else if (S.queue.length > 6) say = '剛才排起來的請求正在一個一個消化。';
+    else say = 'event loop 輪流處理每個請求，每個只佔一小段時間。';
+    if (say !== S.said){ out.state.innerHTML = say; S.said = say; }
+  }
+
+  function label(t, x, y, color, align, size){
+    ctx.fillStyle = color; ctx.textAlign = align || 'left';
+    ctx.font = (size || 12.5) + 'px "Noto Sans TC","PingFang TC",sans-serif';
+    ctx.fillText(t, x, y);
+  }
+
+  function draw(){
+    if (!W) return;
+    ctx.clearRect(0, 0, W, H);
+    const lx = loopX(), ly = loopY(), narrow = W < 520;
+    label('用戶端', 12, 22, '#8394a4');
+    label('已回應', W - 12, 22, '#8394a4', 'right');
+    label('await 中（不佔 event loop）', lx, ly - 104, '#7fb08f', 'center');
+    ctx.strokeStyle = 'rgba(92,226,138,.28)'; ctx.setLineDash([4, 5]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(lx, ly - 78, 46, 13, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+
+    const hot = S.mode === 'sleep' ? COL.block : S.mode === 'cpu' ? COL.cpu : '#ffb454';
+    const r = 20;
+    ctx.lineWidth = 2.5; ctx.strokeStyle = hot;
+    ctx.strokeRect(lx - r, ly - r, r * 2, r * 2);
+    const stuck = S.mode === 'sleep' || S.mode === 'cpu';
+    const cap = stuck ? (S.mode === 'sleep' ? 'time.sleep 中 ' : 'CPU 計算中 ') + Math.max(0, (S.until - S.t) / 1000).toFixed(1) + 's'
+                      : narrow ? 'event loop' : 'event loop（1 條 thread）';
+    label(cap, lx, ly + r + 22, stuck ? hot : '#a8b6c3', 'center', 13);
+
+    for (const q of S.reqs){
+      ctx.fillStyle = COL[q.kind];
+      ctx.beginPath(); ctx.arc(q.x, q.y, q === S.cur ? 6.5 : (q.kind === 'norm' ? 3.8 : 5), 0, Math.PI * 2); ctx.fill();
+    }
+    if (!running()){
+      ctx.fillStyle = 'rgba(11,16,21,.72)'; ctx.fillRect(0, 0, W, H);
+      label(wanted ? '' : '已暫停。按「繼續」或送一個請求開始。', W / 2, H - 22, '#e8edf2', 'center', 15);
+    }
+  }
+
+  // 執行控制：只在使用者要、畫面看得到、分頁在前景時跑
+  let wanted = !reduced, visible = false, raf = 0, last = 0;
+  const running = () => wanted && visible && !document.hidden;
+  function frame(now){
+    const dt = Math.min(50, now - last); last = now;
+    step(dt); draw();
+    raf = running() ? requestAnimationFrame(frame) : 0;
+  }
+  function sync(){
+    pauseBtn.textContent = wanted ? '暫停' : '繼續';
+    pauseBtn.setAttribute('aria-pressed', String(!wanted));
+    if (running() && !raf){ last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (!running()) draw();
+  }
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; sync(); }).observe(cv);
+  document.addEventListener('visibilitychange', sync);
+  new ResizeObserver(fit).observe(cv);
+
+  pauseBtn.addEventListener('click', () => { wanted = !wanted; sync(); });
+  $('simReset').addEventListener('click', () => { reset(); read(); draw(); });
+  document.querySelectorAll('[data-send]').forEach(b => b.addEventListener('click', () => {
+    spawn(b.dataset.send);
+    if (!wanted){ wanted = true; }
+    sync(); read(); draw();
+  }));
+  fit(); read(); sync();
+})();
+
+/* ═════════ 連線預算計算器（第 4 章的公式） ═════════ */
+(() => {
+  const form = document.getElementById('calcForm');
+  if (!form) return;
+  const $ = id => document.getElementById(id);
+  const PRESETS = {
+    c1:      { replicas:4, surge:1, surgeUnit:'n', workers:1, engines:2, pool:20, overflow:0, max:200, reserve:0 },
+    c1over:  { replicas:4, surge:1, surgeUnit:'n', workers:1, engines:2, pool:30, overflow:0, max:200, reserve:0 },
+    b4:      { replicas:2, surge:1, surgeUnit:'n', workers:1, engines:2, pool:30, overflow:0, max:200, reserve:0 },
+    b4dead:  { replicas:2, surge:1, surgeUnit:'n', workers:1, engines:2, pool:50, overflow:0, max:200, reserve:0 },
+    workers: { replicas:1, surge:1, surgeUnit:'n', workers:4, engines:2, pool:20, overflow:0, max:200, reserve:0 },
+  };
+  // 每個預設對應的實測結果（來源：labs/c1_replicas、labs/b4_rollout 的 README 與 results/）
+  const MEASURED = {
+    c1:      'C1 實測：4 個 Pod 都 Ready、0 失敗，1,952 RPS（兩次平均）。',
+    c1over:  'C1 實測：整輪只有 3 / 4 個 Pod Ready，第 4 個 too many clients already、CrashLoopBackOff；0 失敗，RPS 是 4 個 Pod 時的 79%。',
+    b4:      'B4 實測：換版正常，RollingUpdate 加 preStop 0 失敗。',
+    b4dead:  'B4 實測：新 Pod 重啟 3 次都沒有 Ready，換版後 62 秒 Deployment 變成 ProgressDeadlineExceeded；舊的兩個 Pod 繼續服務，0 失敗。',
+    workers: '這組沒有實際跑過換版，是第 4 章依公式算出來的。',
+  };
+  const num = (name, min) => {
+    const v = Math.floor(Number(form.elements[name].value));
+    return Number.isFinite(v) ? Math.max(min, v) : min;
+  };
+  const fmt = n => n.toLocaleString('zh-Hant');
+  let active = 'c1';
+
+  function apply(key){
+    const p = PRESETS[key];
+    for (const [k, v] of Object.entries(p)) form.elements[k].value = v;
+    active = key; mark(); render();
+  }
+  function mark(){
+    document.querySelectorAll('[data-preset]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === active)));
+  }
+  function matches(){
+    for (const [key, p] of Object.entries(PRESETS)){
+      if (Object.entries(p).every(([k, v]) => String(form.elements[k].value) === String(v))) return key;
+    }
+    return null;
+  }
+
+  function render(){
+    const replicas = num('replicas', 1), workers = num('workers', 1), engines = num('engines', 1);
+    const pool = num('pool', 1), overflow = num('overflow', 0), max = num('max', 1), reserve = num('reserve', 0);
+    const rawSurge = num('surge', 0), pct = form.elements.surgeUnit.value === 'pct';
+    const surgeOf = n => pct ? Math.ceil(n * rawSurge / 100) : rawSurge;
+    const surge = surgeOf(replicas);
+    const perPod = workers * engines * (pool + overflow);   // 每個 Pod 最多開幾條
+    const perPodWarm = workers * engines * pool;            // 啟動預熱時開幾條（overflow 只在尖峰時開）
+    const budget = Math.max(0, max - reserve);
+    const steady = replicas * perPod, peak = (replicas + surge) * perPod;
+
+    const surgeTxt = pct ? `${surge}（${replicas} × ${rawSurge}% 進位）` : String(surge);
+    $('calcFormula').textContent =
+      `(replicas + maxSurge) × workers × engine 數 × (pool_size + max_overflow)\n  ≤ max_connections − 保留連線\n` +
+      `(${replicas} + ${surgeTxt}) × ${workers} × ${engines} × (${pool} + ${overflow}) = ${fmt(peak)}  ${peak <= budget ? '≤' : '>'}  ${max} − ${reserve} = ${fmt(budget)}`;
+
+    const scale = Math.max(peak, budget, 1) * 1.08;
+    const setBar = (id, lim, val) => {
+      const f = $(id); f.style.width = Math.min(100, val / scale * 100) + '%';
+      f.classList.toggle('over', val > budget);
+      $(lim).style.left = `calc(${budget / scale * 100}% - 1px)`;
+    };
+    setBar('barSteady', 'limSteady', steady); setBar('barPeak', 'limPeak', peak);
+    $('calcSteady').textContent = `${fmt(steady)} / ${fmt(budget)} 條`;
+    $('calcPeak').textContent = `${fmt(peak)} / ${fmt(budget)} 條`;
+
+    const fitPods = Math.floor(budget / perPod);
+    const overflowNote = '這個靶機啟動時只把連線池預熱到 pool_size 條，max_overflow 的連線在尖峰時才開，所以這種超出會在流量高的時候才變成 too many clients；本課程的實測都是 max_overflow = 0，這個情況沒有量過。';
+    const v = $('calcVerdict');
+    let cls, head, body;
+    if (steady > budget){
+      cls = 'bad'; head = '不夠：平常就超過預算';
+      body = replicas * perPodWarm > budget
+        ? `每個 Pod 啟動時要 ${fmt(perPodWarm)} 條，預算 ${fmt(budget)} 條只夠 ${Math.floor(budget / perPodWarm)} 個 Pod 拿到連線。其他 Pod 會收到 too many clients already、反覆重啟；Service 只送流量給 Ready 的 Pod，所以錯誤率可能是 0，要看 Ready 數才會發現。`
+        : `每個 Pod 最多要 ${fmt(perPod)} 條，全部開滿是 ${fmt(steady)} 條。${overflowNote}`;
+    } else if (peak > budget){
+      cls = 'warn'; head = '平常夠，換版會超過';
+      body = (replicas + surge) * perPodWarm > budget
+        ? `平常 ${fmt(steady)} 條沒問題；換版當下有 ${replicas + surge} 個 Pod，啟動預熱就要 ${fmt((replicas + surge) * perPodWarm)} 條。多出來的新 Pod 拿不到連線、起不來；maxUnavailable 為 0 時舊 Pod 照常服務，rollout 停在 ProgressDeadlineExceeded。`
+        : `換版當下有 ${replicas + surge} 個 Pod，全部開滿要 ${fmt(peak)} 條。${overflowNote}`;
+    } else if (peak === budget){
+      cls = 'warn'; head = '剛好用滿，沒有餘裕';
+      body = `換版當下用掉全部 ${fmt(budget)} 條。psql、監控、migration 也要連線，記得把它們算進「保留連線」。`;
     } else {
-      pill.className = 'health'; pill.innerHTML = `<span class="dot"></span>/healthz — ${Math.min(healthLat, 999)}ms`;
+      cls = 'ok'; head = '夠';
+      body = `換版當下最多用 ${fmt(peak)} 條，還剩 ${fmt(budget - peak)} 條。`;
     }
+    const m = matches();
+    v.className = 'verdict ' + cls;
+    v.innerHTML = `<strong>${head}</strong>${body}${m ? '<br>' + MEASURED[m] : ''}`;
+
+    // 最多幾個 Pod：(n + maxSurge(n)) × 每個 Pod 的連線 ≤ 預算
+    let maxPods = 0;
+    for (let n = 1; n <= 10000; n++){
+      if ((n + surgeOf(n)) * perPod <= budget) maxPods = n; else break;
+    }
+    $('calcMaxPods').innerHTML = maxPods ? `${maxPods} <small>個（不換版時 ${fitPods} 個）</small>` : `0 <small>個：一個 Pod 加上 maxSurge 就超過</small>`;
+    const maxPool = Math.floor(budget / ((replicas + surge) * workers * engines)) - overflow;
+    $('calcMaxPool').innerHTML = maxPool >= 1 ? `${maxPool} <small>（max_overflow ${overflow}、換版時 ${replicas + surge} 個 Pod）</small>` : `0 <small>：連 1 條都放不下</small>`;
   }
 
-  function draw(now){
-    ctx.clearRect(0,0,W,H);
-    const blocked = now < blockedUntil;
-    // 標籤與分區線
-    ctx.font = `${10*D}px "IBM Plex Mono",monospace`; ctx.fillStyle = '#5c6b7a';
-    ctx.fillText('CLIENTS', 14*D, 20*D);
-    ctx.fillText('RESPONSES', W-86*D, 20*D);
-    ctx.textAlign='center';
-    ctx.fillStyle = blocked ? '#ff5560' : '#8a99a8';
-    ctx.fillText(blocked ? 'EVENT LOOP — time.sleep() 中，整條服務凍結' : 'EVENT LOOP（單一執行緒）', loopX(), H-14*D);
-    ctx.textAlign='left';
-    // event loop 核心：旋轉方框
-    const r = 17*D;
-    ctx.save(); ctx.translate(loopX(), loopY()); ctx.rotate(spin%6.28);
-    ctx.strokeStyle = blocked ? C.blocked : C.norm; ctx.lineWidth = 2*D;
-    ctx.strokeRect(-r,-r,r*2,r*2);
-    ctx.rotate(.785); ctx.globalAlpha=.4; ctx.strokeRect(-r,-r,r*2,r*2);
-    ctx.restore();
-    if (blocked){ // 倒數
-      ctx.fillStyle = C.blocked; ctx.font = `600 ${11*D}px "IBM Plex Mono",monospace`; ctx.textAlign='center';
-      ctx.fillText(((blockedUntil-now)/1000).toFixed(1)+'s', loopX(), loopY()-26*D);
-      ctx.textAlign='left';
-    }
-    // dots（current 仍在 dots 裡，state='proc'）
-    for (const d of dots){
-      const col = d.state==='done' ? C.done : d.kind==='health' ? C.health : d.kind==='async' ? C.async : C.norm;
-      ctx.fillStyle = col;
-      ctx.shadowColor = col; ctx.shadowBlur = 8*D;
-      ctx.beginPath(); ctx.arc(d.x, d.y, (d===current?6:4.2)*D, 0, Math.PI*2); ctx.fill();
-      ctx.shadowBlur = 0;
-      if (d.state==='parked'){
-        ctx.strokeStyle = col; ctx.globalAlpha=.35;
-        ctx.beginPath(); ctx.arc(loopX(), loopY()-52*D, 46*D, 0, Math.PI*2); ctx.stroke();
-        ctx.globalAlpha=1;
-      }
-    }
-    // 圖例
-    ctx.font = `${9.5*D}px "IBM Plex Mono",monospace`;
-    const lg = [['● 一般請求',C.norm],['● /healthz',C.health],['● async sleep 中',C.async]];
-    let lx = 14*D;
-    for (const [t,c] of lg){ ctx.fillStyle=c; ctx.fillText(t, lx, H-14*D); lx += ctx.measureText(t).width + 18*D; }
-  }
-
-  let last = performance.now();
-  (function frame(now){
-    const dt = Math.min(50, now-last); last = now;
-    update(now, dt); draw(now);   // 模擬器是核心教學內容，reduced-motion 下仍保留
-    requestAnimationFrame(frame);
-  })(last);
-
-  // 控制
-  const btnSync = $('btnSync');
-  btnSync.addEventListener('click', () => {
-    blockedUntil = performance.now() + BLOCK_MS;
-    btnSync.disabled = true;
-    setTimeout(() => btnSync.disabled = false, BLOCK_MS);
-  });
-  $('btnAsync').addEventListener('click', () => spawn('async'));
-  $('btnReset').addEventListener('click', reset);
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => apply(b.dataset.preset)));
+  form.addEventListener('input', () => { active = matches(); mark(); render(); });
+  form.addEventListener('submit', e => e.preventDefault());
+  render();
+})();
 })();
 </script>
 </body>

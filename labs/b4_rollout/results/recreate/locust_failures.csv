@@ -1,0 +1,4 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/async/posts,"RetriesExceeded('http://app.loadtest.svc.cluster.local:8000/async/posts?delay_ms=50', 0, original=timed out)",100,2026-12-16T18:52:44Z,2026-12-16T18:52:44Z
+GET,/async/posts,"ConnectionRefusedError(111, 'Connection refused')",150,2026-12-16T18:51:43Z,2026-12-16T18:51:44Z
+GET,/async/posts,"OSError(113, 'No route to host')",4,2026-12-16T18:51:12Z,2026-12-16T18:52:47Z

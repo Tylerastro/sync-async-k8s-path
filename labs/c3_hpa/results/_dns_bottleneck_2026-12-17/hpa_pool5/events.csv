@@ -1,0 +1,26 @@
+first_ts,last_ts,count,type,reason,object,message
+1797452285.000,1797452285.000,1,Normal,Pulled,Pod/db-5454b6986c-l2hn9,"Container image ""postgres:17-alpine"" already present on machine and can be accessed by the pod"
+1797452285.000,1797452285.000,1,Normal,Created,Pod/db-5454b6986c-l2hn9,Container created
+1797452285.000,1797452285.000,1,Normal,Started,Pod/db-5454b6986c-l2hn9,Container started
+1797452285.000,1797452286.000,2,Warning,Unhealthy,Pod/db-5454b6986c-l2hn9,Readiness probe failed: 127.0.0.1:5432 - no response 
+1797452285.000,1797452285.000,1,Normal,SuccessfulCreate,ReplicaSet/db-5454b6986c,Created pod: db-5454b6986c-l2hn9
+1797452285.000,1797452285.000,1,Normal,ScalingReplicaSet,Deployment/db,Scaled up replica set db-5454b6986c from 0 to 1
+1797452285.000,1797452285.000,1,Normal,Pulled,Pod/pgbouncer-5c568bc895-b8r9n,"Container image ""edoburu/pgbouncer:v1.26.1-p0"" already present on machine and can be accessed by the pod"
+1797452285.000,1797452285.000,1,Normal,Created,Pod/pgbouncer-5c568bc895-b8r9n,Container created
+1797452285.000,1797452285.000,1,Normal,Started,Pod/pgbouncer-5c568bc895-b8r9n,Container started
+1797452285.000,1797452285.000,1,Normal,SuccessfulCreate,ReplicaSet/pgbouncer-5c568bc895,Created pod: pgbouncer-5c568bc895-b8r9n
+1797452285.000,1797452285.000,1,Normal,ScalingReplicaSet,Deployment/pgbouncer,Scaled up replica set pgbouncer-5c568bc895 from 0 to 1
+1797452285.047,1797452285.047,1,Normal,Scheduled,Pod/db-5454b6986c-l2hn9,Successfully assigned loadtest/db-5454b6986c-l2hn9 to orbstack
+1797452285.088,1797452285.088,1,Normal,Scheduled,Pod/pgbouncer-5c568bc895-b8r9n,Successfully assigned loadtest/pgbouncer-5c568bc895-b8r9n to orbstack
+1797452293.000,1797452293.000,1,Normal,SuccessfulCreate,ReplicaSet/app-f49fc7575,Created pod: app-f49fc7575-ck6qz
+1797452293.000,1797452293.000,1,Normal,ScalingReplicaSet,Deployment/app,Scaled up replica set app-f49fc7575 from 0 to 1
+1797452293.388,1797452293.388,1,Normal,Scheduled,Pod/app-f49fc7575-ck6qz,Successfully assigned loadtest/app-f49fc7575-ck6qz to orbstack
+1797452294.000,1797452294.000,1,Normal,Pulled,Pod/app-f49fc7575-ck6qz,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797452294.000,1797452294.000,1,Normal,Created,Pod/app-f49fc7575-ck6qz,Container created
+1797452294.000,1797452294.000,1,Normal,Started,Pod/app-f49fc7575-ck6qz,Container started
+1797452294.000,1797452294.000,2,Warning,Unhealthy,Pod/app-f49fc7575-ck6qz,"Readiness probe failed: Get ""http://192.168.194.43:8000/readyz"": dial tcp 192.168.194.43:8000: connect: connection refused"
+1797452308.000,1797452308.000,1,Warning,FailedGetResourceMetric,HorizontalPodAutoscaler/app,failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+1797452308.000,1797452308.000,1,Warning,FailedComputeMetricsReplicas,HorizontalPodAutoscaler/app,"invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API"
+1797452496.000,1797452622.000,24,Warning,Unhealthy,Pod/app-f49fc7575-ck6qz,"Readiness probe failed: Get ""http://192.168.194.43:8000/readyz"": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+1797452518.000,1797452578.000,5,Warning,FailedGetResourceMetric,HorizontalPodAutoscaler/app,failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+1797452518.000,1797452578.000,5,Warning,FailedComputeMetricsReplicas,HorizontalPodAutoscaler/app,"invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)"

@@ -1,17 +1,21 @@
 # 壓測環境 —— db / 靶機 / 攻擊機三個容器，用 cpuset 鎖在不同核心，
-# 攻擊機吃滿 CPU 時不會反過來搶走靶機的資源（demo3 的教訓容器化版）。
+# 攻擊機吃滿 CPU 時不會反過來搶走靶機的資源（A2 的教訓容器化版）。
 #
 # 核心配置（Docker VM 共 10 vCPU）：
 #   db     → 0,1    防守方的資料庫
-#   app    → 2,3    靶機。1 個 uvicorn worker；給 2 核是刻意的 ——
-#                   sync threadpool 能跨核平行、async 的 event loop 只吃得到 1 核，
-#                   這個不對稱本身就是 sync/async 對照實驗的一部分
+#   app    → 2,3    靶機。1 個 uvicorn worker、給 2 核是刻意的：讓「一個 Python process 只用得到一顆核心」被看見。
+#                   多給的 1 核用不到：一個 Python process 受 GIL 限制，sync 的 threadpool 和 async 的
+#                   event loop 一樣，執行 Python 程式碼時同一時間只有一個 thread 在跑（A6；B2 在 K8s 上
+#                   把 limit 從 1 核加到 2 核，sync 只用到 0.84–0.85 核、async 0.78–0.79 核）。
+#                   等 I/O（DB、sleep）的 thread 會主動放開 GIL；在跑 Python 的 thread 每 5 ms 被要求交換一次，
+#                   所以 thread 會輪流跑，但同一時間只有一條在執行 Python。
+#                   要用到更多核心要開更多 process（第 4 章：uvicorn --workers 或多個 Pod）
 #   locust → 4-7    攻擊機。給最多核：攻擊機不能先成為瓶頸
 #   （8,9 留給 VM 自己與其他容器）
 #
-# macOS 注意：cpuset 編號指的是 Docker Desktop Linux VM 的 vCPU，
+# macOS 注意：cpuset 編號指的是 Docker／OrbStack 的 Linux VM 的 vCPU，
 #   不是 Mac 的實體核心。先用 `docker info | grep CPUs` 確認 VM 配了幾顆
-#   （Docker Desktop → Settings → Resources 可調）；少於 10 顆時要自行縮小各 cpuset。
+#   （Docker Desktop：Settings → Resources；OrbStack：`orb config set cpu 10` 後重啟）；少於 10 顆時要自行縮小各 cpuset。
 #
 # 監控兩側資源（鐵則 1）：docker stats
 services:
@@ -47,6 +51,7 @@ services:
     environment:
       DATABASE_URL: postgresql://app:app@db:5432/social
       DB_POOL_SIZE: ${DB_POOL_SIZE:-5}
+      THREADPOOL_SIZE: ${THREADPOOL_SIZE:-40}  # A6 的旋鈕：sync 端點的 threadpool 大小
     ports:
       - "8000:8000"
     ulimits:
@@ -66,23 +71,31 @@ services:
       timeout: 3s
       retries: 10
 
-  # 攻擊機。換 demo 腳本：LOCUSTFILE=demo4_sync_vs_async_db.py docker compose up -d locust
+  # 攻擊機。換 lab：LAB=a4_sync_vs_async_db docker compose up -d locust
+  #   LAB 就是 labs/ 底下的資料夾名，每個資料夾的 locustfile.py 就是該 lab 的腳本。
   # headless 一次跑（不經 Web UI）：
-  #   docker compose run --rm locust -f /mnt/locust/<demo>.py --host http://app:8000 --headless -u 50 -r 10 -t 60s
+  #   docker compose run --rm locust -f /mnt/labs/<lab>/locustfile.py --host http://app:8000 --headless -u 50 -r 10 -t 60s
   locust:
     image: locustio/locust:2.44.1
     cpuset: "4-7"
     mem_limit: 2g
     volumes:
-      - ./locustfiles:/mnt/locust:ro
+      - ./labs:/mnt/labs:ro
     command: >
-      -f /mnt/locust/${LOCUSTFILE:-demo1_basics.py}
+      -f /mnt/labs/${LAB:-a1_locust_basics}/locustfile.py
       --host http://app:8000
       --class-picker
     ports:
       - "8089:8089"
     ulimits:
       nofile: 10240
+    # 只影響攻擊機自己的 network namespace（不動 VM、不動靶機）。
+    # C3 實測（2,000 users、修 port 之前）：Locust 每秒關掉 473 條短命連線，關的一方留下 TIME_WAIT 60 秒；
+    # 全部打同一個 ClusterIP:port，ESTABLISHED + TIME_WAIT 累積到 28,231，
+    # 正好是預設本機 port 範圍 32768–60999（28,232 個）用完 → OSError(99) Cannot assign requested address。
+    sysctls:
+      net.ipv4.ip_local_port_range: "1024 65535"  # 預設 "32768 60999"：可用的本機 port 從 28,232 個增加到 64,512 個
+      net.ipv4.tcp_tw_reuse: 1                    # 預設 2（只對 loopback 生效）：1 = 新的對外連線可以重用 TIME_WAIT 的 port（靠 TCP timestamp 防止舊封包混入）
     depends_on:
       app:
         condition: service_healthy

@@ -1,0 +1,11 @@
+===== app-f49fc7575-75vbl =====
+2026-12-16T20:09:46.196919120Z INFO:     Started server process [1]
+2026-12-16T20:09:46.196934704Z INFO:     Waiting for application startup.
+2026-12-16T20:09:46.442221403Z INFO:     Application startup complete.
+2026-12-16T20:09:46.442333119Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+===== app-f49fc7575-bmjtc =====
+2026-12-16T20:14:16.350907003Z INFO:     Started server process [1]
+2026-12-16T20:14:16.350923128Z INFO:     Waiting for application startup.
+2026-12-16T20:14:16.619200307Z INFO:     Application startup complete.
+2026-12-16T20:14:16.619427225Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)

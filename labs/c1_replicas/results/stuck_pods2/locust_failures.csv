@@ -1,0 +1,6 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/experiments/sync-sleep,"ConnectionResetError(104, 'Connection reset by peer')",40,2026-12-16T19:58:59Z,2026-12-16T20:00:28Z
+GET,/experiments/sync-sleep,"ConnectionRefusedError(111, 'Connection refused')",10,2026-12-16T19:58:59Z,2026-12-16T19:59:15Z
+GET,/healthz (probe),"ReadTimeout(ReadTimeoutError(""HTTPConnectionPool(host='app.loadtest.svc.cluster.local', port=8000): Read timed out. (read timeout=5)""))",8,2026-12-16T19:58:39Z,2026-12-16T20:00:49Z
+GET,/healthz (probe),"ConnectTimeoutError(<HTTPConnection(host='app.loadtest.svc.cluster.local', port=8000) at 0xffffba64e850>, 'Connection to app.loadtest.svc.cluster.local timed out. (connect timeout=5)')",1,2026-12-16T19:59:12Z,2026-12-16T19:59:12Z
+GET,/healthz (probe),"ConnectionRefusedError(111, 'Connection refused')",14,2026-12-16T19:58:57Z,2026-12-16T19:59:13Z

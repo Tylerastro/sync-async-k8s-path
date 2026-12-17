@@ -1,0 +1,82 @@
+{
+  "lab": "a1_locust_basics",
+  "question": "Locust 報表怎麼讀？為什麼 RPS ≠ users 數？",
+  "run": {
+    "id": "users10",
+    "label": "10 users",
+    "user_classes": [
+      "SocialBrowser"
+    ],
+    "users": 10,
+    "spawn_rate": 50.0,
+    "duration_s": 40,
+    "processes": null,
+    "app": {
+      "db_pool_size": 20,
+      "threadpool_size": 40
+    },
+    "locust_env": {
+      "WAIT_MIN_S": "1",
+      "WAIT_MAX_S": "3",
+      "DELAY_MS": "100"
+    },
+    "extra_args": [
+      "--csv-full-history"
+    ],
+    "params": {
+      "users": 10,
+      "user_class": "SocialBrowser"
+    },
+    "reset_db": true
+  },
+  "started_at": "2026-10-02T21:31:22.406846+08:00",
+  "ended_at": "2026-10-02T21:32:03.446808+08:00",
+  "git_sha": "f7af0cc-dirty",
+  "docker_cpus": 10,
+  "foreign_containers": [
+    "ncu-tom-local-db-1"
+  ],
+  "command": [
+    "docker",
+    "compose",
+    "run",
+    "--rm",
+    "--no-deps",
+    "-T",
+    "-v",
+    "/Users/tyler/CodeSpace/sync-async-k8s-path/labs/a1_locust_basics/results/users10:/mnt/out",
+    "-e",
+    "WAIT_MIN_S=1",
+    "-e",
+    "WAIT_MAX_S=3",
+    "-e",
+    "DELAY_MS=100",
+    "locust",
+    "-f",
+    "/mnt/labs/a1_locust_basics/locustfile.py",
+    "SocialBrowser",
+    "--host",
+    "http://app:8000",
+    "--headless",
+    "-u",
+    "10",
+    "-r",
+    "50",
+    "-t",
+    "40s",
+    "--csv",
+    "/mnt/out/locust",
+    "--html",
+    "/mnt/out/report.html",
+    "--csv-full-history"
+  ],
+  "smoke": false,
+  "project": "sync-async-k8s-path",
+  "cpusets": {
+    "app": "2,3",
+    "db": "0,1",
+    "locust": "4-7"
+  },
+  "locust_exit_code": 0,
+  "warnings": []
+}

@@ -1,0 +1,22 @@
+first_ts,last_ts,count,type,reason,object,message
+1797458371.000,1797458371.000,1,Normal,SuccessfulCreate,ReplicaSet/db-5454b6986c,Created pod: db-5454b6986c-88mpn
+1797458371.000,1797458371.000,1,Normal,ScalingReplicaSet,Deployment/db,Scaled up replica set db-5454b6986c from 0 to 1
+1797458371.000,1797458371.000,1,Normal,SuccessfulCreate,ReplicaSet/pgbouncer-5c568bc895,Created pod: pgbouncer-5c568bc895-h829v
+1797458371.000,1797458371.000,1,Normal,ScalingReplicaSet,Deployment/pgbouncer,Scaled up replica set pgbouncer-5c568bc895 from 0 to 1
+1797458371.693,1797458371.693,1,Normal,Scheduled,Pod/db-5454b6986c-88mpn,Successfully assigned loadtest/db-5454b6986c-88mpn to orbstack
+1797458371.701,1797458371.701,1,Normal,Scheduled,Pod/pgbouncer-5c568bc895-h829v,Successfully assigned loadtest/pgbouncer-5c568bc895-h829v to orbstack
+1797458372.000,1797458372.000,1,Normal,Pulled,Pod/db-5454b6986c-88mpn,"Container image ""postgres:17-alpine"" already present on machine and can be accessed by the pod"
+1797458372.000,1797458372.000,1,Normal,Created,Pod/db-5454b6986c-88mpn,Container created
+1797458372.000,1797458372.000,1,Normal,Started,Pod/db-5454b6986c-88mpn,Container started
+1797458372.000,1797458372.000,1,Warning,Unhealthy,Pod/db-5454b6986c-88mpn,Readiness probe failed: 127.0.0.1:5432 - no response 
+1797458372.000,1797458372.000,1,Normal,Pulled,Pod/pgbouncer-5c568bc895-h829v,"Container image ""edoburu/pgbouncer:v1.26.1-p0"" already present on machine and can be accessed by the pod"
+1797458372.000,1797458372.000,1,Normal,Created,Pod/pgbouncer-5c568bc895-h829v,Container created
+1797458372.000,1797458372.000,1,Normal,Started,Pod/pgbouncer-5c568bc895-h829v,Container started
+1797458378.000,1797458378.000,1,Normal,SuccessfulCreate,ReplicaSet/app-f49fc7575,Created pod: app-f49fc7575-p2cvm
+1797458378.000,1797458378.000,1,Normal,ScalingReplicaSet,Deployment/app,Scaled up replica set app-f49fc7575 from 0 to 1
+1797458378.747,1797458378.747,1,Normal,Scheduled,Pod/app-f49fc7575-p2cvm,Successfully assigned loadtest/app-f49fc7575-p2cvm to orbstack
+1797458379.000,1797458379.000,1,Normal,Pulled,Pod/app-f49fc7575-p2cvm,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797458379.000,1797458379.000,1,Normal,Created,Pod/app-f49fc7575-p2cvm,Container created
+1797458379.000,1797458379.000,1,Normal,Started,Pod/app-f49fc7575-p2cvm,Container started
+1797458379.000,1797458379.000,1,Warning,Unhealthy,Pod/app-f49fc7575-p2cvm,"Readiness probe failed: Get ""http://192.168.194.101:8000/readyz"": dial tcp 192.168.194.101:8000: connect: connection refused"
+1797458672.000,1797458837.000,25,Warning,Unhealthy,Pod/app-f49fc7575-p2cvm,"Readiness probe failed: Get ""http://192.168.194.101:8000/readyz"": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"

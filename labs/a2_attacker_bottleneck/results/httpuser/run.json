@@ -1,0 +1,70 @@
+{
+  "lab": "a2_attacker_bottleneck",
+  "question": "量到的是靶機，還是 Locust 自己的極限？",
+  "run": {
+    "id": "httpuser",
+    "label": "HttpUser",
+    "user_classes": [
+      "SlowAttacker"
+    ],
+    "users": 300,
+    "spawn_rate": 100.0,
+    "duration_s": 30,
+    "processes": null,
+    "app": {
+      "db_pool_size": 5,
+      "threadpool_size": 40
+    },
+    "locust_env": {},
+    "extra_args": [],
+    "params": {
+      "client": "HttpUser",
+      "processes": 1
+    },
+    "reset_db": true
+  },
+  "started_at": "2026-10-02T21:33:55.261241+08:00",
+  "ended_at": "2026-10-02T21:34:26.134085+08:00",
+  "git_sha": "f7af0cc-dirty",
+  "docker_cpus": 10,
+  "foreign_containers": [
+    "ncu-tom-local-db-1"
+  ],
+  "command": [
+    "docker",
+    "compose",
+    "run",
+    "--rm",
+    "--no-deps",
+    "-T",
+    "-v",
+    "/Users/tyler/CodeSpace/sync-async-k8s-path/labs/a2_attacker_bottleneck/results/httpuser:/mnt/out",
+    "locust",
+    "-f",
+    "/mnt/labs/a2_attacker_bottleneck/locustfile.py",
+    "SlowAttacker",
+    "--host",
+    "http://app:8000",
+    "--headless",
+    "-u",
+    "300",
+    "-r",
+    "100",
+    "-t",
+    "30s",
+    "--csv",
+    "/mnt/out/locust",
+    "--html",
+    "/mnt/out/report.html",
+    "--csv-full-history"
+  ],
+  "smoke": false,
+  "project": "sync-async-k8s-path",
+  "cpusets": {
+    "app": "2,3",
+    "db": "0,1",
+    "locust": "4-7"
+  },
+  "locust_exit_code": 0,
+  "warnings": []
+}

@@ -1,0 +1,11 @@
+===== app-6ff55658cb-dp6rq =====
+2026-12-16T18:51:45.606501441Z INFO:     Started server process [1]
+2026-12-16T18:51:45.606516108Z INFO:     Waiting for application startup.
+2026-12-16T18:51:45.849932421Z INFO:     Application startup complete.
+2026-12-16T18:51:45.850136041Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+===== app-6ff55658cb-zdjrw =====
+2026-12-16T18:51:45.606528107Z INFO:     Started server process [1]
+2026-12-16T18:51:45.608870015Z INFO:     Waiting for application startup.
+2026-12-16T18:51:45.854711401Z INFO:     Application startup complete.
+2026-12-16T18:51:45.854996228Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)

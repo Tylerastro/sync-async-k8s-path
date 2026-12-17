@@ -1,215 +1,132 @@
-# FastAPI sync vs async, measured under real load
+# One FastAPI service, from working to scaling: sync vs async, async's limits, and Kubernetes
 
-A load-testing lab that measures, rather than assumes, when `async def` beats `def` in FastAPI.
-Both paths use the same driver (psycopg3), the same SQLAlchemy `QueuePool` and a real PostgreSQL,
-so the only variable is `create_engine` vs `create_async_engine`. Locust drives it from
-CPU-pinned Docker Compose containers up to a local Kubernetes deployment.
+A load-testing course for engineers who are starting to scale a backend. It measures, instead of assuming,
+three things: where `def` and `async def` actually differ in FastAPI, what an async service runs out of,
+and what changes, and where the bottleneck moves, once the same service runs as several Pods on Kubernetes.
+Both code paths use the same driver (psycopg 3), the same SQLAlchemy `QueuePool` and a real PostgreSQL.
+Locust drives the load from CPU-pinned Docker Compose containers, then against a local Kubernetes cluster (OrbStack).
 
-**[▶ Interactive walkthrough with an event-loop simulator](https://tylerastro.github.io/sync-async-k8s-path/)** · 中文說明在[下方](#壓測靶機--mini-social-platform)
+**[Course homepage with videos, an event-loop simulator and a connection-budget calculator](https://tylerastro.github.io/sync-async-k8s-path/)** · The course text is in Traditional Chinese (中文說明在[下方](#這門課給誰)).
 
 ### Results
 
-All numbers trace back to raw Locust and `docker stats` output in [`results/`](results/).
+Every number comes from the raw Locust CSVs and resource samples kept in `labs/<lab>/results/`.
+Phase A ran on Docker Compose on 2026-10-02; phases B and C ran on OrbStack Kubernetes on 2026-12-17.
+Numbers from different phases are not compared with each other.
 
-| Experiment | Result |
+| Lab | Result |
 | --- | --- |
-| sync vs async: 100 users, 100 ms query, pool = 100 | **async 512 RPS** (p50 200 ms) vs **sync 335 RPS** (p50 290 ms). FastAPI's 40-thread pool caps the sync path |
-| Same test with pool = 10 | Identical p95 (~1.27 s). When the connection pool is the bottleneck, async gains nothing |
-| Cost of the ORM | The async lead drops from ~2.5× with raw psycopg (931 vs 372 RPS) to ~1.5× with the ORM: row → object mapping is CPU work queued on a single event loop |
-| Pool sweep: 200 users, 50 ms query | pool 10 → 100: **167 → 642 RPS**, p95 1.4 s → 0.42 s. Past pool = 50 the target CPU saturates and the event loop becomes the bottleneck. p50 matches Little's Law |
-| Is the load generator the bottleneck? | Locust `HttpUser` 5,921 RPS vs `FastHttpUser` **24,762 RPS** with the same settings (4.2×) |
-| Single-pod breaking point | Holds 1,000 users. At 5,000: CPU 100%, memory at the 256 MiB limit, 3.23% HTTP 500, p95 = 30 s (SQLAlchemy pool timeout) |
+| [A2](labs/a2_attacker_bottleneck/) Is the load generator the bottleneck? | `HttpUser`: 4,829 RPS with Locust at 100% CPU and the target at 23%, so the number measures Locust. `FastHttpUser`: 20,349 RPS against the same target (4.2×) |
+| [A3](labs/a3_event_loop/) One blocking call | `time.sleep(1)` inside `async def`, 20 concurrent users: 0.99 RPS. An unrelated `/healthz` probe got 4 timeouts out of 5 requests while CPU sat at 2.6% |
+| [A6](labs/a6_threadpool/) Threadpool 40 → 160 (200 concurrent, pool 100) | sync 265 → 478 RPS and **matches async (479)**. Both hit the same ceiling of about one CPU core per process |
+| [A7](labs/a7_orm_cost/) Cost of the ORM (100 concurrent) | Same query, rows mapped to ORM objects instead of dicts: async per-request CPU 0.61 → 1.83 ms, RPS 806 → 379. Async's lead over sync shrinks from 2.29× to 1.30× |
+| [A8](labs/a8_step_load/) Single instance, 10 → 5,000 users, 256 MiB | p95 passes 1 s at 1,000 users (sync) vs 1,800 (async). sync's container disappeared at t≈205 s with memory at the limit (OOM suspected, not confirmed); async survived with p95 up to 31 s and 631 HTTP 500s |
+| [B2](labs/b2_resources/) CPU limit 1 → 2 cores, one worker | async 519 → 516 RPS; the process used only 0.78–0.79 cores at a 2-core limit. A bigger Pod does not buy throughput |
+| [B4](labs/b4_rollout/) Rolling out a new version under load | RollingUpdate + preStop: 0 failed requests. Recreate: 253 failures and 61 s of client-visible outage, although there was no Ready Pod for only 6 s (clients waited for their 60 s timeout). Pool 50 with maxSurge 1 exceeded `max_connections` and the rollout never finished |
+| [C1](labs/c1_replicas/) 1 → 4 Pods, 1 worker and 1 core each | 517 → 1,952 RPS, 94% of linear. 1 Pod × 4 workers: 1,913 RPS, same throughput; the differences are connections per rollout unit, memory and failure isolation |
+| [C2](labs/c2_pgbouncer/) PgBouncer, 4 Pods | Short transactions: 2,366 → 2,341 RPS while PostgreSQL connections drop from 160 to 20. Transactions holding a connection for 100 ms: 20 server connections give 187 RPS; 80 bring it back to 728 |
+| [C3](labs/c3_hpa/) HPA under the A8-style step load, 3,000 users | One Pod: 302 RPS, p95 16 s. HPA (1 → 2 Pods): 637 RPS, p95 13 s. Four Pods from the start: 1,439 RPS, p95 150 ms, 0 failures. New Pods were Ready in 2–6 s, but existing keep-alive connections stayed on the old Pod. With pool 5, CPU stayed at 20–25% and HPA never scaled |
 
-**Stack** · FastAPI · SQLAlchemy 2 (sync and async engines) · psycopg3 · PostgreSQL · Locust · Docker Compose with `cpuset` isolation · Kubernetes (OrbStack)
-
-**Next** · Stage 3: distributed Locust plus HPA, to test whether 3 pods can hold 3,000 users.
+**Stack** · FastAPI · SQLAlchemy 2 (sync and async engines) · psycopg 3 · PostgreSQL 17 · PgBouncer · Locust · Docker Compose with `cpuset` isolation · Kubernetes (OrbStack)
 
 ---
 
-# 壓測靶機 — Mini Social Platform
+## 這門課給誰
 
-大流量壓測訓練（Locust x Async x K8s）的靶機（Target）服務。FastAPI + SQLAlchemy ORM + 真 PostgreSQL。
+寫過 FastAPI、Django 這類後端，服務開始變慢或準備擴展，但還沒做過壓測、沒碰過或只碰過一點 Kubernetes 的工程師。
 
-> 訓練主軸：**看到 metrics → 提出假設 → 設計實驗 → 驗證**
-> 路線：單機 → 容器 → 叢集 → 觀測調校
+讀完要能做到：
+
+- 對自己的服務量出瓶頸，並確定量到的是服務，不是壓測工具
+- 判斷該改 async、調 threadpool 或連線池，還是加 Pod
+- 算出連線預算，寫出能安全擴展、換版不會卡死的 YAML
+
+## 主線
+
+一台 FastAPI，從能用到能擴展：
+
+1. **sync vs async 差在哪。** async 省的是等待的成本，不是執行的速度；thread 夠多時 sync 也追得上。
+2. **async 撐不住的時候，是撐不住什麼。** 連線池、event loop 的那一顆 CPU、整個實例的記憶體與排隊。調到最後都是同一件事：一個 Python process 大約只能用一顆核心。
+3. **Kubernetes 怎麼接手、接手後新的瓶頸在哪。** 加 process 才加得到吞吐；資料庫的 `max_connections`、換版時多出的 Pod、以連線為單位的負載平衡、只看 CPU 平均的 HPA，是加 Pod 之後新的牆。
+
+第 0 章先校準量測工具，第 5 章是還沒做的觀測與雲端路線圖。
+
+## 章節
+
+課程本文在 [`course/`](course/)，從第 0 章依序讀。每章都有一支影片（無聲動畫加繁體中文字幕，旁白之後補上）與照著念的講稿。課程地圖與 lab 的前置關係在 [CURRICULUM.md](CURRICULUM.md)。
+
+| 章 | 要回答的問題 | 影片 | lab |
+| --- | --- | --- | --- |
+| [0　先學會量](course/00-measure.md) | 量到的是靶機，還是 Locust？ | [影片](videos/ch00/ch00.mp4)・[講稿](videos/ch00/script.md) | [A1](labs/a1_locust_basics/)、[A2](labs/a2_attacker_bottleneck/) |
+| [1　sync vs async 到底差在哪](course/01-sync-vs-async.md) | 把 `def` 改成 `async def`，服務會變快嗎？ | [影片](videos/ch01/ch01.mp4)・[講稿](videos/ch01/script.md) | [A3](labs/a3_event_loop/)、[A4](labs/a4_sync_vs_async_db/)、[A6](labs/a6_threadpool/) |
+| [2　async 撐不住的時候](course/02-async-limits.md) | async 停在某個數字不動，卡住它的是什麼？ | [影片](videos/ch02/ch02.mp4)・[講稿](videos/ch02/script.md) | [A5](labs/a5_pool_starvation/)、[A7](labs/a7_orm_cost/)、[A8](labs/a8_step_load/) |
+| [3　搬上 Kubernetes](course/03-kubernetes.md) | 同一顆 image 搬上 K8s，什麼變了、什麼沒變？ | [影片](videos/ch03/ch03.mp4)・[講稿](videos/ch03/script.md) | [B1](labs/b1_first_deploy/)、[B2](labs/b2_resources/)、[B3](labs/b3_probes/)、[B4](labs/b4_rollout/) |
+| [4　水平擴展](course/04-scale-out.md) | 加 Pod 之後瓶頸去了哪？ | [影片](videos/ch04/ch04.mp4)・[講稿](videos/ch04/script.md) | [C1](labs/c1_replicas/)、[C2](labs/c2_pgbouncer/)、[C3](labs/c3_hpa/) |
+| [5　接下來：觀測、雲端](course/05-next.md) | 前面哪些結論還只是推論？ | 無 | 未實作 |
 
 ## 快速開始
 
-### 容器模式（壓測用 —— 攻防隔離、各自鎖核心）
+1. **準備環境。** 裝 [uv](https://docs.astral.sh/uv/) 與 OrbStack（或 Docker Desktop），把 Linux VM 調到 10 顆 vCPU（原因見下方「環境需求」）。
+
+   ```bash
+   docker info | grep CPUs      # 要看到 10
+   ```
+
+2. **起服務。** 資料庫、靶機（FastAPI，port 8000）、Locust 的 Web UI（port 8089）一次起來。
+
+   ```bash
+   docker compose up -d --build --wait
+   open http://localhost:8089
+   ```
+
+3. **打第一輪。** 換到第 1 章的 lab，在 Web UI 勾選 User class 開打，另開一個 terminal 同時看兩邊的資源。
+
+   ```bash
+   LAB=a3_event_loop docker compose up -d locust
+   docker stats
+   ```
+
+本機開發模式、環境變數、端點、兩個 SQLAlchemy engine 的設計、專案結構與常見坑，都在 [`course/reference.md`](course/reference.md)。
+
+## 怎麼重現數據
+
+每個 lab 的 `experiment.py` 定義要跑哪幾輪，[labkit](labkit/) 負責跑與出圖：每輪重置資料庫、把旋鈕帶進每一個指令、背景採樣所有容器的 CPU 與記憶體。
 
 ```bash
-docker compose up -d --build --wait   # db + 靶機(:8000) + Locust(:8089) 一次到位
+uv run python -m labkit run  a5_pool_starvation           # 跑完一個 lab 的所有輪次
+uv run python -m labkit plot a5_pool_starvation           # results/ → figures/*.png
+uv run python -m labkit run  a5_pool_starvation --smoke   # 每輪縮成幾秒，只驗證流程
+uv run python -m labkit run  all                          # 依序跑完 A1–A8 並出圖
 ```
 
-三個容器用 `cpuset` 鎖在不同核心（db=0,1 / 靶機=2,3 / 攻擊機=4-7）並限制記憶體，
-攻擊機吃滿 CPU 也搶不走靶機的資源 —— 細節與 macOS 注意事項見 `compose.yaml` 開頭註解。
-
-- 開打：http://localhost:8089 （Locust Web UI，`--class-picker` 可勾選 User class）
-- 換 demo 腳本：`LOCUSTFILE=demo4_sync_vs_async_db.py docker compose up -d locust`
-- 監控兩側資源（鐵則 1）：`docker stats`
-- headless 一次性跑法：
+B、C 系列要先在 OrbStack 打開 Kubernetes，一次跑一個 lab（labkit 會自動部署、驗證旋鈕、每秒記錄 Pod 狀態）；C3 還要先裝 metrics-server，步驟在 [`k8s/README.md`](k8s/README.md)。所有 `kubectl` 指令都帶 `--context orbstack`。
 
 ```bash
-docker compose run --rm locust \
-  -f /mnt/locust/demo1_basics.py --host http://app:8000 \
-  --headless -u 50 -r 10 -t 60s
+uv run python -m labkit run  b1_first_deploy
+uv run python -m labkit plot b1_first_deploy
 ```
 
-### 本機模式（開發用，hot-reload）
+每一輪的原始輸出在 `labs/<lab>/results/<run_id>/`（Locust 的 CSV 與 HTML 報表、資源採樣、`run.json`），檔案格式見 [reference](course/reference.md#labkit跑-lab出圖)。重跑的數字會和 repo 裡的有些差距，看的是趨勢與比例；每個 lab 的 README 都寫了重複量測的變異與限制。
 
-```bash
-docker compose up -d --wait db   # 只起 PostgreSQL（host port 5433）
-uv sync
-uv run main.py                   # http://127.0.0.1:8000
-```
+影片也是從 `results/` 讀數字算出來的，產線與配音方式見 [`videos/README.md`](videos/README.md)。
 
-本機壓測時改用（關掉 reload、固定 1 worker，先看清單一 event loop 的行為）：
+## 環境需求
 
-```bash
-uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
-```
-
-互動式 API 文件：http://127.0.0.1:8000/docs
-
-> DB 刻意不掛 volume：`docker compose down && docker compose up -d --wait`
-> 即重置回同一份 seed（50 users / 200 posts），每輪實驗數據才有可比性。
-
-## 環境變數（實驗旋鈕）
-
-| 變數 | 預設 | 用途 |
+| 項目 | 需求 | 用在哪裡 |
 | --- | --- | --- |
-| `DATABASE_URL` | `postgresql://app:app@localhost:5433/social` | PG 連線字串（會自動補上 `+psycopg` driver）；容器模式由 compose 指到 `db:5432` |
-| `DB_POOL_SIZE` | `5` | 兩個 engine 的 `pool_size`（配 `max_overflow=0` → 固定大小）——「pool starvation」實驗的主旋鈕。容器模式：`DB_POOL_SIZE=100 docker compose up -d app` |
-| `LOCUSTFILE` | `demo1_basics.py` | （僅容器模式）Locust 容器要載入的 demo 腳本檔名 |
+| Docker VM | 10 vCPU。`compose.yaml` 用 cpuset 把 db 鎖在 0–1、靶機 2–3、Locust 4–7；VM 少於 10 顆時容器起不來，要自己縮小各組 cpuset | 階段 A、以及 B、C 的 Locust 容器 |
+| Kubernetes | OrbStack 內建的 Kubernetes，VM 設 10 vCPU／8 GB，kubectl context `orbstack` | 階段 B、C |
+| Python | 3.13，用 `uv` 管理（`uv sync`） | labkit、影片產線 |
+| 影片產線（選用） | 系統的 Google Chrome、ffmpeg（`brew install ffmpeg`），`uv run --group video ...` | 重新算圖或配音 |
 
-## 兩個 SQLAlchemy Engine（核心對照組）
+macOS 上 cpuset 的編號是 Docker／OrbStack Linux VM 的 vCPU，不是 Mac 的實體核心；隔離攻擊機與靶機的理由見[第 0 章](course/00-measure.md#為什麼要把攻擊機和靶機隔開)。
 
-兩個 engine **都用 psycopg3 driver**（`postgresql+psycopg://`）+ 同一種 SQLAlchemy QueuePool：
-同 driver、同 pool 實作，唯一變因是 `create_engine`（sync）vs `create_async_engine`（async），
-差異才能歸因給併發模型，而不是 driver 效能差異。
+## 更多
 
-| | sync engine | async engine |
-| --- | --- | --- |
-| 端點宣告 | `def` → FastAPI 丟進 threadpool（預設 40 條） | `async def` → 跑在 event loop |
-| 等待 DB 時 | 佔住一條 thread | event loop 切去服務其他請求 |
-| 瓶頸層次 | threadpool 40 條 **和** pool 連線數 | 只有 pool 連線數 |
-| ORM 序列化 | 分散在多條 thread | **全擠在 event loop 上**（見下方實驗 Lesson 3） |
+- [課程地圖與 lab 前置關係](CURRICULUM.md)
+- [lab 索引](labs/README.md)
+- [參考：環境變數、端點、專案結構、常見坑](course/reference.md)
+- [k8s/：課程走完的最終部署與 runbook](k8s/README.md)
+- [影片與配音](videos/README.md)
 
-## 端點總覽
-
-### Social（業務端點，真 DB I/O）
-
-每種資源各一份 sync / async，用 prefix 對稱切開，壓測時同名直接對照。
-Swagger UI（`/docs`）會依 tag 分成 **sync** / **async** 兩組。
-
-| sync（`def` + threadpool + sync engine） | async（`async def` + event loop + async engine） | 說明 |
-| --- | --- | --- |
-| `GET /sync/users` | `GET /async/users` | 使用者列表 |
-| `GET /sync/posts` | `GET /async/posts` | 貼文列表 |
-| `POST /sync/message` | `POST /async/message` | 寫入 messages 表（觀察讀寫不對稱） |
-
-`/{sync,async}/posts` 都吃 `?delay_ms=`（0–5000）：用 `func.pg_sleep` 模擬慢查詢，
-查詢期間 connection 被佔住 —— 重現 pool starvation 的旋鈕。
-
-### Experiments（純 event loop 實驗，不碰 DB）
-
-| 實驗 | 端點 | 觀察重點 |
-| --- | --- | --- |
-| A | `GET /experiments/sync-sleep?seconds=1` | blocking sleep —— 整個 event loop 卡死 |
-| B | `GET /experiments/async-sleep?seconds=1` | async sleep —— event loop 切去服務其他請求 |
-| C | `GET /experiments/cpu?n=30` | CPU bound —— async 也救不了 |
-
-### Ops
-
-| 端點 | 說明 |
-| --- | --- |
-| `GET /healthz` | liveness：不碰 DB，永遠要快 |
-| `GET /readyz` | readiness：真打一次 DB，確認可收流量 |
-
-## 已驗證的實驗數據（2026-06-04，SQLAlchemy ORM stack）
-
-```text
-Problem:    sync vs async 到底差在哪？什麼時候差異會現形？
-Hypothesis: 併發 > threadpool(40) 且 pool 夠大時，sync 因排隊 p95 飆高
-Experiment: 100 併發 x delay_ms=100
-
-  pool=10:  async wall=1.28s (p95=1264ms) ≈ sync wall=1.28s (p95=1271ms)
-                                               ← pool 是共同瓶頸，async 不是魔法
-  pool=100: async wall=0.23s (p95=231ms)
-            sync  wall=0.42s (p95=398ms)        ← threadpool 40 條成為瓶頸
-
-Lesson 1:   瓶頸在誰身上，誰就決定 p95 —— pool 小時 sync/async 沒差
-Lesson 2:   攻擊機也會是瓶頸：xargs+curl 起 100 個 process 的 fork 開銷
-            就吃掉 0.3s，差異完全被淹沒（→ Locust 要用 FastHttpUser）
-Lesson 3:   ORM 不是免費的。換 SQLAlchemy 後 async 的絕對延遲變高、
-            領先幅度從 ~3x 縮到 ~1.5x —— 因為 200 筆 row → ORM 物件的
-            序列化是 CPU 工作，在 async 全擠在「單一 event loop」上無法重疊；
-            sync 版則分散在 threadpool。抽象層的成本，async 要自己扛。
-```
-
-> raw psycopg 版的對照數據（async 931 RPS / sync 372 RPS，差 ~2.5x）保留在 git 歷史，
-> 可跟現在的 ORM 版對比，量化「ORM 抽象層的代價」。
-
-注意：PG 預設 `max_connections=100`，兩個 engine 各開 100 會撞死，
-compose 已調到 200 —— pool=100 實驗時 sync + async 兩組剛好用滿
-（production 不會這樣做，這本身是考點）。
-
-## 專案結構
-
-```
-index.html               # 互動式介紹頁（open index.html）：repo 意義、demo 課表、runbook、event loop 模擬器
-compose.yaml             # db + 靶機 + Locust 三容器，cpuset 鎖核心 + 記憶體上限
-Dockerfile               # 靶機 multi-stage build（uv 裝依賴 → python slim 跑）
-k8s/                     # 階段二（下）：OrbStack 本地 K8s 部署（教學級註解 + runbook）
-├── namespace.yaml       # loadtest namespace
-├── db.yaml              # PG：ConfigMap(init.sql) + Secret + Deployment + ClusterIP Service
-├── app.yaml             # 靶機：ConfigMap(pool 旋鈕) + Deployment(Recreate) + LoadBalancer Service
-└── README.md            # 部署 runbook、實驗旋鈕、K8s vs compose baseline 對比
-db/init.sql              # schema + seed（50 users / 200 posts）
-app/
-├── main.py              # FastAPI app、lifespan（預熱 pool + dispose）、healthz/readyz
-├── db.py                # sync + async 兩個 SQLAlchemy engine（DB_POOL_SIZE 控制）
-├── models.py            # SQLAlchemy ORM models（mapping init.sql 既有的表）
-├── schemas.py           # Pydantic models（API 契約，response 開 from_attributes）
-└── routers/
-    ├── social.py        # /sync/* 與 /async/* 兩個 router（users/posts/message）
-    └── experiments.py   # 實驗 A / B / C（不碰 DB）
-main.py                  # 開發用入口
-```
-
-## Locust 壓測 Demo
-
-六支教學腳本在 [`locustfiles/`](locustfiles/README.md)，已規劃好 demo 順序
-（工具 → event loop → 攻擊機瓶頸 → sync/async 對照 → pool starvation → 階梯大流量），
-每支 docstring 都有完整 runbook 與預期數字。已驗證的 Locust 數據：
-
-```text
-demo4（100 users, delay_ms=100, pool=100, SQLAlchemy ORM）:
-  async  512 RPS  p50=200ms   ← ORM 序列化擠在 event loop，比 raw 的 931 低
-  sync   335 RPS  p50=290ms   ← threadpool 40 條成為瓶頸
-
-demo3（300 users 打 /healthz）:
-  HttpUser      5,921 RPS    ← 攻擊機自己是瓶頸
-  FastHttpUser 24,762 RPS    ← 同參數，4.2 倍
-
-demo5（200 users, delay_ms=50, 容器模式，只動 DB_POOL_SIZE）:
-  pool=5    72 RPS  p95=2900ms  ← 意外對照組（旋鈕沒接上的那輪，見 locustfiles/README 坑點）
-  pool=10  167 RPS  p95=1400ms
-  pool=20  302 RPS  p95= 740ms  ← pool 翻倍、p95 砍半：pool starvation dominates latency
-  pool=50  620 RPS  p95= 390ms  ← 靶機 CPU 86%，瓶頸開始轉移
-  pool=100 642 RPS  p95= 420ms  ← CPU 102%：pool 再翻倍只 +3.6%，瓶頸已是 event loop
-  驗證了 Little's Law：p50 ≈ 200 users ÷ RPS，每條 connection 實佔 ~60ms（50ms pg_sleep + ORM）
-
-demo6（階梯 10→100→1000→5000，pool=100，--processes 4）:
-  1000 users：CPU 56-69%、無 error —— 撐住
-  5000 users：CPU 100%、MEM 貼死 256MiB limit、HTTP 500 ×2,802（3.23%）
-              p95=30s = SQLAlchemy pool timeout（QueuePool limit reached, timeout 30.00）
-  單 Pod baseline：~1000 users 撐住、5000 必崩 —— 階段三 HPA 的對照基準
-```
-
-## 下一步（對齊 Roadmap）
-
-- [x] 跑完 demo1~6 並用 Problem-Driven 格式記錄（demo5 的 p95 曲線、demo6 的崩潰點）
-- [x] 階段二（上）：Dockerfile（multi-stage）+ compose 三容器化，cpuset 攻防隔離
-- [x] 階段二（下）：本地 K8s 部署（OrbStack，單 Pod baseline：RPS 440 vs compose 512）
-- [ ] 階段三：分散式 Locust（Master-Worker）+ HPA —— 驗證「3 Pods 撐不撐得到 3000 users」
+授權：[MIT](LICENSE)

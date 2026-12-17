@@ -1,0 +1,109 @@
+# 第 0 章影片的講稿來源（唯一來源）。script.md、字幕、時間軸都由它產生。
+# 數字一律來自 data.py（labs/*/results/）；改數字前先回 CSV 核對。
+title = "第 0 章　先學會量"
+
+[[segment]]
+id = "hook"
+min_s = 10
+visual = "大字 4,829 RPS 從 0 跳上來；下方兩個框：靶機、Locust，各一個問號。條件：A2、HttpUser、300 users。"
+text = """
+壓測跑完，報表上寫著 4,829 RPS。
+這個數字量到的是你的服務，還是壓測工具自己的極限？
+這一章先把量測這件事弄對，後面每一章的數字才有意義。
+"""
+
+[[segment]]
+id = "closed_loop"
+min_s = 15
+visual = "左邊六個 user，右邊靶機。每個 user 送出請求、等回應回來、外圈轉一圈思考時間，再送下一個。示意動畫。"
+text = """
+Locust 用的是封閉迴圈。
+每個 user 送出一個請求，等回應回來，再停一段思考時間，才送下一個。
+所以同一個 user 身上，同時最多只有一個請求在飛。
+"""
+
+[[segment]]
+id = "rps_formula"
+min_s = 13
+visual = "動畫縮到上方，下方組出公式：RPS = users ÷（wait + 回應時間），兩個時間各自對應到動畫裡的一段。"
+text = """
+這代表 RPS 不等於 users。
+每個 user 跑一輪要花的時間，是思考時間加上回應時間；RPS 就是 users 除以這一輪的時間。
+"""
+
+[[segment]]
+id = "a1_data"
+min_s = 16
+visual = "A1 折線圖：x = users 10／50／100，虛線是公式算出的 RPS，實測點一個個落上去並標數字。條件：wait 1–3 s、delay_ms=100、pool=20。"
+text = """
+A1 用平均 2 秒的思考時間來驗證。
+10、50、100 個 users，量到 4.87、24.6、48.2 RPS，和公式算出來的線幾乎重疊。
+100 個 users 只打出 48 RPS，不是服務慢，而是 users 大部分的時間都在思考。
+"""
+
+[[segment]]
+id = "littles_law"
+min_s = 15
+visual = "一個標著「系統」的大框，請求從左邊進、待一段時間後從右邊出。標出 λ（每秒進來幾個）、W（每個待多久）、L（框裡有幾個），組出 L = λ × W。示意動畫。"
+text = """
+把思考時間拿掉，就是後面大部分 lab 用的 constant(0)：每個 user 一直有一個請求在飛。
+這時 Little's Law 最好用：users 數就是系統裡的請求數，等於吞吐量乘上每個請求停留的時間。
+"""
+
+[[segment]]
+id = "littles_check"
+min_s = 15
+visual = "公式代入 A4 async 200 users 那一輪：200 = 484 RPS × W，W = 0.41 s；旁邊對照 Locust 量到的平均延遲 401 ms。左下：400 users 那一輪 440 RPS、平均 882 ms。條件：users 200、delay_ms=100、pool=100。"
+text = """
+拿 A4 的一輪來核對：200 個 users、484 RPS，相除是 0.41 秒；Locust 量到的平均延遲是 401 毫秒。
+加到 400 個 users，RPS 反而是 440，平均延遲變成 882 毫秒。吞吐量撞頂之後，多加的 users 只會變成排隊的時間。
+"""
+
+[[segment]]
+id = "a2_intro"
+min_s = 11
+visual = "左邊攻擊端 Locust（4 顆核心的格子），右邊靶機（1 個 worker、2 顆核心的格子），中間是請求流。條件：300 users、constant(0)、GET /healthz。"
+text = """
+另一個陷阱是壓測工具自己先撐不住。
+A2 用 300 個 users 打一個幾乎不花成本的 /healthz，每輪只換攻擊端的設定，同時記錄兩邊的 CPU。
+"""
+
+[[segment]]
+id = "a2_http"
+min_s = 12
+visual = "第一輪 HttpUser：RPS 跳到 4,829；Locust 第一顆核心填滿（100%），靶機只填到 23%。瓶頸標記落在 Locust。"
+text = """
+第一輪用 HttpUser，量到 4,829 RPS。
+這時 Locust 的 CPU 是 100%，一顆核心用滿；靶機只有 23%。
+瓶頸在攻擊端，這個 RPS 是 Locust 的上限。
+"""
+
+[[segment]]
+id = "a2_fast"
+min_s = 12
+visual = "第二輪 FastHttpUser：請求流變密，RPS 跳到 20,349（×4.2）；Locust 仍是 99%，瓶頸標記還在 Locust。"
+text = """
+第二輪只把 HttpUser 換成 FastHttpUser，RPS 變成 20,349，是 4.2 倍。
+可是 Locust 的 CPU 還是 99%，量到的依然是攻擊端。
+"""
+
+[[segment]]
+id = "a2_proc"
+min_s = 14
+visual = "第三輪加上 --processes 4：RPS 25,690；Locust 123%（四顆核心只用了一顆多），靶機整輪平均 85%、去掉爬升的穩態 96%。瓶頸標記移到靶機。"
+text = """
+第三輪再加上 --processes 4，用四個 process 送請求，RPS 到 25,690。
+Locust 的 CPU 是 123%，四顆核心只用了一顆多；靶機在穩定階段是 96%。
+靶機只有一個 worker，一個 process 用滿就是一顆核心，這時量到的才是靶機。
+"""
+
+[[segment]]
+id = "takeaway"
+min_s = 15
+visual = "兩項檢查清單：攻擊端每個 process 的 CPU 有沒有接近 100%；RPS 停住時用 L = λ × W 看延遲。最後一行：下一章 sync vs async。"
+text = """
+所以讀壓測報告之前，先看兩件事。
+第一，攻擊端每個 process 的 CPU。只要有任何一個 process 接近 100%，報表上的 RPS 就只是靶機能力的下限。
+第二，RPS 停住的時候，用 Little's Law 檢查延遲是不是跟著變長。
+下一章就用這套量法，來比較 sync 跟 async。
+"""

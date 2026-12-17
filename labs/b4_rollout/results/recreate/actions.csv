@@ -1,0 +1,2 @@
+t_s,ts,label,command,rc,output
+30.005,1797447098.711,換版,kubectl --context orbstack -n loadtest set env deploy/app -c app APP_VERSION=v2,0,deployment.apps/app env updated

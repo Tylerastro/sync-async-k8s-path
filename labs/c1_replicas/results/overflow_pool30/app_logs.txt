@@ -1,0 +1,906 @@
+===== app-5b9cf49d7d-4svnv（--previous，重啟前那一次）=====
+2026-12-16T19:36:29.289896726Z INFO:     Started server process [1]
+2026-12-16T19:36:29.289911562Z INFO:     Waiting for application startup.
+2026-12-16T19:36:29.390254815Z ERROR:    Traceback (most recent call last):
+2026-12-16T19:36:29.390273401Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-12-16T19:36:29.390278110Z     self._dbapi_connection = engine.raw_connection()
+2026-12-16T19:36:29.390280110Z                              ~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390281318Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-12-16T19:36:29.390282485Z     return self.pool.connect()
+2026-12-16T19:36:29.390283569Z            ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390284652Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-12-16T19:36:29.390285861Z     return _ConnectionFairy._checkout(self)
+2026-12-16T19:36:29.390286902Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:36:29.390287986Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 1272, in _checkout
+2026-12-16T19:36:29.390289069Z     fairy = _ConnectionRecord.checkout(pool)
+2026-12-16T19:36:29.390290153Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-12-16T19:36:29.390291320Z     rec = pool._do_get()
+2026-12-16T19:36:29.390292362Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-12-16T19:36:29.390293528Z     with util.safe_reraise():
+2026-12-16T19:36:29.390294570Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390295654Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:36:29.390297737Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:36:29.390300571Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-12-16T19:36:29.390301696Z     return self._create_connection()
+2026-12-16T19:36:29.390302780Z            ~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390303863Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-12-16T19:36:29.390305072Z     return _ConnectionRecord(self)
+2026-12-16T19:36:29.390306072Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-12-16T19:36:29.390307239Z     self.__connect()
+2026-12-16T19:36:29.390308322Z     ~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390309322Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-12-16T19:36:29.390310489Z     with util.safe_reraise():
+2026-12-16T19:36:29.390311531Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390321282Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:36:29.390326824Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:36:29.390327908Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-12-16T19:36:29.390330033Z     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-12-16T19:36:29.390331158Z                                          ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:36:29.390332284Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-12-16T19:36:29.390334951Z     return dialect.connect(*cargs_tup, **cparams)
+2026-12-16T19:36:29.390336701Z            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390337784Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-12-16T19:36:29.390338909Z     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-12-16T19:36:29.390340035Z            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390341076Z   File "/app/.venv/lib/python3.13/site-packages/psycopg/connection.py", line 122, in connect
+2026-12-16T19:36:29.390342202Z     raise last_ex.with_traceback(None)
+2026-12-16T19:36:29.390343243Z psycopg.OperationalError: connection failed: connection to server at "192.168.194.240", port 5432 failed: FATAL:  sorry, too many clients already
+2026-12-16T19:36:29.390344452Z 
+2026-12-16T19:36:29.390345452Z The above exception was the direct cause of the following exception:
+2026-12-16T19:36:29.390346535Z 
+2026-12-16T19:36:29.390347494Z Traceback (most recent call last):
+2026-12-16T19:36:29.390348536Z   File "/app/.venv/lib/python3.13/site-packages/starlette/routing.py", line 638, in lifespan
+2026-12-16T19:36:29.390349744Z     async with self.lifespan_context(app) as maybe_state:
+2026-12-16T19:36:29.390350786Z                ~~~~~~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:36:29.390351828Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:36:29.390354036Z     return await anext(self.gen)
+2026-12-16T19:36:29.390356120Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390357120Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:36:29.390358245Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:36:29.390359329Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:36:29.390360329Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:36:29.390361412Z     return await anext(self.gen)
+2026-12-16T19:36:29.390362413Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390363954Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:36:29.390373831Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:36:29.390376498Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:36:29.390377456Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:36:29.390378540Z     return await anext(self.gen)
+2026-12-16T19:36:29.390379540Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390380582Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:36:29.390381999Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:36:29.390383082Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:36:29.390384166Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:36:29.390385291Z     return await anext(self.gen)
+2026-12-16T19:36:29.390386291Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390387249Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:36:29.390388333Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:36:29.390389333Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:36:29.390390333Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:36:29.390391375Z     return await anext(self.gen)
+2026-12-16T19:36:29.390392333Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390393292Z   File "/app/app/main.py", line 30, in lifespan
+2026-12-16T19:36:29.390394375Z     sync_conns = [sync_engine.connect() for _ in range(POOL_SIZE)]
+2026-12-16T19:36:29.390395459Z                   ~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390396500Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+2026-12-16T19:36:29.390397626Z     return self._connection_cls(self)
+2026-12-16T19:36:29.390398751Z            ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:36:29.390399751Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 146, in __init__
+2026-12-16T19:36:29.390400834Z     Connection._handle_dbapi_exception_noconnection(
+2026-12-16T19:36:29.390401835Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-16T19:36:29.390402876Z         err, dialect, engine
+2026-12-16T19:36:29.390403876Z         ^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390404877Z     )
+2026-12-16T19:36:29.390405835Z     ^
+2026-12-16T19:36:29.390406794Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 2450, in _handle_dbapi_exception_noconnection
+2026-12-16T19:36:29.390407960Z     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+2026-12-16T19:36:29.390409086Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-12-16T19:36:29.390411252Z     self._dbapi_connection = engine.raw_connection()
+2026-12-16T19:36:29.390412586Z                              ~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390414211Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-12-16T19:36:29.390418045Z     return self.pool.connect()
+2026-12-16T19:36:29.390419795Z            ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390420754Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-12-16T19:36:29.390421879Z     return _ConnectionFairy._checkout(self)
+2026-12-16T19:36:29.390422921Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:36:29.390424129Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 1272, in _checkout
+2026-12-16T19:36:29.390425754Z     fairy = _ConnectionRecord.checkout(pool)
+2026-12-16T19:36:29.390426755Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-12-16T19:36:29.390427838Z     rec = pool._do_get()
+2026-12-16T19:36:29.390428796Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-12-16T19:36:29.390429880Z     with util.safe_reraise():
+2026-12-16T19:36:29.390430880Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390431880Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:36:29.390433005Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:36:29.390434006Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-12-16T19:36:29.390435047Z     return self._create_connection()
+2026-12-16T19:36:29.390436047Z            ~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390437089Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-12-16T19:36:29.390438214Z     return _ConnectionRecord(self)
+2026-12-16T19:36:29.390439215Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-12-16T19:36:29.390440340Z     self.__connect()
+2026-12-16T19:36:29.390441340Z     ~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390442382Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-12-16T19:36:29.390443465Z     with util.safe_reraise():
+2026-12-16T19:36:29.390444465Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390445465Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:36:29.390446591Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:36:29.390447591Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-12-16T19:36:29.390449799Z     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-12-16T19:36:29.390454050Z                                          ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:36:29.390455133Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-12-16T19:36:29.390456259Z     return dialect.connect(*cargs_tup, **cparams)
+2026-12-16T19:36:29.390457300Z            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390458342Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-12-16T19:36:29.390459467Z     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-12-16T19:36:29.390460634Z            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390461676Z   File "/app/.venv/lib/python3.13/site-packages/psycopg/connection.py", line 122, in connect
+2026-12-16T19:36:29.390462801Z     raise last_ex.with_traceback(None)
+2026-12-16T19:36:29.390464260Z sqlalchemy.exc.OperationalError: (psycopg.OperationalError) connection failed: connection to server at "192.168.194.240", port 5432 failed: FATAL:  sorry, too many clients already
+2026-12-16T19:36:29.390465551Z (Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-12-16T19:36:29.390466593Z 
+2026-12-16T19:36:29.390911903Z ERROR:    Application startup failed. Exiting.
+
+===== app-5b9cf49d7d-4svnv =====
+2026-12-16T19:36:29.289896726Z INFO:     Started server process [1]
+2026-12-16T19:36:29.289911562Z INFO:     Waiting for application startup.
+2026-12-16T19:36:29.390254815Z ERROR:    Traceback (most recent call last):
+2026-12-16T19:36:29.390273401Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-12-16T19:36:29.390278110Z     self._dbapi_connection = engine.raw_connection()
+2026-12-16T19:36:29.390280110Z                              ~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390281318Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-12-16T19:36:29.390282485Z     return self.pool.connect()
+2026-12-16T19:36:29.390283569Z            ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390284652Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-12-16T19:36:29.390285861Z     return _ConnectionFairy._checkout(self)
+2026-12-16T19:36:29.390286902Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:36:29.390287986Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 1272, in _checkout
+2026-12-16T19:36:29.390289069Z     fairy = _ConnectionRecord.checkout(pool)
+2026-12-16T19:36:29.390290153Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-12-16T19:36:29.390291320Z     rec = pool._do_get()
+2026-12-16T19:36:29.390292362Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-12-16T19:36:29.390293528Z     with util.safe_reraise():
+2026-12-16T19:36:29.390294570Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390295654Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:36:29.390297737Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:36:29.390300571Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-12-16T19:36:29.390301696Z     return self._create_connection()
+2026-12-16T19:36:29.390302780Z            ~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390303863Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-12-16T19:36:29.390305072Z     return _ConnectionRecord(self)
+2026-12-16T19:36:29.390306072Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-12-16T19:36:29.390307239Z     self.__connect()
+2026-12-16T19:36:29.390308322Z     ~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390309322Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-12-16T19:36:29.390310489Z     with util.safe_reraise():
+2026-12-16T19:36:29.390311531Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390321282Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:36:29.390326824Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:36:29.390327908Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-12-16T19:36:29.390330033Z     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-12-16T19:36:29.390331158Z                                          ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:36:29.390332284Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-12-16T19:36:29.390334951Z     return dialect.connect(*cargs_tup, **cparams)
+2026-12-16T19:36:29.390336701Z            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390337784Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-12-16T19:36:29.390338909Z     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-12-16T19:36:29.390340035Z            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390341076Z   File "/app/.venv/lib/python3.13/site-packages/psycopg/connection.py", line 122, in connect
+2026-12-16T19:36:29.390342202Z     raise last_ex.with_traceback(None)
+2026-12-16T19:36:29.390343243Z psycopg.OperationalError: connection failed: connection to server at "192.168.194.240", port 5432 failed: FATAL:  sorry, too many clients already
+2026-12-16T19:36:29.390344452Z 
+2026-12-16T19:36:29.390345452Z The above exception was the direct cause of the following exception:
+2026-12-16T19:36:29.390346535Z 
+2026-12-16T19:36:29.390347494Z Traceback (most recent call last):
+2026-12-16T19:36:29.390348536Z   File "/app/.venv/lib/python3.13/site-packages/starlette/routing.py", line 638, in lifespan
+2026-12-16T19:36:29.390349744Z     async with self.lifespan_context(app) as maybe_state:
+2026-12-16T19:36:29.390350786Z                ~~~~~~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:36:29.390351828Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:36:29.390354036Z     return await anext(self.gen)
+2026-12-16T19:36:29.390356120Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390357120Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:36:29.390358245Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:36:29.390359329Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:36:29.390360329Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:36:29.390361412Z     return await anext(self.gen)
+2026-12-16T19:36:29.390362413Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390363954Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:36:29.390373831Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:36:29.390376498Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:36:29.390377456Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:36:29.390378540Z     return await anext(self.gen)
+2026-12-16T19:36:29.390379540Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390380582Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:36:29.390381999Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:36:29.390383082Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:36:29.390384166Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:36:29.390385291Z     return await anext(self.gen)
+2026-12-16T19:36:29.390386291Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390387249Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:36:29.390388333Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:36:29.390389333Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:36:29.390390333Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:36:29.390391375Z     return await anext(self.gen)
+2026-12-16T19:36:29.390392333Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390393292Z   File "/app/app/main.py", line 30, in lifespan
+2026-12-16T19:36:29.390394375Z     sync_conns = [sync_engine.connect() for _ in range(POOL_SIZE)]
+2026-12-16T19:36:29.390395459Z                   ~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390396500Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+2026-12-16T19:36:29.390397626Z     return self._connection_cls(self)
+2026-12-16T19:36:29.390398751Z            ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:36:29.390399751Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 146, in __init__
+2026-12-16T19:36:29.390400834Z     Connection._handle_dbapi_exception_noconnection(
+2026-12-16T19:36:29.390401835Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-16T19:36:29.390402876Z         err, dialect, engine
+2026-12-16T19:36:29.390403876Z         ^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390404877Z     )
+2026-12-16T19:36:29.390405835Z     ^
+2026-12-16T19:36:29.390406794Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 2450, in _handle_dbapi_exception_noconnection
+2026-12-16T19:36:29.390407960Z     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+2026-12-16T19:36:29.390409086Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-12-16T19:36:29.390411252Z     self._dbapi_connection = engine.raw_connection()
+2026-12-16T19:36:29.390412586Z                              ~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390414211Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-12-16T19:36:29.390418045Z     return self.pool.connect()
+2026-12-16T19:36:29.390419795Z            ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390420754Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-12-16T19:36:29.390421879Z     return _ConnectionFairy._checkout(self)
+2026-12-16T19:36:29.390422921Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:36:29.390424129Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 1272, in _checkout
+2026-12-16T19:36:29.390425754Z     fairy = _ConnectionRecord.checkout(pool)
+2026-12-16T19:36:29.390426755Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-12-16T19:36:29.390427838Z     rec = pool._do_get()
+2026-12-16T19:36:29.390428796Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-12-16T19:36:29.390429880Z     with util.safe_reraise():
+2026-12-16T19:36:29.390430880Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390431880Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:36:29.390433005Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:36:29.390434006Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-12-16T19:36:29.390435047Z     return self._create_connection()
+2026-12-16T19:36:29.390436047Z            ~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390437089Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-12-16T19:36:29.390438214Z     return _ConnectionRecord(self)
+2026-12-16T19:36:29.390439215Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-12-16T19:36:29.390440340Z     self.__connect()
+2026-12-16T19:36:29.390441340Z     ~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390442382Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-12-16T19:36:29.390443465Z     with util.safe_reraise():
+2026-12-16T19:36:29.390444465Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:36:29.390445465Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:36:29.390446591Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:36:29.390447591Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-12-16T19:36:29.390449799Z     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-12-16T19:36:29.390454050Z                                          ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:36:29.390455133Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-12-16T19:36:29.390456259Z     return dialect.connect(*cargs_tup, **cparams)
+2026-12-16T19:36:29.390457300Z            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390458342Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-12-16T19:36:29.390459467Z     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-12-16T19:36:29.390460634Z            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:36:29.390461676Z   File "/app/.venv/lib/python3.13/site-packages/psycopg/connection.py", line 122, in connect
+2026-12-16T19:36:29.390462801Z     raise last_ex.with_traceback(None)
+2026-12-16T19:36:29.390464260Z sqlalchemy.exc.OperationalError: (psycopg.OperationalError) connection failed: connection to server at "192.168.194.240", port 5432 failed: FATAL:  sorry, too many clients already
+2026-12-16T19:36:29.390465551Z (Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-12-16T19:36:29.390466593Z 
+2026-12-16T19:36:29.390911903Z ERROR:    Application startup failed. Exiting.
+
+===== app-5b9cf49d7d-5pvl5（--previous，重啟前那一次）=====
+2026-12-16T19:35:45.353702307Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cd11e50>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.353728523Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cd11a90>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.353791250Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cd11a90>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.353939085Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cd116d0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.353942002Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cd116d0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.354036154Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cd11310>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.354071623Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cd11310>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.354145270Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cd10f50>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.354200244Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cd10f50>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.354341535Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cd10b90>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.354400094Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cd10b90>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.354469114Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cd107d0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.354560098Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cd107d0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.354565058Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cd10410>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.354712143Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cd10410>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.354715102Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cd10050>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.354780204Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cd10050>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.354871647Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cd33b60>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.354914910Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cd33b60>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.355007270Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cc9e450>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.355066246Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cc9e450>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.355114385Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cc9e250>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.355231919Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cc9e250>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.355269971Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cca5260>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.355337866Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cca5260>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.356434477Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cca5040>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.356842637Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8cca5040>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.356846138Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8d1339b0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.356851556Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8d1339b0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.356855932Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8ccec640>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.356858767Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8ccec640>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.356860517Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8ccec3e0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.356863685Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8ccec3e0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.356866019Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8d147ed0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.356913699Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8d147ed0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.357865392Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8d147b10>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.357871102Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8d147b10>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.357873395Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8d11fa10>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.357875104Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff8d11fa10>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.364645280Z ERROR:    Traceback (most recent call last):
+2026-12-16T19:35:45.364660659Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-12-16T19:35:45.364663410Z     self._dbapi_connection = engine.raw_connection()
+2026-12-16T19:35:45.364664744Z                              ~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.364668203Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-12-16T19:35:45.364669453Z     return self.pool.connect()
+2026-12-16T19:35:45.364670537Z            ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.364671662Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-12-16T19:35:45.364672913Z     return _ConnectionFairy._checkout(self)
+2026-12-16T19:35:45.364674038Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:35:45.364675122Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 1272, in _checkout
+2026-12-16T19:35:45.364676330Z     fairy = _ConnectionRecord.checkout(pool)
+2026-12-16T19:35:45.364677497Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-12-16T19:35:45.364678623Z     rec = pool._do_get()
+2026-12-16T19:35:45.364679665Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-12-16T19:35:45.364680790Z     with util.safe_reraise():
+2026-12-16T19:35:45.364681874Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.364686417Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:35:45.364690334Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:35:45.364691543Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-12-16T19:35:45.364692835Z     return self._create_connection()
+2026-12-16T19:35:45.364693919Z            ~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.364694961Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-12-16T19:35:45.364696086Z     return _ConnectionRecord(self)
+2026-12-16T19:35:45.364697170Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-12-16T19:35:45.364698378Z     self.__connect()
+2026-12-16T19:35:45.364699462Z     ~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.364700504Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-12-16T19:35:45.364701671Z     with util.safe_reraise():
+2026-12-16T19:35:45.364702713Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.364703797Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:35:45.364704922Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:35:45.364705964Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-12-16T19:35:45.364707589Z     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-12-16T19:35:45.364708798Z                                          ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:35:45.364709882Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-12-16T19:35:45.364711174Z     return dialect.connect(*cargs_tup, **cparams)
+2026-12-16T19:35:45.364713716Z            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.364715342Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-12-16T19:35:45.364716467Z     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-12-16T19:35:45.364717676Z            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.364718718Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg.py", line 796, in connect
+2026-12-16T19:35:45.364719968Z     await_only(creator_fn(*arg, **kw))
+2026-12-16T19:35:45.364722552Z     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.364724219Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 132, in await_only
+2026-12-16T19:35:45.364725553Z     return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+2026-12-16T19:35:45.364730388Z            ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+2026-12-16T19:35:45.364732638Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 196, in greenlet_spawn
+2026-12-16T19:35:45.364735556Z     value = await result
+2026-12-16T19:35:45.364737431Z             ^^^^^^^^^^^^
+2026-12-16T19:35:45.364738473Z   File "/app/.venv/lib/python3.13/site-packages/psycopg/connection_async.py", line 138, in connect
+2026-12-16T19:35:45.364741683Z     raise last_ex.with_traceback(None)
+2026-12-16T19:35:45.364743100Z psycopg.OperationalError: connection failed: connection to server at "192.168.194.240", port 5432 failed: FATAL:  sorry, too many clients already
+2026-12-16T19:35:45.364744433Z 
+2026-12-16T19:35:45.364745475Z The above exception was the direct cause of the following exception:
+2026-12-16T19:35:45.364746559Z 
+2026-12-16T19:35:45.364747601Z Traceback (most recent call last):
+2026-12-16T19:35:45.364748643Z   File "/app/.venv/lib/python3.13/site-packages/starlette/routing.py", line 638, in lifespan
+2026-12-16T19:35:45.364749768Z     async with self.lifespan_context(app) as maybe_state:
+2026-12-16T19:35:45.364750810Z                ~~~~~~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:35:45.364751852Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:35:45.364752978Z     return await anext(self.gen)
+2026-12-16T19:35:45.364754145Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.364755187Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:35:45.364756729Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:35:45.364757854Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:35:45.364758896Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:35:45.364761605Z     return await anext(self.gen)
+2026-12-16T19:35:45.364763397Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.364764481Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:35:45.364765606Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:35:45.364766732Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:35:45.364767815Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:35:45.364768941Z     return await anext(self.gen)
+2026-12-16T19:35:45.364769941Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.364770983Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:35:45.364772192Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:35:45.364773234Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:35:45.364774275Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:35:45.364777276Z     return await anext(self.gen)
+2026-12-16T19:35:45.364779277Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.364780319Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:35:45.364781528Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:35:45.364782611Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:35:45.364783695Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:35:45.364784779Z     return await anext(self.gen)
+2026-12-16T19:35:45.364785779Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.364786821Z   File "/app/app/main.py", line 33, in lifespan
+2026-12-16T19:35:45.364787988Z     async_conns = [await async_engine.connect() for _ in range(POOL_SIZE)]
+2026-12-16T19:35:45.364789196Z                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.364790280Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/ext/asyncio/engine.py", line 275, in start
+2026-12-16T19:35:45.364791447Z     await greenlet_spawn(self.sync_engine.connect)
+2026-12-16T19:35:45.364792489Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 201, in greenlet_spawn
+2026-12-16T19:35:45.364793739Z     result = context.throw(*sys.exc_info())
+2026-12-16T19:35:45.364794823Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+2026-12-16T19:35:45.364795990Z     return self._connection_cls(self)
+2026-12-16T19:35:45.364797032Z            ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:35:45.364799324Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 146, in __init__
+2026-12-16T19:35:45.364800533Z     Connection._handle_dbapi_exception_noconnection(
+2026-12-16T19:35:45.364802325Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-16T19:35:45.364803409Z         err, dialect, engine
+2026-12-16T19:35:45.364804534Z         ^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.364806702Z     )
+2026-12-16T19:35:45.364808827Z     ^
+2026-12-16T19:35:45.364809994Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 2450, in _handle_dbapi_exception_noconnection
+2026-12-16T19:35:45.364811245Z     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+2026-12-16T19:35:45.364812370Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-12-16T19:35:45.364813495Z     self._dbapi_connection = engine.raw_connection()
+2026-12-16T19:35:45.364814537Z                              ~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.364815579Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-12-16T19:35:45.364817955Z     return self.pool.connect()
+2026-12-16T19:35:45.364825916Z            ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.364827166Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-12-16T19:35:45.364828291Z     return _ConnectionFairy._checkout(self)
+2026-12-16T19:35:45.364829375Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:35:45.364830375Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 1272, in _checkout
+2026-12-16T19:35:45.364831500Z     fairy = _ConnectionRecord.checkout(pool)
+2026-12-16T19:35:45.364832584Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-12-16T19:35:45.364833709Z     rec = pool._do_get()
+2026-12-16T19:35:45.364834751Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-12-16T19:35:45.364835960Z     with util.safe_reraise():
+2026-12-16T19:35:45.364837002Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.364838044Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:35:45.364839211Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:35:45.364840253Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-12-16T19:35:45.364841337Z     return self._create_connection()
+2026-12-16T19:35:45.364842337Z            ~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.364843379Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-12-16T19:35:45.364844546Z     return _ConnectionRecord(self)
+2026-12-16T19:35:45.364845630Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-12-16T19:35:45.364846755Z     self.__connect()
+2026-12-16T19:35:45.364847755Z     ~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.364848755Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-12-16T19:35:45.364849922Z     with util.safe_reraise():
+2026-12-16T19:35:45.364850923Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.364852507Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:35:45.364853632Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:35:45.364854757Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-12-16T19:35:45.364855924Z     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-12-16T19:35:45.364857133Z                                          ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:35:45.364858217Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-12-16T19:35:45.364860551Z     return dialect.connect(*cargs_tup, **cparams)
+2026-12-16T19:35:45.364862176Z            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.364863218Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-12-16T19:35:45.364864302Z     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-12-16T19:35:45.364865510Z            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.364866636Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg.py", line 796, in connect
+2026-12-16T19:35:45.364867844Z     await_only(creator_fn(*arg, **kw))
+2026-12-16T19:35:45.364868928Z     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.364869970Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 132, in await_only
+2026-12-16T19:35:45.364871137Z     return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+2026-12-16T19:35:45.364872304Z            ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+2026-12-16T19:35:45.364873388Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 196, in greenlet_spawn
+2026-12-16T19:35:45.364874596Z     value = await result
+2026-12-16T19:35:45.364875680Z             ^^^^^^^^^^^^
+2026-12-16T19:35:45.364876680Z   File "/app/.venv/lib/python3.13/site-packages/psycopg/connection_async.py", line 138, in connect
+2026-12-16T19:35:45.364877889Z     raise last_ex.with_traceback(None)
+2026-12-16T19:35:45.364878973Z sqlalchemy.exc.OperationalError: (psycopg.OperationalError) connection failed: connection to server at "192.168.194.240", port 5432 failed: FATAL:  sorry, too many clients already
+2026-12-16T19:35:45.364880265Z (Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-12-16T19:35:45.364881307Z 
+2026-12-16T19:35:45.364882307Z ERROR:    Application startup failed. Exiting.
+
+===== app-5b9cf49d7d-5pvl5 =====
+2026-12-16T19:35:47.944332851Z INFO:     Started server process [1]
+2026-12-16T19:35:47.944860713Z INFO:     Waiting for application startup.
+2026-12-16T19:35:48.210114225Z INFO:     Application startup complete.
+2026-12-16T19:35:48.210363922Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+===== app-5b9cf49d7d-p4hgd（--previous，重啟前那一次）=====
+2026-12-16T19:35:47.954905966Z INFO:     Started server process [1]
+2026-12-16T19:35:47.954920220Z INFO:     Waiting for application startup.
+2026-12-16T19:35:48.164596953Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80b31310>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.164737036Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80b31310>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.164809724Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80b30f50>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.164902375Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80b30f50>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.164977814Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80b30b90>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.165090347Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80b30b90>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.165122731Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80b307d0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.165224011Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80b307d0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.165261980Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80b30410>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.165343045Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80b30410>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.165386266Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80b30050>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.165441866Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80b30050>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.165511344Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80b53b60>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.165592618Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80b53b60>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.165840356Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80abe450>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.165843566Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80abe450>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.165849442Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80abe250>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.165853277Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80abe250>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.165918421Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80ac5260>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.165971561Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80ac5260>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.166063963Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80ac5040>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.166131899Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80ac5040>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.166204337Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80f579b0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.166387682Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80f579b0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.166394601Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80b0c640>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.166406146Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80b0c640>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.166514552Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80b0c3e0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.166558273Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80b0c3e0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.166619249Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80f67ed0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.166681518Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80f67ed0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.166741243Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80f67b10>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.166800094Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80f67b10>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.166864279Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80f3fa10>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.166926964Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff80f3fa10>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:48.173476909Z ERROR:    Traceback (most recent call last):
+2026-12-16T19:35:48.173511711Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-12-16T19:35:48.173534384Z     self._dbapi_connection = engine.raw_connection()
+2026-12-16T19:35:48.173537052Z                              ~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:48.173539678Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-12-16T19:35:48.173542262Z     return self.pool.connect()
+2026-12-16T19:35:48.173544554Z            ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:48.173546846Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-12-16T19:35:48.173549430Z     return _ConnectionFairy._checkout(self)
+2026-12-16T19:35:48.173551806Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:35:48.173554140Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 1272, in _checkout
+2026-12-16T19:35:48.173556766Z     fairy = _ConnectionRecord.checkout(pool)
+2026-12-16T19:35:48.173559058Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-12-16T19:35:48.173561559Z     rec = pool._do_get()
+2026-12-16T19:35:48.173563810Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-12-16T19:35:48.173566352Z     with util.safe_reraise():
+2026-12-16T19:35:48.173568603Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:48.173570937Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:35:48.173580773Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:35:48.173592234Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-12-16T19:35:48.173594860Z     return self._create_connection()
+2026-12-16T19:35:48.173608948Z            ~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:48.173614283Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-12-16T19:35:48.173617200Z     return _ConnectionRecord(self)
+2026-12-16T19:35:48.173619868Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-12-16T19:35:48.173623994Z     self.__connect()
+2026-12-16T19:35:48.173627912Z     ~~~~~~~~~~~~~~^^
+2026-12-16T19:35:48.173631788Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-12-16T19:35:48.173636331Z     with util.safe_reraise():
+2026-12-16T19:35:48.173640290Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:48.173644250Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:35:48.173648584Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:35:48.173652544Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-12-16T19:35:48.173656587Z     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-12-16T19:35:48.173659171Z                                          ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:35:48.173661505Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-12-16T19:35:48.173664005Z     return dialect.connect(*cargs_tup, **cparams)
+2026-12-16T19:35:48.173668965Z            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:48.173695681Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-12-16T19:35:48.173702517Z     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-12-16T19:35:48.173705642Z            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:48.173711394Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg.py", line 796, in connect
+2026-12-16T19:35:48.173713978Z     await_only(creator_fn(*arg, **kw))
+2026-12-16T19:35:48.173716396Z     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:48.173718771Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 132, in await_only
+2026-12-16T19:35:48.173721314Z     return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+2026-12-16T19:35:48.173723898Z            ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+2026-12-16T19:35:48.173726357Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 196, in greenlet_spawn
+2026-12-16T19:35:48.173756991Z     value = await result
+2026-12-16T19:35:48.173778455Z             ^^^^^^^^^^^^
+2026-12-16T19:35:48.173780748Z   File "/app/.venv/lib/python3.13/site-packages/psycopg/connection_async.py", line 138, in connect
+2026-12-16T19:35:48.173782040Z     raise last_ex.with_traceback(None)
+2026-12-16T19:35:48.173783415Z psycopg.OperationalError: connection failed: connection to server at "192.168.194.240", port 5432 failed: FATAL:  sorry, too many clients already
+2026-12-16T19:35:48.173784749Z 
+2026-12-16T19:35:48.173785916Z The above exception was the direct cause of the following exception:
+2026-12-16T19:35:48.173787083Z 
+2026-12-16T19:35:48.173788208Z Traceback (most recent call last):
+2026-12-16T19:35:48.173789292Z   File "/app/.venv/lib/python3.13/site-packages/starlette/routing.py", line 638, in lifespan
+2026-12-16T19:35:48.173790584Z     async with self.lifespan_context(app) as maybe_state:
+2026-12-16T19:35:48.173791626Z                ~~~~~~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:35:48.173792751Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:35:48.173793876Z     return await anext(self.gen)
+2026-12-16T19:35:48.173794877Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:48.173795919Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:35:48.173798419Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:35:48.173799545Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:35:48.173800587Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:35:48.173801754Z     return await anext(self.gen)
+2026-12-16T19:35:48.173804129Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:48.173806172Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:35:48.173807297Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:35:48.173808381Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:35:48.173809423Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:35:48.173814341Z     return await anext(self.gen)
+2026-12-16T19:35:48.173815383Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:48.173816466Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:35:48.173817592Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:35:48.173818675Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:35:48.173830887Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:35:48.173832846Z     return await anext(self.gen)
+2026-12-16T19:35:48.173833930Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:48.173837306Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:35:48.173839973Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:35:48.173841057Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:35:48.173842099Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:35:48.173843182Z     return await anext(self.gen)
+2026-12-16T19:35:48.173853560Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:48.173854852Z   File "/app/app/main.py", line 33, in lifespan
+2026-12-16T19:35:48.173856770Z     async_conns = [await async_engine.connect() for _ in range(POOL_SIZE)]
+2026-12-16T19:35:48.173859270Z                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:48.173860354Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/ext/asyncio/engine.py", line 275, in start
+2026-12-16T19:35:48.173861521Z     await greenlet_spawn(self.sync_engine.connect)
+2026-12-16T19:35:48.173862563Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 201, in greenlet_spawn
+2026-12-16T19:35:48.173863730Z     result = context.throw(*sys.exc_info())
+2026-12-16T19:35:48.173864814Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+2026-12-16T19:35:48.173868356Z     return self._connection_cls(self)
+2026-12-16T19:35:48.173869523Z            ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:35:48.173870565Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 146, in __init__
+2026-12-16T19:35:48.173871649Z     Connection._handle_dbapi_exception_noconnection(
+2026-12-16T19:35:48.173874066Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-16T19:35:48.173875108Z         err, dialect, engine
+2026-12-16T19:35:48.173876109Z         ^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:48.173877151Z     )
+2026-12-16T19:35:48.173878234Z     ^
+2026-12-16T19:35:48.173879318Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 2450, in _handle_dbapi_exception_noconnection
+2026-12-16T19:35:48.173880485Z     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+2026-12-16T19:35:48.173881610Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-12-16T19:35:48.173882736Z     self._dbapi_connection = engine.raw_connection()
+2026-12-16T19:35:48.173883736Z                              ~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:48.173884694Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-12-16T19:35:48.173885903Z     return self.pool.connect()
+2026-12-16T19:35:48.173887737Z            ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:48.173895823Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-12-16T19:35:48.173897865Z     return _ConnectionFairy._checkout(self)
+2026-12-16T19:35:48.173898949Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:35:48.173905325Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 1272, in _checkout
+2026-12-16T19:35:48.173906784Z     fairy = _ConnectionRecord.checkout(pool)
+2026-12-16T19:35:48.173907910Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-12-16T19:35:48.173909077Z     rec = pool._do_get()
+2026-12-16T19:35:48.173910160Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-12-16T19:35:48.173911286Z     with util.safe_reraise():
+2026-12-16T19:35:48.173912369Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:48.173913328Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:35:48.173914495Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:35:48.173915537Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-12-16T19:35:48.173916704Z     return self._create_connection()
+2026-12-16T19:35:48.173917746Z            ~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:48.173918788Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-12-16T19:35:48.173919955Z     return _ConnectionRecord(self)
+2026-12-16T19:35:48.173920997Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-12-16T19:35:48.173922205Z     self.__connect()
+2026-12-16T19:35:48.173923206Z     ~~~~~~~~~~~~~~^^
+2026-12-16T19:35:48.173924164Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-12-16T19:35:48.173925331Z     with util.safe_reraise():
+2026-12-16T19:35:48.173926373Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:48.173928457Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:35:48.173929624Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:35:48.173930625Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-12-16T19:35:48.173931792Z     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-12-16T19:35:48.173932959Z                                          ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:35:48.173934042Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-12-16T19:35:48.173935167Z     return dialect.connect(*cargs_tup, **cparams)
+2026-12-16T19:35:48.173936293Z            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:48.173938502Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-12-16T19:35:48.173940127Z     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-12-16T19:35:48.173941253Z            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:48.173942336Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg.py", line 796, in connect
+2026-12-16T19:35:48.173943503Z     await_only(creator_fn(*arg, **kw))
+2026-12-16T19:35:48.173944504Z     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:48.173945546Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 132, in await_only
+2026-12-16T19:35:48.173946713Z     return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+2026-12-16T19:35:48.173947796Z            ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+2026-12-16T19:35:48.173948838Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 196, in greenlet_spawn
+2026-12-16T19:35:48.173949963Z     value = await result
+2026-12-16T19:35:48.173950964Z             ^^^^^^^^^^^^
+2026-12-16T19:35:48.173951964Z   File "/app/.venv/lib/python3.13/site-packages/psycopg/connection_async.py", line 138, in connect
+2026-12-16T19:35:48.173953089Z     raise last_ex.with_traceback(None)
+2026-12-16T19:35:48.173954090Z sqlalchemy.exc.OperationalError: (psycopg.OperationalError) connection failed: connection to server at "192.168.194.240", port 5432 failed: FATAL:  sorry, too many clients already
+2026-12-16T19:35:48.173955382Z (Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-12-16T19:35:48.173956549Z 
+2026-12-16T19:35:48.173957507Z ERROR:    Application startup failed. Exiting.
+
+===== app-5b9cf49d7d-p4hgd =====
+2026-12-16T19:35:59.316135619Z INFO:     Started server process [1]
+2026-12-16T19:35:59.317887337Z INFO:     Waiting for application startup.
+2026-12-16T19:35:59.512800904Z INFO:     Application startup complete.
+2026-12-16T19:35:59.512887305Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+===== app-5b9cf49d7d-rwnlm（--previous，重啟前那一次）=====
+2026-12-16T19:35:45.320153723Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee89e50>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.320252794Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee89a90>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.321348862Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee89a90>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.322035604Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee896d0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.322104540Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee896d0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.322450516Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee89310>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.322455392Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee89310>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.322464437Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee88f50>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.323316934Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee88f50>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.323444430Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee88b90>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.324715924Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee88b90>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.325544707Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee887d0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.325615019Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee887d0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.325666284Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee88410>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.325736429Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee88410>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.325815077Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee88050>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.327065482Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee88050>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.327070192Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9eea3b60>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.327072401Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9eea3b60>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.327075902Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee0e450>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.327078528Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee0e450>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.327080278Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee0e250>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.327085530Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee0e250>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.327091156Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee15260>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.327093157Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee15260>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.327102201Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee15040>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.327104118Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee15040>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.327105869Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9f2a79b0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.327107494Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9f2a79b0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.327109162Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee64640>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.327308970Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee64640>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.327643484Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee643e0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.327904476Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9ee643e0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.328152965Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9f2b7ed0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.328288213Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9f2b7ed0>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.328396702Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9f2b7b10>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.328461013Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9f2b7b10>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.328528574Z The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9f28fa10>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.328592884Z /app/app/main.py:-1: SAWarning: The garbage collector is trying to clean up non-checked-in connection <AdaptedConnection <psycopg.AsyncConnection [IDLE] (host=db user=app database=social) at 0xffff9f28fa10>>, which will be dropped, as it cannot be safely terminated.  Please ensure that SQLAlchemy pooled connections are returned to the pool explicitly, either by calling ``close()`` or by using appropriate context managers to manage their lifecycle.
+2026-12-16T19:35:45.335016376Z ERROR:    Traceback (most recent call last):
+2026-12-16T19:35:45.335025254Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-12-16T19:35:45.335026921Z     self._dbapi_connection = engine.raw_connection()
+2026-12-16T19:35:45.335028130Z                              ~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.335029297Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-12-16T19:35:45.335031673Z     return self.pool.connect()
+2026-12-16T19:35:45.335032715Z            ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.335033882Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-12-16T19:35:45.335036549Z     return _ConnectionFairy._checkout(self)
+2026-12-16T19:35:45.335038466Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:35:45.335039466Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 1272, in _checkout
+2026-12-16T19:35:45.335040675Z     fairy = _ConnectionRecord.checkout(pool)
+2026-12-16T19:35:45.335041717Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-12-16T19:35:45.335042842Z     rec = pool._do_get()
+2026-12-16T19:35:45.335043801Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-12-16T19:35:45.335044968Z     with util.safe_reraise():
+2026-12-16T19:35:45.335045968Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.335046969Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:35:45.335048136Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:35:45.335049178Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-12-16T19:35:45.335064557Z     return self._create_connection()
+2026-12-16T19:35:45.335066766Z            ~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.335067766Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-12-16T19:35:45.335069017Z     return _ConnectionRecord(self)
+2026-12-16T19:35:45.335070100Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-12-16T19:35:45.335074185Z     self.__connect()
+2026-12-16T19:35:45.335077978Z     ~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.335079061Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-12-16T19:35:45.335080187Z     with util.safe_reraise():
+2026-12-16T19:35:45.335081229Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.335082271Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:35:45.335091440Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:35:45.335092565Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-12-16T19:35:45.335094316Z     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-12-16T19:35:45.335095441Z                                          ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:35:45.335096525Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-12-16T19:35:45.335097692Z     return dialect.connect(*cargs_tup, **cparams)
+2026-12-16T19:35:45.335098775Z            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.335099817Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-12-16T19:35:45.335101109Z     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-12-16T19:35:45.335110029Z            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.335111321Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg.py", line 796, in connect
+2026-12-16T19:35:45.335112821Z     await_only(creator_fn(*arg, **kw))
+2026-12-16T19:35:45.335115905Z     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.335118656Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 132, in await_only
+2026-12-16T19:35:45.335121532Z     return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+2026-12-16T19:35:45.335123199Z            ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+2026-12-16T19:35:45.335124283Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 196, in greenlet_spawn
+2026-12-16T19:35:45.335127742Z     value = await result
+2026-12-16T19:35:45.335128784Z             ^^^^^^^^^^^^
+2026-12-16T19:35:45.335129784Z   File "/app/.venv/lib/python3.13/site-packages/psycopg/connection_async.py", line 138, in connect
+2026-12-16T19:35:45.335130910Z     raise last_ex.with_traceback(None)
+2026-12-16T19:35:45.335131993Z psycopg.OperationalError: connection failed: connection to server at "192.168.194.240", port 5432 failed: FATAL:  sorry, too many clients already
+2026-12-16T19:35:45.335133244Z 
+2026-12-16T19:35:45.335134244Z The above exception was the direct cause of the following exception:
+2026-12-16T19:35:45.335136620Z 
+2026-12-16T19:35:45.335138745Z Traceback (most recent call last):
+2026-12-16T19:35:45.335139829Z   File "/app/.venv/lib/python3.13/site-packages/starlette/routing.py", line 638, in lifespan
+2026-12-16T19:35:45.335140996Z     async with self.lifespan_context(app) as maybe_state:
+2026-12-16T19:35:45.335142080Z                ~~~~~~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:35:45.335143163Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:35:45.335144372Z     return await anext(self.gen)
+2026-12-16T19:35:45.335145414Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.335146456Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:35:45.335147915Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:35:45.335149040Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:35:45.335150040Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:35:45.335152124Z     return await anext(self.gen)
+2026-12-16T19:35:45.335154833Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.335156042Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:35:45.335157251Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:35:45.335158334Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:35:45.335159335Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:35:45.335161710Z     return await anext(self.gen)
+2026-12-16T19:35:45.335163544Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.335164545Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:35:45.335165670Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:35:45.335166712Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:35:45.335167712Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:35:45.335168754Z     return await anext(self.gen)
+2026-12-16T19:35:45.335169713Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.335170713Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 216, in merged_lifespan
+2026-12-16T19:35:45.335171755Z     async with original_context(app) as maybe_original_state:
+2026-12-16T19:35:45.335172839Z                ~~~~~~~~~~~~~~~~^^^^^
+2026-12-16T19:35:45.335173839Z   File "/usr/local/lib/python3.13/contextlib.py", line 214, in __aenter__
+2026-12-16T19:35:45.335174881Z     return await anext(self.gen)
+2026-12-16T19:35:45.335175881Z            ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.335176881Z   File "/app/app/main.py", line 33, in lifespan
+2026-12-16T19:35:45.335179049Z     async_conns = [await async_engine.connect() for _ in range(POOL_SIZE)]
+2026-12-16T19:35:45.335181174Z                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.335182258Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/ext/asyncio/engine.py", line 275, in start
+2026-12-16T19:35:45.335183342Z     await greenlet_spawn(self.sync_engine.connect)
+2026-12-16T19:35:45.335184384Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 201, in greenlet_spawn
+2026-12-16T19:35:45.335185509Z     result = context.throw(*sys.exc_info())
+2026-12-16T19:35:45.335186551Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+2026-12-16T19:35:45.335187635Z     return self._connection_cls(self)
+2026-12-16T19:35:45.335188635Z            ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:35:45.335189635Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 146, in __init__
+2026-12-16T19:35:45.335190719Z     Connection._handle_dbapi_exception_noconnection(
+2026-12-16T19:35:45.335192261Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-16T19:35:45.335193303Z         err, dialect, engine
+2026-12-16T19:35:45.335194303Z         ^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.335195303Z     )
+2026-12-16T19:35:45.335196304Z     ^
+2026-12-16T19:35:45.335197262Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 2450, in _handle_dbapi_exception_noconnection
+2026-12-16T19:35:45.335198429Z     raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+2026-12-16T19:35:45.335199513Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-12-16T19:35:45.335200597Z     self._dbapi_connection = engine.raw_connection()
+2026-12-16T19:35:45.335201597Z                              ~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.335202681Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-12-16T19:35:45.335203764Z     return self.pool.connect()
+2026-12-16T19:35:45.335204765Z            ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.335205723Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-12-16T19:35:45.335206807Z     return _ConnectionFairy._checkout(self)
+2026-12-16T19:35:45.335207807Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:35:45.335210516Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 1272, in _checkout
+2026-12-16T19:35:45.335211975Z     fairy = _ConnectionRecord.checkout(pool)
+2026-12-16T19:35:45.335212975Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-12-16T19:35:45.335214059Z     rec = pool._do_get()
+2026-12-16T19:35:45.335216185Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 178, in _do_get
+2026-12-16T19:35:45.335218143Z     with util.safe_reraise():
+2026-12-16T19:35:45.335219185Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.335220144Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:35:45.335221228Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:35:45.335222228Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 176, in _do_get
+2026-12-16T19:35:45.335223312Z     return self._create_connection()
+2026-12-16T19:35:45.335224312Z            ~~~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.335225312Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 389, in _create_connection
+2026-12-16T19:35:45.335226396Z     return _ConnectionRecord(self)
+2026-12-16T19:35:45.335227396Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 674, in __init__
+2026-12-16T19:35:45.335228521Z     self.__connect()
+2026-12-16T19:35:45.335229480Z     ~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.335230439Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 900, in __connect
+2026-12-16T19:35:45.335231522Z     with util.safe_reraise():
+2026-12-16T19:35:45.335232523Z          ~~~~~~~~~~~~~~~~~^^
+2026-12-16T19:35:45.335235315Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/langhelpers.py", line 122, in __exit__
+2026-12-16T19:35:45.335236565Z     raise exc_value.with_traceback(exc_tb)
+2026-12-16T19:35:45.335237774Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 896, in __connect
+2026-12-16T19:35:45.335238899Z     self.dbapi_connection = connection = pool._invoke_creator(self)
+2026-12-16T19:35:45.335239983Z                                          ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T19:35:45.335241484Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/create.py", line 667, in connect
+2026-12-16T19:35:45.335243234Z     return dialect.connect(*cargs_tup, **cparams)
+2026-12-16T19:35:45.335244318Z            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.335245318Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/default.py", line 630, in connect
+2026-12-16T19:35:45.335246443Z     return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+2026-12-16T19:35:45.335247527Z            ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.335248569Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/dialects/postgresql/psycopg.py", line 796, in connect
+2026-12-16T19:35:45.335249736Z     await_only(creator_fn(*arg, **kw))
+2026-12-16T19:35:45.335250736Z     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T19:35:45.335251737Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 132, in await_only
+2026-12-16T19:35:45.335253987Z     return current.parent.switch(awaitable)  # type: ignore[no-any-return,attr-defined] # noqa: E501
+2026-12-16T19:35:45.335255404Z            ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+2026-12-16T19:35:45.335256405Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 196, in greenlet_spawn
+2026-12-16T19:35:45.335257530Z     value = await result
+2026-12-16T19:35:45.335258572Z             ^^^^^^^^^^^^
+2026-12-16T19:35:45.335259530Z   File "/app/.venv/lib/python3.13/site-packages/psycopg/connection_async.py", line 138, in connect
+2026-12-16T19:35:45.335261406Z     raise last_ex.with_traceback(None)
+2026-12-16T19:35:45.335268366Z sqlalchemy.exc.OperationalError: (psycopg.OperationalError) connection failed: connection to server at "192.168.194.240", port 5432 failed: FATAL:  sorry, too many clients already
+2026-12-16T19:35:45.335269700Z (Background on this error at: https://sqlalche.me/e/20/e3q8)
+2026-12-16T19:35:45.335270909Z 
+2026-12-16T19:35:45.335271992Z ERROR:    Application startup failed. Exiting.
+
+===== app-5b9cf49d7d-rwnlm =====
+2026-12-16T19:35:47.921675932Z INFO:     Started server process [1]
+2026-12-16T19:35:47.923295820Z INFO:     Waiting for application startup.
+2026-12-16T19:35:48.175088003Z INFO:     Application startup complete.
+2026-12-16T19:35:48.175368626Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)

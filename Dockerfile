@@ -25,6 +25,8 @@ WORKDIR /app
 
 COPY --from=builder /app/.venv /app/.venv
 COPY app/ app/
+# labs/ 只帶 router.py：locustfile / results / README 由 .dockerignore 擋掉（屬於攻擊機與教材）
+COPY labs/ labs/
 
 ENV PATH="/app/.venv/bin:$PATH"
 

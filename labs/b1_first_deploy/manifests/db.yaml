@@ -1,0 +1,120 @@
+# PostgreSQL：對應 compose.yaml 的 db 服務。
+#
+# B1 的原則：先「照搬」compose，能跑就好。帳密直接寫在 env 裡 —— 這是壞習慣，B2 改成 Secret。
+# 資料放 emptyDir：Pod 刪掉資料就沒了。對壓測反而是優點（每輪重建 Pod = 重置 DB，seed 一致）；
+# 正式環境要用 PersistentVolumeClaim，或乾脆用託管的資料庫。
+
+# init.sql 用 ConfigMap 掛進容器 —— 和 compose 把 ./db/init.sql bind-mount 進去是同一招。
+# K8s 沒有「host 上的檔案」這種東西（Pod 可能被排到任何一台 node），檔案內容要先變成叢集裡的物件。
+# 內容與 db/init.sql 相同。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: db-init-sql
+  namespace: loadtest
+data:
+  init.sql: |
+    -- Mini Social Platform schema + seed。
+    -- 跟先前 in-memory 假資料同形狀：50 users / 200 posts。
+    
+    CREATE TABLE users (
+        id           int PRIMARY KEY,
+        username     text NOT NULL UNIQUE,
+        display_name text NOT NULL
+    );
+    
+    CREATE TABLE posts (
+        id        int PRIMARY KEY,
+        author_id int  NOT NULL REFERENCES users (id),
+        content   text NOT NULL,
+        likes     int  NOT NULL DEFAULT 0
+    );
+    
+    CREATE TABLE messages (
+        id           bigserial PRIMARY KEY,
+        sender_id    int  NOT NULL REFERENCES users (id),
+        recipient_id int  NOT NULL REFERENCES users (id),
+        content      text NOT NULL,
+        created_at   timestamptz NOT NULL DEFAULT now()
+    );
+    
+    INSERT INTO users (id, username, display_name)
+    SELECT i, 'user' || i, 'User ' || i
+    FROM generate_series(1, 50) AS i;
+    
+    INSERT INTO posts (id, author_id, content, likes)
+    SELECT i, (i % 50) + 1, 'Post #' || i || ' — hello world', i * 3 % 17
+    FROM generate_series(1, 200) AS i;
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: loadtest
+spec:
+  replicas: 1                    # 資料庫不能靠加 replicas 擴展：兩個 PG Pod 是兩份互不相干的資料
+  selector:
+    matchLabels:
+      app: db                    # Deployment 靠這個 label 認領自己的 Pod，必須和下面 template 的 labels 一致
+  strategy:
+    type: Recreate               # 換版時先停舊的再起新的：兩個 PG 不該同時存在
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17-alpine          # 和 compose 同一個 tag；版本釘死，重跑才會是同一個 PG
+          args: ["postgres", "-c", "max_connections=200"]   # 和 compose 相同；連線預算的天花板（C1、C2 的主角）
+          env:
+            - name: POSTGRES_USER
+              value: app
+            - name: POSTGRES_PASSWORD
+              value: app                     # 明文！B2 搬進 Secret
+            - name: POSTGRES_DB
+              value: social
+          ports:
+            - name: postgres
+              containerPort: 5432
+          resources:
+            limits:                          # 對齊 compose 的 db（cpuset 2 核、mem_limit 1g）
+              cpu: "2"
+              memory: 1Gi
+          # DB 先放一個 readinessProbe（probe 的細節在 B3）：
+          # 它讓 Service 在 PG 初始化完成前不轉發流量（沒有它，K8s 一啟動容器就當作 Ready）。
+          # 但它不會讓 app 等 DB：app 若先起來，會連線被拒、重啟幾次直到 DB Ready。
+          # 要完全避免，得照順序 apply（先 DB、rollout status 等它 Ready，再 app），或加 initContainer 等 DB。
+          # 用 -h 127.0.0.1 走 TCP：初始化期間 PG 只開 unix socket，走 socket 的 pg_isready 會太早說 OK。
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-U", "app", "-d", "social"]
+            periodSeconds: 2
+          volumeMounts:
+            - name: init-sql
+              mountPath: /docker-entrypoint-initdb.d   # postgres image 第一次啟動時會執行這裡的 .sql
+              readOnly: true
+            - name: pgdata
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: init-sql
+          configMap:
+            name: db-init-sql
+        - name: pgdata
+          emptyDir: {}                       # 跟著 Pod 生滅的暫存磁碟
+---
+# Service：給 PG 一個穩定的名字。Pod 重建後 IP 會變，但 `db:5432` 這個 DNS 名稱不變。
+# ClusterIP（預設）= 只有叢集內看得到，資料庫本來就不該對外。
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: loadtest
+spec:
+  type: ClusterIP
+  selector:
+    app: db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres

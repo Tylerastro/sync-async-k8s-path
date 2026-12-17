@@ -1,0 +1,8 @@
+/* 算圖時（?render）畫布剛好 1920×1080；預覽時縮放到視窗寬度並加上播放列。 */
+html, body { margin: 0; background: #000; }
+canvas#vk { display: block; width: 1920px; height: 1080px; }
+body.preview canvas#vk { width: 100vw; height: auto; max-height: calc(100vh - 56px); object-fit: contain; }
+.vk-bar { position: fixed; left: 0; right: 0; bottom: 0; height: 52px; display: flex; gap: 14px; align-items: center;
+  padding: 0 16px; background: #111922; color: #c3ccd5; font: 14px Menlo, monospace; }
+.vk-bar input { flex: 1; }
+.vk-bar button { font: inherit; background: #233142; color: #eef2f6; border: 0; padding: 6px 14px; cursor: pointer; }

@@ -1,0 +1,9 @@
+===== app-699ff9497-cgbl7 =====
+2026-12-16T19:27:42.083105866Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+2026-12-16T19:27:42.083870731Z INFO:     Started parent process [1]
+2026-12-16T19:27:42.421914173Z INFO:     Started server process [7]
+2026-12-16T19:27:42.421924548Z INFO:     Waiting for application startup.
+2026-12-16T19:27:42.424625637Z INFO:     Started server process [8]
+2026-12-16T19:27:42.425214587Z INFO:     Waiting for application startup.
+2026-12-16T19:27:42.570161758Z INFO:     Application startup complete.
+2026-12-16T19:27:42.570451587Z INFO:     Application startup complete.

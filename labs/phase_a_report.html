@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}img{max-width:100%}</style>
+<title>Lab A 實驗結果</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* Layout: one report column — summary table up top, then one section per lab with its charts on light "plates" that stay legible in both themes. */
+:root {
+  --bg: #f3f4f2;
+  --surface: #ffffff;
+  --plate: #fcfcfb;          /* = labkit chart surface, so PNGs sit seamlessly */
+  --ink: #16181a;
+  --ink-2: #4c5157;
+  --muted: #7a8087;
+  --line: #d9dcd8;
+  --async: #2a78d6;          /* fixed course colors: blue = async */
+  --sync: #eb6834;           /* orange = sync */
+  --accent: #1d5fae;
+  --font-body: "IBM Plex Sans", "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  --font-head: "Noto Sans TC", "IBM Plex Sans", "PingFang TC", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --step--1: 0.8125rem;
+  --step-0: 0.9375rem;
+  --step-1: 1.125rem;
+  --step-2: 1.5rem;
+  --step-3: 2.125rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121416; --surface: #1a1d20; --plate: #fcfcfb; --ink: #e8eaec; --ink-2: #b4b9bf;
+    --muted: #8b9198; --line: #2c3136; --async: #5b9be6; --sync: #f08a5d; --accent: #7fb0ec;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121416; --surface: #1a1d20; --plate: #fcfcfb; --ink: #e8eaec; --ink-2: #b4b9bf;
+  --muted: #8b9198; --line: #2c3136; --async: #5b9be6; --sync: #f08a5d; --accent: #7fb0ec;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: var(--step-0); line-height: 1.65;
+  padding-inline: 16px; padding-block: 40px 64px;
+}
+.wrap { max-width: 1080px; margin-inline: auto; display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; margin: 0; line-height: 1.3; }
+h1 { font-size: var(--step-3); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: var(--step-2); font-weight: 700; }
+p { margin: 0; }
+.prose { max-width: 68ch; }
+.eyebrow { font-family: var(--font-mono); font-size: var(--step--1); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+
+header { display: grid; gap: 14px; }
+.lede { color: var(--ink-2); font-size: var(--step-1); max-width: 68ch; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--ink-2); font-size: var(--step--1); font-family: var(--font-mono); }
+.facts b { color: var(--ink); font-weight: 500; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--step--1); color: var(--ink-2); }
+.key span { display: inline-flex; align-items: center; gap: 8px; }
+.key i { width: 18px; height: 3px; border-radius: 2px; display: inline-block; }
+.key .k-async { background: var(--async); }
+.key .k-sync { background: var(--sync); }
+
+.summary { display: grid; gap: 12px; }
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: var(--step--1); }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-weight: 500; color: var(--muted); font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
+td.id { font-family: var(--font-mono); font-weight: 500; white-space: nowrap; }
+td.id a { text-decoration: none; }
+td.answer { font-variant-numeric: tabular-nums; }
+
+section.lab { display: grid; gap: 18px; padding-top: 28px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.lab-head { display: grid; gap: 6px; }
+.lab-head .eyebrow { color: var(--accent); }
+.q { color: var(--ink-2); }
+ul.findings { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 76ch; font-variant-numeric: tabular-nums; }
+ul.findings li::marker { color: var(--muted); }
+.verdict { font-weight: 500; }
+figure { margin: 0; display: grid; gap: 8px; }
+.plate { background: var(--plate); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.plate img { display: block; width: 100%; height: auto; max-width: 100%; }
+figcaption { color: var(--muted); font-size: var(--step--1); }
+.figs { display: grid; gap: 22px; }
+.note { border-left: 3px solid var(--sync); padding: 4px 0 4px 14px; color: var(--ink-2); max-width: 76ch; }
+
+footer { display: grid; gap: 10px; color: var(--ink-2); font-size: var(--step--1); border-top: 1px solid var(--line); padding-top: 24px; }
+footer pre { margin: 0; overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">階段 A · sync vs async · 2026-10-02</span>
+    <h1>Lab A 實驗結果</h1>
+    <p class="lede">8 個 lab、41 輪壓測，全部由 <code>labkit</code> 依序自動跑完。每張圖的數字都來自 repo 裡 <code>labs/&lt;lab&gt;/results/</code> 的原始 Locust CSV 與 CPU／記憶體採樣。</p>
+    <div class="facts">
+      <span><b>36.8</b> 分鐘</span>
+      <span><b>41</b> 輪，0 輪失敗</span>
+      <span>OrbStack <b>10</b> vCPU</span>
+      <span>cpuset：db <b>0,1</b> · 靶機 <b>2,3</b> · 攻擊機 <b>4–7</b></span>
+      <span>靶機 1 個 uvicorn worker · 256 MiB</span>
+    </div>
+    <div class="key" aria-label="圖例">
+      <span><i class="k-async"></i>async（每張圖都是藍色）</span>
+      <span><i class="k-sync"></i>sync（每張圖都是橘色）</span>
+      <span>CPU 100% = 1 核</span>
+    </div>
+  </header>
+
+  <div class="summary">
+    <h2>八個問題、八個答案</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Lab</th><th>問題</th><th>答案</th></tr></thead>
+        <tbody>
+          <tr><td class="id"><a href="#a1">A1</a></td><td>RPS 為什麼不等於 users？</td><td class="answer">100 users 只打出 48 RPS：RPS ≈ users ÷（wait ＋ 回應時間）</td></tr>
+          <tr><td class="id"><a href="#a2">A2</a></td><td>量到的是靶機，還是 Locust？</td><td class="answer">HttpUser 4,829 RPS 時 Locust CPU 100%、靶機只有 23%；換 FastHttpUser 變 ×4.2</td></tr>
+          <tr><td class="id"><a href="#a3">A3</a></td><td>一個 blocking 呼叫有多傷？</td><td class="answer"><code>time.sleep(1)</code> 讓 RPS 掉到 0.99，不相干的 <code>/healthz</code> 也逾時 5 s，CPU 只有 3%</td></tr>
+          <tr><td class="id"><a href="#a4">A4</a></td><td>真 DB 下 sync 和 async 差多少？</td><td class="answer">sync 50 users 就到頂（312 RPS），async 200 users 才到頂（484）；400 users 時 async 領先 1.9×</td></tr>
+          <tr><td class="id"><a href="#a5">A5</a></td><td>pool 多大 async 才有優勢？</td><td class="answer">pool ≤ 20 兩者一樣；pool 100 時 562 vs 389 RPS</td></tr>
+          <tr><td class="id"><a href="#a6">A6</a></td><td>threadpool 調大，sync 追得上嗎？</td><td class="answer">threadpool 160：sync 478 RPS，和 async 的 479 一樣</td></tr>
+          <tr><td class="id"><a href="#a7">A7</a></td><td>ORM 吃掉多少 async 的優勢？</td><td class="answer">async 領先從 2.29×（raw driver）縮到 1.30×（ORM）</td></tr>
+          <tr><td class="id"><a href="#a8">A8</a></td><td>單一實例在哪裡崩潰？</td><td class="answer">p95 破 1 s：sync 1,000 users、async 1,800 users；5,000 users 時 sync 容器倒下</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <section class="lab" id="a1">
+    <div class="lab-head">
+      <span class="eyebrow">A1 · Locust 入門</span>
+      <h2>RPS ≠ users</h2>
+      <p class="q">SocialBrowser，wait 1–3 s，users 10 / 50 / 100，每輪 40 s，pool 20。</p>
+    </div>
+    <ul class="findings">
+      <li>users 10 → 100（×10），RPS 4.9 → 48.2（×9.9）。每個 user 每秒只發 0.49 個請求。</li>
+      <li>理論 users ÷（2 s 平均 wait ＋ 0.12 s 回應）和實測差不到 3%；p95 全程 140–160 ms。</li>
+      <li class="verdict">看報表先問：這個 RPS 是 users 撐出來的，還是靶機給得出來的。</li>
+    </ul>
+    <div class="figs">
+      <figure><div class="plate"><img src="a1_locust_basics/figures/rps_vs_users.png" width="1600" height="669" alt="users 10、50、100 對 RPS 的折線圖，實測與理論虛線幾乎重疊，100 users 為 48.2 RPS"></div><figcaption>實測（實線）與理論（虛線）幾乎重疊。</figcaption></figure>
+      <figure><div class="plate"><img src="a1_locust_basics/figures/timeseries.png" width="1600" height="1020" alt="三輪的 users、RPS、p95 時間序列；RPS 穩定在 5、24、48，p95 在 130 ms 附近"></div><figcaption>RPS 一開始的尖峰是全部 users 同時起跑；穩定後才是真的吞吐量。</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="lab" id="a2">
+    <div class="lab-head">
+      <span class="eyebrow">A2 · 攻擊機瓶頸</span>
+      <h2>先確認攻擊機不是瓶頸</h2>
+      <p class="q">300 users 打 <code>/healthz</code>（不碰 DB），每輪 30 s，只換 HTTP client。</p>
+    </div>
+    <ul class="findings">
+      <li>HttpUser：4,829 RPS，Locust CPU 100%（1 核頂滿），靶機 23%。這輪量到的是 Locust。</li>
+      <li>FastHttpUser：20,349 RPS（×4.2），但 Locust 仍是 99%，單 process 依然是瓶頸。</li>
+      <li><code>--processes 4</code>：25,690 RPS，Locust 只用到 1.2 核，靶機時間線貼著 100%。1 個 uvicorn worker 就是 1 核的上限，瓶頸終於換到靶機。</li>
+      <li class="verdict">A3–A8 的流量都在 2,500 RPS 以下，單 process FastHttpUser 有 8 倍以上餘裕。</li>
+    </ul>
+    <div class="figs">
+      <figure><div class="plate"><img src="a2_attacker_bottleneck/figures/attacker_vs_target.png" width="1600" height="1069" alt="三種攻擊方式的 RPS、p95、攻擊機 CPU、靶機 CPU 長條圖"></div><figcaption>左下與右下對照：HttpUser 時攻擊機滿載、靶機很閒。</figcaption></figure>
+      <figure><div class="plate"><img src="a2_attacker_bottleneck/figures/cpu_timeline.png" width="1600" height="946" alt="攻擊機與靶機的 CPU 與記憶體時間線"></div><figcaption>攻擊機（左上）與靶機（右上）的 CPU 時間線。</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="lab" id="a3">
+    <div class="lab-head">
+      <span class="eyebrow">A3 · event loop</span>
+      <h2>一個 time.sleep 凍結整個服務</h2>
+      <p class="q">每輪 20 users ＋ 1 個每 0.5 s 打 <code>/healthz</code> 的探針（逾時 5 s），每輪 30 s。</p>
+    </div>
+    <ul class="findings">
+      <li>B <code>await asyncio.sleep(1)</code>：19.2 RPS（理論 20），探針 p95 10 ms。</li>
+      <li>A <code>time.sleep(1)</code>：0.99 RPS、p95 22 s，探針逾時 4 次，CPU 只有 3%。服務閒著卡死。</li>
+      <li>C <code>fib(30)</code>：11.8 RPS，探針一樣逾時，CPU 94%。<code>async def</code> 對 CPU 工作沒有幫助。</li>
+      <li class="verdict">在 K8s 上，A 和 C 都會讓 liveness probe 失敗、Pod 被重啟（B4 會重現）。</li>
+    </ul>
+    <div class="figs">
+      <figure><div class="plate"><img src="a3_event_loop/figures/abc_compare.png" width="1600" height="1038" alt="A、B、C 三組的主端點 RPS、p95、探針 p95、探針失敗次數、靶機 CPU 長條圖"></div><figcaption>右上：不相干的 /healthz 在 A、C 時從 10 ms 變成逾時。</figcaption></figure>
+      <figure><div class="plate"><img src="a3_event_loop/figures/healthz_probe.png" width="1600" height="837" alt="/healthz 探針的 p95 與 RPS 時間序列，A、C 開打後 p95 跳到 5000 ms"></div><figcaption>探針的 p95 時間序列（對數刻度）。</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="lab" id="a4">
+    <div class="lab-head">
+      <span class="eyebrow">A4 · sync vs async 打真 DB</span>
+      <h2>兩邊在不同的地方撞頂</h2>
+      <p class="q">pool 100、threadpool 40、每個查詢 pg_sleep 100 ms，users 50 → 400，每輪 30 s。</p>
+    </div>
+    <ul class="findings">
+      <li>sync 在 50 users 就到頂（312 RPS），之後 users 越多 RPS 越低：threadpool 40 條固定，多的請求在前面排隊。</li>
+      <li>async 在 200 users 到頂（484 RPS），離 pool 算出的理論上限 1,000 很遠；這時靶機 CPU 約 80%，天花板是單一 event loop 的 CPU。</li>
+      <li>400 users：async 440 vs sync 232 RPS（1.9×），p95 1.1 s vs 1.9 s。</li>
+    </ul>
+    <p class="note">待解：50 users 時 sync 反而比 async 快（312 vs 264），而 async 的 CPU 才 47%。目前的數據解釋不了 async 多出的約 80 ms，留給 D2 用 event loop lag 指標驗證。</p>
+    <div class="figs">
+      <figure><div class="plate"><img src="a4_sync_vs_async_db/figures/users_sweep.png" width="1600" height="638" alt="users 50 到 400 的 RPS 與 p95 掃描，async 與 sync 兩條線加理論上限虛線"></div><figcaption>虛線是理論上限；實線離虛線越遠，瓶頸越不在 pool 或 threadpool。</figcaption></figure>
+      <figure><div class="plate"><img src="a4_sync_vs_async_db/figures/cpu_timeline.png" width="1600" height="875" alt="400 users 時靶機、資料庫、攻擊機的 CPU 與記憶體時間線"></div><figcaption>400 users：async 的靶機 CPU 約 80%，攻擊機與 DB 都很閒。</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="lab" id="a5">
+    <div class="lab-head">
+      <span class="eyebrow">A5 · pool starvation</span>
+      <h2>pool 小的時候，async 一點用也沒有</h2>
+      <p class="q">200 users、pg_sleep 50 ms、threadpool 40，pool 10 / 20 / 50 / 100，sync 與 async 各一輪。</p>
+    </div>
+    <ul class="findings">
+      <li>pool 10、20：兩者一樣（1.04×、0.98×），RPS 貼著 pool ÷ delay 走。共用的 pool 是瓶頸。</li>
+      <li>pool 50 起才分開：sync 停在約 390 RPS，async 到 529、562。</li>
+      <li>pool 50 → 100 async 只多 6%：靶機 CPU 已到 92%，瓶頸從 pool 轉到 event loop 的 CPU。</li>
+    </ul>
+    <div class="figs">
+      <figure><div class="plate"><img src="a5_pool_starvation/figures/pool_sweep.png" width="1600" height="638" alt="pool 大小對 RPS 與 p95 的掃描，pool 20 以下兩線重疊，50 以上分開"></div><figcaption>pool ≤ 20 兩條線重疊，pool ≥ 50 才分開。</figcaption></figure>
+      <figure><div class="plate"><img src="a5_pool_starvation/figures/app_cpu.png" width="1600" height="638" alt="pool 大小對靶機平均 CPU，async 在 pool 100 時達 92%"></div><figcaption>async 的 CPU 一路逼近 1 核（藍色虛線）。</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="lab" id="a6">
+    <div class="lab-head">
+      <span class="eyebrow">A6 · threadpool 大小</span>
+      <h2>調大 threadpool，sync 追平 async</h2>
+      <p class="q">200 users、pool 100、pg_sleep 100 ms，threadpool 20 / 40 / 80 / 160。</p>
+    </div>
+    <ul class="findings">
+      <li>sync：149 → 265 → 377 → 478 RPS；async 四種設定都在 479–496（threadpool 只影響 <code>def</code> 端點）。</li>
+      <li>threadpool 160 時 sync 478 = async 479。兩邊撞上同一個天花板：約 1 核的 CPU（threads 受 GIL 限制，async 只有一條 event loop）。</li>
+      <li>代價：sync 的靶機 CPU 40% → 92%，記憶體峰值 126 → 149 MiB。</li>
+      <li class="verdict">這個 workload 裡，async 的優勢有一部分其實是預設 threadpool 40 太小。</li>
+    </ul>
+    <div class="figs">
+      <figure><div class="plate"><img src="a6_threadpool/figures/threadpool_sweep.png" width="1600" height="678" alt="threadpool 大小對 RPS 與 p95，sync 隨 threadpool 上升，在 160 與 async 相交"></div><figcaption>sync（橘）在 threadpool 160 碰到 async（藍）。</figcaption></figure>
+      <figure><div class="plate"><img src="a6_threadpool/figures/threadpool_cost.png" width="1600" height="638" alt="threadpool 大小對靶機記憶體峰值與平均 CPU"></div><figcaption>追平的代價：CPU 與記憶體。</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="lab" id="a7">
+    <div class="lab-head">
+      <span class="eyebrow">A7 · ORM 的成本</span>
+      <h2>ORM 讓 async 每個請求的 CPU 變成 3 倍</h2>
+      <p class="q">同一句 SQL、同一個 pool、同一個 response schema，只換存取層。100 users、pool 100、pg_sleep 100 ms、每輪 45 s。</p>
+    </div>
+    <ul class="findings">
+      <li>async：raw driver 806 → Core 645 → ORM 379 RPS（−53%）；sync：352 → 342 → 292（−17%）。</li>
+      <li>每個請求的靶機 CPU：async 0.61 → 1.83 ms。sync 的瓶頸本來就是 threadpool，所以掉得少。</li>
+      <li>async 領先 2.29× → 1.88× → 1.30×。舊 README 說的「raw 2.5× → ORM 1.5×」重現了，這次有原始數據。</li>
+    </ul>
+    <div class="figs">
+      <figure><div class="plate"><img src="a7_orm_cost/figures/layers_rps_p95.png" width="1600" height="644" alt="raw、core、orm 三種存取層的 sync 與 async RPS 與 p95 分組長條"></div><figcaption>藍色柱一路往下掉，橘色柱幾乎不動。</figcaption></figure>
+      <figure><div class="plate"><img src="a7_orm_cost/figures/async_lead.png" width="1600" height="591" alt="async 對 sync 的 RPS 倍數，raw 2.29、core 1.88、orm 1.30"></div><figcaption>async 的領先倍數。</figcaption></figure>
+      <figure><div class="plate"><img src="a7_orm_cost/figures/app_cpu.png" width="1600" height="684" alt="三種存取層的靶機平均 CPU 與每個請求的 CPU 時間"></div><figcaption>右圖：每個請求的 CPU 時間 = 平均 CPU ÷ RPS。</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="lab" id="a8">
+    <div class="lab-head">
+      <span class="eyebrow">A8 · 階梯加壓</span>
+      <h2>async 變慢，sync 直接倒</h2>
+      <p class="q">users 10 → 100 → 1,000 → 5,000，每階 60 s；feed : users : message = 10 : 3 : 1，wait 1–3 s；Locust 單 process。</p>
+    </div>
+    <ul class="findings">
+      <li>1,000 users：async 約 480 RPS、p95 約 150 ms；sync 約 400 RPS、p95 已經約 1 s。</li>
+      <li>p95 破 1 s：sync 在 1,000 users，async 在加壓到 5,000 途中的 1,800 users。</li>
+      <li>5,000 users：兩邊記憶體都頂到 256 MiB。sync 的 app 容器在約 205 s 消失（極可能是 OOM kill），之後請求全部秒回 connection refused，整輪失敗率 64.8%。async 沒倒，p95 到 24 s，出現 631 次 HTTP 500。</li>
+      <li class="verdict">給 B、C 的 baseline：單一實例守住 p95 1 s，sync 約 1,000 users、async 約 1,800 users。</li>
+    </ul>
+    <div class="figs">
+      <figure><div class="plate"><img src="a8_step_load/figures/step_timeseries.png" width="1600" height="1353" alt="階梯加壓的 users、RPS、p95、失敗請求時間序列，sync 在約 210 秒後失敗請求暴增"></div><figcaption>sync 在約 210 s 後 RPS 暴增，但全是失敗請求（最下圖）。</figcaption></figure>
+      <figure><div class="plate"><img src="a8_step_load/figures/resources.png" width="1600" height="906" alt="靶機與攻擊機的 CPU、記憶體時間線，靶機記憶體在約 190 秒頂到 256 MiB"></div><figcaption>記憶體頂到上限後，sync 的 CPU 線中斷：容器不見了。</figcaption></figure>
+    </div>
+  </section>
+
+  <footer>
+    <p>重跑全部、或只重畫圖：</p>
+    <pre>uv run python -m labkit run all
+uv run python -m labkit plot all</pre>
+    <p>VM 上另有一個不相干的容器在跑，壓測期間平均 CPU 0.8%，對數據沒有實質影響。完整課程地圖在 repo 的 <code>CURRICULUM.md</code>。</p>
+  </footer>
+</div>
+
+</body>
+</html>

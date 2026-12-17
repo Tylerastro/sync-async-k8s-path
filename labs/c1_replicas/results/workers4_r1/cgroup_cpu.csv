@@ -1,0 +1,3 @@
+ts,phase,pod,usage_usec,nr_periods,nr_throttled,throttled_usec,cpu_max
+1797449334.495,start,app-6766b65bbb-czxw7,2567598,86,1,2030,400000 100000
+1797449367.179,end,app-6766b65bbb-czxw7,104118683,410,1,2030,400000 100000

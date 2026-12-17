@@ -1,0 +1,3 @@
+ts,phase,pod,usage_usec,nr_periods,nr_throttled,throttled_usec,cpu_max
+1797449694.561,start,app-699ff9497-dwkkn,1551940,81,0,0,200000 100000
+1797449727.219,end,app-699ff9497-dwkkn,50259747,399,0,0,200000 100000

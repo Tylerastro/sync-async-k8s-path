@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/sync/posts,"ConnectionRefusedError(111, 'Connection refused')",7,2026-12-16T18:19:05Z,2026-12-16T18:19:06Z

@@ -1,0 +1,23 @@
+===== app-f49fc7575-2ntf5 =====
+2026-12-16T19:42:47.126752911Z INFO:     Started server process [1]
+2026-12-16T19:42:47.126768911Z INFO:     Waiting for application startup.
+2026-12-16T19:42:47.292947766Z INFO:     Application startup complete.
+2026-12-16T19:42:47.293052683Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+===== app-f49fc7575-4xkrk =====
+2026-12-16T19:42:47.128552289Z INFO:     Started server process [1]
+2026-12-16T19:42:47.128557330Z INFO:     Waiting for application startup.
+2026-12-16T19:42:47.298844151Z INFO:     Application startup complete.
+2026-12-16T19:42:47.298952860Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+===== app-f49fc7575-5zbdv =====
+2026-12-16T19:42:47.128539247Z INFO:     Started server process [1]
+2026-12-16T19:42:47.128560289Z INFO:     Waiting for application startup.
+2026-12-16T19:42:47.300139320Z INFO:     Application startup complete.
+2026-12-16T19:42:47.300233278Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+===== app-f49fc7575-gcgjx =====
+2026-12-16T19:42:47.128455039Z INFO:     Started server process [1]
+2026-12-16T19:42:47.128460955Z INFO:     Waiting for application startup.
+2026-12-16T19:42:47.301928906Z INFO:     Application startup complete.
+2026-12-16T19:42:47.302058365Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)

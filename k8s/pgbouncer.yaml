@@ -1,0 +1,91 @@
+# PgBouncer：夾在 app 與 PostgreSQL 中間的連線池。
+#
+# 問題（C1）：每個 Pod 啟動就把 pool 開滿，連線數 = Pod 數 × 2 個 engine × pool，很快撞上 max_connections。
+# 但那些連線大多閒著：一個請求只在「交易進行中」需要一條 PG 連線。
+# transaction pooling：app 和 PgBouncer 之間的連線（client 連線）可以開很多、很便宜；
+# 只有交易開始時，PgBouncer 才從自己的小池子借一條真正的 PG 連線（server 連線），交易結束立刻收回。
+#
+# 它解不掉的：查詢「真的」佔住連線的時間（例如 pg_sleep、慢查詢、長交易）。
+# 需要的 server 連線數 = RPS × 每次交易佔用的時間 —— 這個數字 PgBouncer 改變不了（見 README 的 S 組數據）。
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pgbouncer
+  namespace: loadtest
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pgbouncer
+  template:
+    metadata:
+      labels:
+        app: pgbouncer
+    spec:
+      # 預設 true：K8s 會替 namespace 裡每個 Service 注入一組 env，例如 Service「db」→ DB_PORT=tcp://10.x.x.x:5432。
+      # 這顆 image 正好用 DB_PORT 當「PostgreSQL 的 port」，被蓋成 tcp://... 之後 PgBouncer 報 invalid port、
+      # 所有連線都回「no such database」（實際踩到的坑）。關掉這個舊機制；服務位址一律用 DNS 名稱。
+      enableServiceLinks: false
+      containers:
+        - name: pgbouncer
+          image: edoburu/pgbouncer:v1.26.1-p0   # PgBouncer 1.26.1；版本釘死（prepared statement 的支援和版本有關）
+          env:
+            - name: DB_HOST
+              value: db                          # 後面接的 PostgreSQL Service
+            - name: DB_PORT
+              value: "5432"                      # 明寫出來：就算 enableServiceLinks 被改回 true 也不會被蓋掉
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef: {name: db-credentials, key: POSTGRES_USER}
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: db-credentials, key: POSTGRES_PASSWORD}
+            - name: AUTH_TYPE
+              value: scram-sha-256               # PG 17 預設用 SCRAM 存密碼；md5 會連不上
+            - name: POOL_MODE
+              value: transaction                 # 預設是 session（client 斷線才歸還，等於沒有多工）
+            - name: MAX_CLIENT_CONN
+              value: "1000"                      # 預設 100：所有 Pod 的 pool 加起來不能超過它
+            - name: DEFAULT_POOL_SIZE
+              value: "150"                       # 預設 20：每組 (user, database) 最多幾條 server 連線 —— PG 實際看到的連線數
+                                                 # C3 開到 150：流量每個交易佔住連線 100ms，需要的 server 連線 = RPS × 0.1s
+            # psycopg3 會把同一句 SQL 在同一條連線上執行超過 5 次（prepare_threshold 預設 5）後改用
+            # prepared statement。transaction pooling 下，下一個交易可能拿到另一條 server 連線，
+            # 上面沒有這個 prepared statement → 「prepared statement "_pg3_0" does not exist」。
+            # PgBouncer 1.21 起會追蹤協定層的 prepared statement、在需要的 server 連線上補建；1.24 起
+            # max_prepared_statements 預設 200（0 = 關閉）。psycopg 文件要求：psycopg ≥ 3.2、PgBouncer ≥ 1.22、
+            # libpq ≥ 17（本專案：psycopg 3.3.4、libpq 18、PgBouncer 1.26.1）。寫出來，不靠預設值。
+            # C2 的唯讀流量實測不會觸發：還連線時的 ROLLBACK 讓 psycopg 的計數歸零。
+            # 有 commit 的請求、或一個交易裡同一句 SQL 跑超過 5 次，就會用到（見 C2 README），所以保留 200。
+            - name: MAX_PREPARED_STATEMENTS
+              value: "200"
+            - name: STATS_USERS
+              value: app                         # 允許 app 這個帳號查 SHOW POOLS（觀察 client 排隊數用）
+          ports:
+            - name: pgbouncer
+              containerPort: 5432
+          resources:
+            requests:
+              cpu: 250m
+              memory: 32Mi
+            limits:
+              cpu: "1"                           # PgBouncer 是單執行緒，給再多核心也只用一顆
+              memory: 128Mi
+          readinessProbe:
+            tcpSocket:
+              port: pgbouncer
+            periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pgbouncer
+  namespace: loadtest
+spec:
+  type: ClusterIP
+  selector:
+    app: pgbouncer
+  ports:
+    - name: pgbouncer
+      port: 5432
+      targetPort: pgbouncer

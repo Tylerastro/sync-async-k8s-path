@@ -1,0 +1,10 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/async/posts,"gaierror(-5, 'No address associated with hostname')",241,2026-12-16T20:23:52Z,2026-12-16T20:25:56Z
+GET,/async/users,"gaierror(-5, 'No address associated with hostname')",63,2026-12-16T20:23:56Z,2026-12-16T20:25:56Z
+GET,/async/users,"ConnectionRefusedError(111, 'Connection refused')",9,2026-12-16T20:23:06Z,2026-12-16T20:23:51Z
+POST,/async/message,"gaierror(-5, 'No address associated with hostname')",16,2026-12-16T20:24:00Z,2026-12-16T20:25:44Z
+GET,/async/users,LocustBadStatusCode(code=500),42,2026-12-16T20:23:17Z,2026-12-16T20:24:17Z
+GET,/async/posts,"ConnectionRefusedError(111, 'Connection refused')",27,2026-12-16T20:23:06Z,2026-12-16T20:23:55Z
+POST,/async/message,"ConnectionRefusedError(111, 'Connection refused')",2,2026-12-16T20:23:09Z,2026-12-16T20:23:15Z
+POST,/async/message,LocustBadStatusCode(code=500),11,2026-12-16T20:23:34Z,2026-12-16T20:24:32Z
+GET,/async/posts,LocustBadStatusCode(code=500),98,2026-12-16T20:23:16Z,2026-12-16T20:24:41Z

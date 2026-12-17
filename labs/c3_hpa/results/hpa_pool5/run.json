@@ -1,0 +1,83 @@
+{
+  "lab": "c3_hpa",
+  "question": "打垮單一實例的階梯流量，HPA 跟得上嗎？新 Pod 多久能用？CPU 是對的指標嗎？",
+  "run": {
+    "id": "hpa_pool5",
+    "label": "HPA 1→4（pool 5）",
+    "user_classes": [
+      "SocialUser"
+    ],
+    "users": null,
+    "spawn_rate": null,
+    "duration_s": null,
+    "processes": null,
+    "app": {
+      "db_pool_size": 5,
+      "threadpool_size": 40
+    },
+    "locust_env": {
+      "STEP_SECONDS": "90"
+    },
+    "extra_args": [],
+    "params": {
+      "case": "hpa_pool5",
+      "pool": 5
+    },
+    "reset_db": true,
+    "k8s": {
+      "manifests": "manifests",
+      "exclude": [],
+      "replicas": null,
+      "workers": 1,
+      "cpu_limit": null,
+      "cpu_request": null,
+      "memory_limit": null,
+      "liveness": true,
+      "strategy": null,
+      "db_max_connections": null,
+      "pre_stop_sleep_s": null,
+      "env": {},
+      "deploy_env": {},
+      "wait_ready": true,
+      "settle_s": 20.0,
+      "actions": [],
+      "host_by_ip": true
+    }
+  },
+  "started_at": "2026-12-17T05:22:04.153013+08:00",
+  "ended_at": "2026-12-17T05:29:35.965075+08:00",
+  "git_sha": "f7af0cc-dirty",
+  "docker_cpus": 10,
+  "foreign_containers": [],
+  "command": [
+    "docker",
+    "compose",
+    "run",
+    "--rm",
+    "--no-deps",
+    "-T",
+    "-v",
+    "/Users/tyler/CodeSpace/sync-async-k8s-path/labs/c3_hpa/results/hpa_pool5:/mnt/out",
+    "-e",
+    "STEP_SECONDS=90",
+    "locust",
+    "-f",
+    "/mnt/labs/c3_hpa/locustfile.py",
+    "SocialUser",
+    "--host",
+    "http://192.168.194.151:8000",
+    "--headless",
+    "--csv",
+    "/mnt/out/locust",
+    "--html",
+    "/mnt/out/report.html",
+    "--csv-full-history"
+  ],
+  "smoke": false,
+  "project": "sync-async-k8s-path",
+  "cpusets": {
+    "locust": "4-7"
+  },
+  "locust_exit_code": 1,
+  "warnings": []
+}

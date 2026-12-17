@@ -1,0 +1,43 @@
+first_ts,last_ts,count,type,reason,object,message
+1797446753.000,1797446753.000,1,Normal,SuccessfulCreate,ReplicaSet/db-5454b6986c,Created pod: db-5454b6986c-s2xn6
+1797446753.000,1797446753.000,1,Normal,ScalingReplicaSet,Deployment/db,Scaled up replica set db-5454b6986c from 0 to 1
+1797446753.587,1797446753.587,1,Normal,Scheduled,Pod/db-5454b6986c-s2xn6,Successfully assigned loadtest/db-5454b6986c-s2xn6 to orbstack
+1797446754.000,1797446754.000,1,Normal,Pulled,Pod/db-5454b6986c-s2xn6,"Container image ""postgres:17-alpine"" already present on machine and can be accessed by the pod"
+1797446754.000,1797446754.000,1,Normal,Created,Pod/db-5454b6986c-s2xn6,Container created
+1797446754.000,1797446754.000,1,Normal,Started,Pod/db-5454b6986c-s2xn6,Container started
+1797446754.000,1797446754.000,1,Warning,Unhealthy,Pod/db-5454b6986c-s2xn6,Readiness probe failed: 127.0.0.1:5432 - no response 
+1797446757.000,1797446757.000,1,Normal,Pulled,Pod/app-6565f44685-9kh6f,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797446757.000,1797446757.000,1,Normal,Created,Pod/app-6565f44685-9kh6f,Container created
+1797446757.000,1797446757.000,1,Normal,Started,Pod/app-6565f44685-9kh6f,Container started
+1797446757.000,1797446757.000,1,Warning,Unhealthy,Pod/app-6565f44685-9kh6f,"Readiness probe failed: Get ""http://192.168.194.63:8000/readyz"": dial tcp 192.168.194.63:8000: connect: connection refused"
+1797446757.000,1797446757.000,1,Normal,Pulled,Pod/app-6565f44685-hch7w,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797446757.000,1797446757.000,1,Normal,Created,Pod/app-6565f44685-hch7w,Container created
+1797446757.000,1797446757.000,1,Normal,Started,Pod/app-6565f44685-hch7w,Container started
+1797446757.000,1797446757.000,1,Warning,Unhealthy,Pod/app-6565f44685-hch7w,"Readiness probe failed: Get ""http://192.168.194.64:8000/readyz"": dial tcp 192.168.194.64:8000: connect: connection refused"
+1797446757.000,1797446757.000,1,Normal,SuccessfulCreate,ReplicaSet/app-6565f44685,Created pod: app-6565f44685-9kh6f
+1797446757.000,1797446757.000,1,Normal,SuccessfulCreate,ReplicaSet/app-6565f44685,Created pod: app-6565f44685-hch7w
+1797446757.000,1797446757.000,1,Normal,ScalingReplicaSet,Deployment/app,Scaled up replica set app-6565f44685 from 0 to 2
+1797446757.160,1797446757.160,1,Normal,Scheduled,Pod/app-6565f44685-9kh6f,Successfully assigned loadtest/app-6565f44685-9kh6f to orbstack
+1797446757.164,1797446757.164,1,Normal,Scheduled,Pod/app-6565f44685-hch7w,Successfully assigned loadtest/app-6565f44685-hch7w to orbstack
+1797446796.000,1797446796.000,1,Normal,SuccessfulCreate,ReplicaSet/app-6ff55658cb,Created pod: app-6ff55658cb-xnbb7
+1797446796.000,1797446796.000,1,Normal,ScalingReplicaSet,Deployment/app,Scaled up replica set app-6ff55658cb from 0 to 1
+1797446796.780,1797446796.780,1,Normal,Scheduled,Pod/app-6ff55658cb-xnbb7,Successfully assigned loadtest/app-6ff55658cb-xnbb7 to orbstack
+1797446797.000,1797446797.000,1,Normal,Pulled,Pod/app-6ff55658cb-xnbb7,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797446797.000,1797446797.000,1,Normal,Created,Pod/app-6ff55658cb-xnbb7,Container created
+1797446797.000,1797446797.000,1,Normal,Started,Pod/app-6ff55658cb-xnbb7,Container started
+1797446797.000,1797446797.000,1,Warning,Unhealthy,Pod/app-6ff55658cb-xnbb7,"Readiness probe failed: Get ""http://192.168.194.65:8000/readyz"": dial tcp 192.168.194.65:8000: connect: connection refused"
+1797446798.000,1797446798.000,1,Normal,Killing,Pod/app-6565f44685-9kh6f,Stopping container app
+1797446798.000,1797446798.000,1,Normal,SuccessfulDelete,ReplicaSet/app-6565f44685,Deleted pod: app-6565f44685-9kh6f
+1797446798.000,1797446812.000,3,Normal,Pulled,Pod/app-6ff55658cb-h8f4l,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797446798.000,1797446812.000,3,Normal,Created,Pod/app-6ff55658cb-h8f4l,Container created
+1797446798.000,1797446812.000,3,Normal,Started,Pod/app-6ff55658cb-h8f4l,Container started
+1797446798.000,1797446812.000,3,Warning,Unhealthy,Pod/app-6ff55658cb-h8f4l,"Readiness probe failed: Get ""http://192.168.194.66:8000/readyz"": dial tcp 192.168.194.66:8000: connect: connection refused"
+1797446798.000,1797446798.000,1,Normal,SuccessfulCreate,ReplicaSet/app-6ff55658cb,Created pod: app-6ff55658cb-h8f4l
+1797446798.000,1797446798.000,1,Normal,ScalingReplicaSet,Deployment/app,Scaled down replica set app-6565f44685 from 2 to 1
+1797446798.000,1797446798.000,1,Normal,ScalingReplicaSet,Deployment/app,Scaled up replica set app-6ff55658cb from 1 to 2
+1797446798.305,1797446798.305,1,Normal,Scheduled,Pod/app-6ff55658cb-h8f4l,Successfully assigned loadtest/app-6ff55658cb-h8f4l to orbstack
+1797446802.000,1797446808.000,3,Warning,BackOff,Pod/app-6ff55658cb-h8f4l,Back-off restarting failed container app in pod app-6ff55658cb-h8f4l_loadtest(eb819c1a-4b82-4649-9b0a-36df108dcc2f)
+1797446814.000,1797446814.000,1,Normal,Killing,Pod/app-6565f44685-hch7w,Stopping container app
+1797446814.000,1797446814.000,1,Normal,SuccessfulDelete,ReplicaSet/app-6565f44685,Deleted pod: app-6565f44685-hch7w
+1797446814.000,1797446814.000,1,Normal,ScalingReplicaSet,Deployment/app,Scaled down replica set app-6565f44685 from 1 to 0
+1797446821.000,1797446821.000,1,Warning,Unhealthy,Pod/app-6565f44685-hch7w,"Readiness probe failed: Get ""http://192.168.194.64:8000/readyz"": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"

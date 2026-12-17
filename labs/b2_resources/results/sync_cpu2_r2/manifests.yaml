@@ -1,0 +1,186 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: loadtest
+data:
+  DB_POOL_SIZE: '50'
+  THREADPOOL_SIZE: '40'
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+  namespace: loadtest
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app
+  template:
+    metadata:
+      labels:
+        app: app
+    spec:
+      containers:
+      - name: app
+        image: loadtest-app:stage2
+        imagePullPolicy: Never
+        env:
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: db-credentials
+              key: POSTGRES_USER
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: db-credentials
+              key: POSTGRES_PASSWORD
+        - name: DATABASE_URL
+          value: postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@db:5432/social
+        - name: DB_POOL_SIZE
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: DB_POOL_SIZE
+        - name: THREADPOOL_SIZE
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: THREADPOOL_SIZE
+        ports:
+        - name: http
+          containerPort: 8000
+        resources:
+          requests:
+            cpu: 500m
+            memory: 128Mi
+          limits:
+            cpu: '2'
+            memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app
+  namespace: loadtest
+spec:
+  type: ClusterIP
+  selector:
+    app: app
+  ports:
+  - name: http
+    port: 8000
+    targetPort: http
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: db-init-sql
+  namespace: loadtest
+data:
+  init.sql: "-- Mini Social Platform schema + seed。\n-- 跟先前 in-memory 假資料同形狀：50 users\
+    \ / 200 posts。\n\nCREATE TABLE users (\n    id           int PRIMARY KEY,\n  \
+    \  username     text NOT NULL UNIQUE,\n    display_name text NOT NULL\n);\n\n\
+    CREATE TABLE posts (\n    id        int PRIMARY KEY,\n    author_id int  NOT NULL\
+    \ REFERENCES users (id),\n    content   text NOT NULL,\n    likes     int  NOT\
+    \ NULL DEFAULT 0\n);\n\nCREATE TABLE messages (\n    id           bigserial PRIMARY\
+    \ KEY,\n    sender_id    int  NOT NULL REFERENCES users (id),\n    recipient_id\
+    \ int  NOT NULL REFERENCES users (id),\n    content      text NOT NULL,\n    created_at\
+    \   timestamptz NOT NULL DEFAULT now()\n);\n\nINSERT INTO users (id, username,\
+    \ display_name)\nSELECT i, 'user' || i, 'User ' || i\nFROM generate_series(1,\
+    \ 50) AS i;\n\nINSERT INTO posts (id, author_id, content, likes)\nSELECT i, (i\
+    \ % 50) + 1, 'Post #' || i || ' — hello world', i * 3 % 17\nFROM generate_series(1,\
+    \ 200) AS i;\n"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: loadtest
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: db
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:17-alpine
+        args:
+        - postgres
+        - -c
+        - max_connections=200
+        envFrom:
+        - secretRef:
+            name: db-credentials
+        ports:
+        - name: postgres
+          containerPort: 5432
+        resources:
+          requests:
+            cpu: '1'
+            memory: 256Mi
+          limits:
+            cpu: '2'
+            memory: 1Gi
+        readinessProbe:
+          exec:
+            command:
+            - pg_isready
+            - -h
+            - 127.0.0.1
+            - -U
+            - app
+            - -d
+            - social
+          periodSeconds: 2
+        volumeMounts:
+        - name: init-sql
+          mountPath: /docker-entrypoint-initdb.d
+          readOnly: true
+        - name: pgdata
+          mountPath: /var/lib/postgresql/data
+      volumes:
+      - name: init-sql
+        configMap:
+          name: db-init-sql
+      - name: pgdata
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: loadtest
+spec:
+  type: ClusterIP
+  selector:
+    app: db
+  ports:
+  - name: postgres
+    port: 5432
+    targetPort: postgres
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: loadtest
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-credentials
+  namespace: loadtest
+type: Opaque
+stringData:
+  POSTGRES_USER: app
+  POSTGRES_PASSWORD: app
+  POSTGRES_DB: social

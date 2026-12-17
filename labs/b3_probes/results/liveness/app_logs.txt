@@ -1,0 +1,15 @@
+===== app-6bf658d4c5-glgwn（--previous，重啟前那一次）=====
+2026-12-16T18:41:53.345272265Z INFO:     Started server process [1]
+2026-12-16T18:41:53.345294807Z INFO:     Waiting for application startup.
+2026-12-16T18:41:53.675715343Z INFO:     Application startup complete.
+2026-12-16T18:41:53.675824882Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+2026-12-16T18:42:26.145366213Z INFO:     Shutting down
+2026-12-16T18:42:26.248017677Z INFO:     Waiting for application shutdown.
+2026-12-16T18:42:26.292481015Z INFO:     Application shutdown complete.
+2026-12-16T18:42:26.292515431Z INFO:     Finished server process [1]
+
+===== app-6bf658d4c5-glgwn =====
+2026-12-16T18:42:27.282229530Z INFO:     Started server process [1]
+2026-12-16T18:42:27.282238905Z INFO:     Waiting for application startup.
+2026-12-16T18:42:27.615563837Z INFO:     Application startup complete.
+2026-12-16T18:42:27.615644335Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)

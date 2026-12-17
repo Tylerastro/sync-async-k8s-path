@@ -1,0 +1,15 @@
+first_ts,last_ts,count,type,reason,object,message
+1797449557.000,1797449557.000,1,Normal,SuccessfulCreate,ReplicaSet/db-5454b6986c,Created pod: db-5454b6986c-6vx4m
+1797449557.000,1797449557.000,1,Normal,ScalingReplicaSet,Deployment/db,Scaled up replica set db-5454b6986c from 0 to 1
+1797449557.340,1797449557.340,1,Normal,Scheduled,Pod/db-5454b6986c-6vx4m,Successfully assigned loadtest/db-5454b6986c-6vx4m to orbstack
+1797449558.000,1797449558.000,1,Normal,Pulled,Pod/db-5454b6986c-6vx4m,"Container image ""postgres:17-alpine"" already present on machine and can be accessed by the pod"
+1797449558.000,1797449558.000,1,Normal,Created,Pod/db-5454b6986c-6vx4m,Container created
+1797449558.000,1797449558.000,1,Normal,Started,Pod/db-5454b6986c-6vx4m,Container started
+1797449558.000,1797449558.000,2,Warning,Unhealthy,Pod/db-5454b6986c-6vx4m,Readiness probe failed: 127.0.0.1:5432 - no response 
+1797449562.000,1797449562.000,1,Normal,Pulled,Pod/app-5b9cf49d7d-gqtmj,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797449562.000,1797449562.000,1,Normal,Created,Pod/app-5b9cf49d7d-gqtmj,Container created
+1797449562.000,1797449562.000,1,Normal,Started,Pod/app-5b9cf49d7d-gqtmj,Container started
+1797449562.000,1797449562.000,1,Normal,SuccessfulCreate,ReplicaSet/app-5b9cf49d7d,Created pod: app-5b9cf49d7d-gqtmj
+1797449562.000,1797449562.000,1,Normal,ScalingReplicaSet,Deployment/app,Scaled up replica set app-5b9cf49d7d from 0 to 1
+1797449562.022,1797449562.022,1,Normal,Scheduled,Pod/app-5b9cf49d7d-gqtmj,Successfully assigned loadtest/app-5b9cf49d7d-gqtmj to orbstack
+1797449563.000,1797449563.000,1,Warning,Unhealthy,Pod/app-5b9cf49d7d-gqtmj,"Readiness probe failed: Get ""http://192.168.194.67:8000/readyz"": dial tcp 192.168.194.67:8000: connect: connection refused"

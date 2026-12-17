@@ -1,0 +1,80 @@
+{
+  "lab": "a7_orm_cost",
+  "question": "ORM 把 row 轉成物件的成本，吃掉 async 多少優勢？",
+  "run": {
+    "id": "sync_orm",
+    "label": "sync · orm",
+    "user_classes": [
+      "OrmCostUser"
+    ],
+    "users": 100,
+    "spawn_rate": 50.0,
+    "duration_s": 45,
+    "processes": null,
+    "app": {
+      "db_pool_size": 100,
+      "threadpool_size": 40
+    },
+    "locust_env": {
+      "MODE": "sync",
+      "LAYER": "orm",
+      "DELAY_MS": "100"
+    },
+    "extra_args": [],
+    "params": {
+      "mode": "sync",
+      "layer": "orm"
+    },
+    "reset_db": true
+  },
+  "started_at": "2026-10-02T21:58:46.737766+08:00",
+  "ended_at": "2026-10-02T21:59:32.548402+08:00",
+  "git_sha": "f7af0cc-dirty",
+  "docker_cpus": 10,
+  "foreign_containers": [
+    "ncu-tom-local-db-1"
+  ],
+  "command": [
+    "docker",
+    "compose",
+    "run",
+    "--rm",
+    "--no-deps",
+    "-T",
+    "-v",
+    "/Users/tyler/CodeSpace/sync-async-k8s-path/labs/a7_orm_cost/results/sync_orm:/mnt/out",
+    "-e",
+    "MODE=sync",
+    "-e",
+    "LAYER=orm",
+    "-e",
+    "DELAY_MS=100",
+    "locust",
+    "-f",
+    "/mnt/labs/a7_orm_cost/locustfile.py",
+    "OrmCostUser",
+    "--host",
+    "http://app:8000",
+    "--headless",
+    "-u",
+    "100",
+    "-r",
+    "50",
+    "-t",
+    "45s",
+    "--csv",
+    "/mnt/out/locust",
+    "--html",
+    "/mnt/out/report.html",
+    "--csv-full-history"
+  ],
+  "smoke": false,
+  "project": "sync-async-k8s-path",
+  "cpusets": {
+    "app": "2,3",
+    "db": "0,1",
+    "locust": "4-7"
+  },
+  "locust_exit_code": 0,
+  "warnings": []
+}

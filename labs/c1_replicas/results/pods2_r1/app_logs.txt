@@ -1,0 +1,11 @@
+===== app-5b9cf49d7d-q8cpt =====
+2026-12-16T19:24:37.802991021Z INFO:     Started server process [1]
+2026-12-16T19:24:37.803005104Z INFO:     Waiting for application startup.
+2026-12-16T19:24:37.949573531Z INFO:     Application startup complete.
+2026-12-16T19:24:37.949734696Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+===== app-5b9cf49d7d-r9lgr =====
+2026-12-16T19:24:37.803024062Z INFO:     Started server process [1]
+2026-12-16T19:24:37.803034270Z INFO:     Waiting for application startup.
+2026-12-16T19:24:37.945888037Z INFO:     Application startup complete.
+2026-12-16T19:24:37.946003618Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)

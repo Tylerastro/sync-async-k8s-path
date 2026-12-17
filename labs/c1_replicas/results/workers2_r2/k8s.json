@@ -1,0 +1,43 @@
+{
+  "context": "orbstack",
+  "namespace": "loadtest",
+  "deploy_started_ts": 1797449676.199,
+  "apply_db_s": 7.1,
+  "apply_app_s": 10.7,
+  "env_source": {
+    "DB_POOL_SIZE": "ConfigMap/app-config.DB_POOL_SIZE",
+    "THREADPOOL_SIZE": "ConfigMap/app-config.THREADPOOL_SIZE"
+  },
+  "pods": [
+    {
+      "pod": "app-699ff9497-dwkkn",
+      "node": "orbstack",
+      "ready": true,
+      "serving": true,
+      "env": {
+        "DB_POOL_SIZE": "20",
+        "THREADPOOL_SIZE": "40"
+      },
+      "limits": {
+        "cpu": "2",
+        "memory": "512Mi"
+      },
+      "requests": {
+        "cpu": "2",
+        "memory": "128Mi"
+      },
+      "args": [
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000",
+        "--no-access-log",
+        "--workers",
+        "2"
+      ]
+    }
+  ],
+  "warnings": []
+}

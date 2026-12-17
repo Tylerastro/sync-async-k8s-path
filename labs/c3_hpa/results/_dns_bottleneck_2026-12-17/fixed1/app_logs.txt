@@ -1,0 +1,5 @@
+===== app-f49fc7575-p9kzx =====
+2026-12-16T20:01:24.739918631Z INFO:     Started server process [1]
+2026-12-16T20:01:24.739935465Z INFO:     Waiting for application startup.
+2026-12-16T20:01:24.977546676Z INFO:     Application startup complete.
+2026-12-16T20:01:24.977653010Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)

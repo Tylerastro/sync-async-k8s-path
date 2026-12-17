@@ -1,0 +1,4 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/async/users,LocustBadStatusCode(code=500),132,2026-10-02T14:03:20Z,2026-10-02T14:03:37Z
+POST,/async/message,LocustBadStatusCode(code=500),45,2026-10-02T14:03:21Z,2026-10-02T14:03:41Z
+GET,/async/posts,LocustBadStatusCode(code=500),454,2026-10-02T14:03:20Z,2026-10-02T14:03:39Z

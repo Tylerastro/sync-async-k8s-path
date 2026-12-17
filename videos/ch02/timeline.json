@@ -1,0 +1,115 @@
+{
+  "chapter": "ch02",
+  "title": "第 2 章　async 撐不住的時候",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "source": "estimate",
+  "duration": 237.1667,
+  "segments": [
+    {
+      "id": "hook",
+      "start": 0.0,
+      "end": 14.4,
+      "speech_start": 0.4,
+      "speech_end": 13.6,
+      "audio": null
+    },
+    {
+      "id": "pool_mech",
+      "start": 14.4,
+      "end": 26.9333,
+      "speech_start": 14.8,
+      "speech_end": 26.15,
+      "audio": null
+    },
+    {
+      "id": "pool_formula",
+      "start": 26.9333,
+      "end": 42.1333,
+      "speech_start": 27.3333,
+      "speech_end": 41.333,
+      "audio": null
+    },
+    {
+      "id": "a5_result",
+      "start": 42.1333,
+      "end": 64.1333,
+      "speech_start": 42.5333,
+      "speech_end": 63.333,
+      "audio": null
+    },
+    {
+      "id": "a5_split",
+      "start": 64.1333,
+      "end": 84.8,
+      "speech_start": 64.5333,
+      "speech_end": 83.983,
+      "audio": null
+    },
+    {
+      "id": "cpu_mech",
+      "start": 84.8,
+      "end": 99.2667,
+      "speech_start": 85.2,
+      "speech_end": 98.45,
+      "audio": null
+    },
+    {
+      "id": "a7_result",
+      "start": 99.2667,
+      "end": 121.6667,
+      "speech_start": 99.6667,
+      "speech_end": 120.867,
+      "audio": null
+    },
+    {
+      "id": "a7_why",
+      "start": 121.6667,
+      "end": 142.3667,
+      "speech_start": 122.0667,
+      "speech_end": 141.567,
+      "audio": null
+    },
+    {
+      "id": "a8_setup",
+      "start": 142.3667,
+      "end": 154.3667,
+      "speech_start": 142.7667,
+      "speech_end": 153.567,
+      "audio": null
+    },
+    {
+      "id": "a8_result",
+      "start": 154.3667,
+      "end": 183.6667,
+      "speech_start": 154.7667,
+      "speech_end": 182.867,
+      "audio": null
+    },
+    {
+      "id": "a8_fail",
+      "start": 183.6667,
+      "end": 202.7667,
+      "speech_start": 184.0667,
+      "speech_end": 201.967,
+      "audio": null
+    },
+    {
+      "id": "takeaway",
+      "start": 202.7667,
+      "end": 223.4667,
+      "speech_start": 203.1667,
+      "speech_end": 222.667,
+      "audio": null
+    },
+    {
+      "id": "next",
+      "start": 223.4667,
+      "end": 237.1667,
+      "speech_start": 223.8667,
+      "speech_end": 236.367,
+      "audio": null
+    }
+  ]
+}

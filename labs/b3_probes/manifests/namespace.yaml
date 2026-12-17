@@ -1,0 +1,7 @@
+# Namespace：把這門課的所有物件圈在一起。
+# 好處：`kubectl -n loadtest get all` 一眼看完；收拾時 `kubectl delete ns loadtest` 一次刪乾淨，
+# 不會誤刪 kube-system 之類的系統元件。
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: loadtest

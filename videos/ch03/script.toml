@@ -1,0 +1,107 @@
+# 第 3 章影片的講稿來源（唯一來源）。論點與用詞對齊 course/03-kubernetes.md。
+# 數字一律來自 data.py（labs/b*/results/）；改數字前先回 CSV 核對。
+title = "第 3 章　搬上 Kubernetes：同一台靶機、新的規則"
+
+[[segment]]
+id = "hook"
+min_s = 10
+visual = "第 2 章結尾的問題「那開多個 worker 不就好了？」淡出；compose 的靶機容器方塊滑到右邊，外框變成 Pod、外面再套上 Deployment 的虛線框。"
+text = """
+第 2 章最後問：開多個 worker 不就好了？
+加 process 之前，先把同一台靶機原封不動搬上 Kubernetes。
+"""
+
+[[segment]]
+id = "objects"
+min_s = 17
+visual = "叢集示意：左邊 Locust users，中間 Service（列出 endpoints），右邊 Deployment 框裡 2 個 Pod，最右 PostgreSQL。請求點沿著連線經過 Service 走到 Pod。三個名詞依序亮起並各配一行說明。"
+text = """
+Pod 是調度的最小單位，這裡一個 Pod 就是一個靶機容器。
+Deployment 宣告要幾個一樣的 Pod，少了會補，也負責換版。
+Service 給一個固定名稱，把新連線分給 Ready 的 Pod。
+"""
+
+[[segment]]
+id = "b1"
+min_s = 12
+visual = "B1：async 四輪依執行順序（compose、K8s、K8s、compose）的 RPS 長條，同平台兩次之間標出差距。條件：200 users、delay_ms=50、pool 50、1 個 worker。"
+text = """
+B1 先看搬家的成本：兩邊各跑兩次，K8s 平均低 6%，但同一個平台重跑一次，差距一樣大。分不出是搬家的成本還是雜訊。
+"""
+
+[[segment]]
+id = "b2_mech"
+min_s = 15
+visual = "CFS 配額示意：時間軸切成 100 ms 的週期，三列 limit 0.5／1／2 核。process 在每個週期裡跑，limit 0.5 時跑到 50 ms 配額用完，剩下的時間標紅「節流」。"
+text = """
+K8s 的 CPU limit 不是核心數，而是配額：每 100 毫秒一個週期，limit 0.5 核，每個週期就只能跑 50 毫秒，用完就被暫停到下一個週期，這叫節流。
+"""
+
+[[segment]]
+id = "b2_result"
+min_s = 17
+visual = "B2：limit 0.5／1／2 核的 async、sync RPS 長條（兩次平均），下面一列是被節流的週期比例，再下面是實際用掉的核心數。條件：200 users、delay_ms=50、pool 50。"
+text = """
+B2 把 limit 從 0.5 調到 2 核。0.5 到 1 核，async 從 307 漲到 519，因為 0.5 核時九成五的週期被節流。
+1 到 2 核是 516，沒有再漲：async 在 1 核時就沒被節流，只用了 0.77 核。加大單一 Pod 的 limit，買不到吞吐量。
+"""
+
+[[segment]]
+id = "b3_mech"
+min_s = 14
+visual = "一個 Pod 下方兩個 probe 燈。readiness 變紅：Service 的 endpoints 把它劃掉，新連線不再進來，容器照跑。liveness 變紅：Pod 重啟，↻ 加一。"
+text = """
+接著是健康檢查。readiness 失敗，Pod 被拿出 Service 的名單，不再分到新連線；liveness 失敗，kubelet 重啟容器。
+"""
+
+[[segment]]
+id = "b3_result"
+min_s = 17
+visual = "B3 兩條 150 秒的時間軸：有 liveness（Ready 斷斷續續、4 個重啟記號）與只有 readiness（第 14 秒起一直 NotReady）。右邊主端點成功數 131 對 147，上方虛線是上限 150。"
+text = """
+B3 打 A3 那個卡住 event loop 的端點，150 秒最多做完 150 個。
+有 liveness 的那輪重啟 4 次，主端點只成功 131 個；沒有 liveness 反而有 147 個。重啟只會切斷排隊中的請求。
+"""
+
+[[segment]]
+id = "b3_keepalive"
+min_s = 14
+visual = "Pod 標成 NotReady、Service 的 endpoints 是空的。新的連線走到 Service 大多被打 ×（Connection refused；另有 15 次連線逾時）；兩條早就建立的 keep-alive 連線仍直通 Pod，請求點慢慢地照樣往返。"
+text = """
+沒有 liveness 那輪，Pod 第 14 秒就 NotReady，新連線大多被拒絕，之後卻還有請求陸續成功。
+NotReady 只擋新連線；這些請求，推論是走早就建立的 keep-alive 連線。
+"""
+
+[[segment]]
+id = "b4_mech"
+min_s = 16
+visual = "RollingUpdate 示意：Deployment 裡 2 個 v1 Pod；多起一個 v2，Ready 後加進 Service；一個 v1 先從 endpoints 劃掉、標 preStop sleep 5，再結束；重複一次，最後剩 2 個 v2。"
+text = """
+最後是換版。RollingUpdate 先多起一個新 Pod，Ready 了才停一個舊的；舊 Pod 停下前先 preStop 睡 5 秒，等 Service 把它拿掉。
+"""
+
+[[segment]]
+id = "b4_result"
+min_s = 20
+visual = "B4 三條逐秒成功 RPS（0–120 秒），第 30 秒換版：RollingUpdate + preStop 持平、0 失敗；沒有 preStop 掉到 430、89 個失敗（refused 69、逾時 20）；Recreate 掉到 0，沒有 Ready Pod 只有第 36–41 秒，第 95 秒 100 個逾時後才恢復。條件：2 Pod、100 users、client 逾時 60 s。"
+text = """
+B4 在第 30 秒換版。RollingUpdate 加 preStop，0 失敗。拿掉 preStop，失敗只有 89 個，但 20 個請求卡了 60 秒，成功 RPS 掉了兩成。
+Recreate 沒有 Pod 的時間只有 6 秒，使用者卻停了 61 秒。推論是舊連線卡住、要等 client 60 秒逾時，這次沒有抓封包證明。
+"""
+
+[[segment]]
+id = "b4_budget"
+min_s = 17
+visual = "連線預算：(replicas + maxSurge) × workers × engine 數 × (pool_size + max_overflow) ≤ max_connections − 保留連線。pool 30：(2+1)×1×2×(30+0)=180 ≤ 200；pool 50：(2+1)×1×2×(50+0)=300 > 200（本專案 workers=1、max_overflow=0）。pool 50 時，PostgreSQL 的 200 格被兩個舊 Pod 填滿，第 3 個 Pod 拿不到連線、CrashLoopBackOff ↻3；旁邊舊 Pod 照常服務 508 RPS、0 失敗，第 92 秒 ProgressDeadlineExceeded。"
+text = """
+還有連線預算：換版當下有 replicas 加 maxSurge 個 Pod，每個 Pod 兩個 engine 各開滿 pool。
+pool 50 時，三個 Pod 要 300 條連線，超過上限 200。新 Pod 一直重啟，rollout 卡住，錯誤率卻是 0，只有看 rollout 狀態才會發現。
+"""
+
+[[segment]]
+id = "next"
+min_s = 12
+visual = "左：一個 Pod 的 limit 從 1 核拉到 2 核，RPS 不動。右：Pod 從 1 個複製成 4 個。下方：第 4 章　加 Pod。"
+text = """
+搬上 K8s 沒有改變瓶頸，加大單一 Pod 也買不到吞吐量。下一章開始加 Pod 的數量，看吞吐量能不能跟著成長。
+"""

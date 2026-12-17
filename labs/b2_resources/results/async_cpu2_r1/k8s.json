@@ -1,0 +1,33 @@
+{
+  "context": "orbstack",
+  "namespace": "loadtest",
+  "deploy_started_ts": 1797445974.429,
+  "apply_db_s": 8.1,
+  "apply_app_s": 9.9,
+  "env_source": {
+    "DB_POOL_SIZE": "ConfigMap/app-config.DB_POOL_SIZE",
+    "THREADPOOL_SIZE": "ConfigMap/app-config.THREADPOOL_SIZE"
+  },
+  "pods": [
+    {
+      "pod": "app-7dcc9b55b4-vvggj",
+      "node": "orbstack",
+      "ready": true,
+      "serving": true,
+      "env": {
+        "DB_POOL_SIZE": "50",
+        "THREADPOOL_SIZE": "40"
+      },
+      "limits": {
+        "cpu": "2",
+        "memory": "256Mi"
+      },
+      "requests": {
+        "cpu": "500m",
+        "memory": "128Mi"
+      },
+      "args": []
+    }
+  ],
+  "warnings": []
+}

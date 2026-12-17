@@ -11,7 +11,7 @@ pool 大小用 DB_POOL_SIZE 控制，搭配 max_overflow=0 → 固定大小（�
 壓測時把它從 10 調到 100，觀察 p95 的變化。
 
 pool_timeout 預設 30s：pool 耗盡時請求會等 30s 才丟 TimeoutError ——
-demo6 看到的某些 error 就是它。
+A8 看到的某些 error 就是它。
 """
 
 import os

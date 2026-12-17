@@ -1,0 +1,3 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/async/posts,"RetriesExceeded('http://app.loadtest.svc.cluster.local:8000/async/posts?delay_ms=50', 0, original=timed out)",20,2026-12-16T18:50:17Z,2026-12-16T18:50:23Z
+GET,/async/posts,"ConnectionRefusedError(111, 'Connection refused')",69,2026-12-16T18:49:17Z,2026-12-16T18:49:23Z

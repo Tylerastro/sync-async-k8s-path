@@ -1,0 +1,79 @@
+{
+  "lab": "b1_first_deploy",
+  "question": "同一個靶機搬上 K8s，效能差多少？",
+  "run": {
+    "id": "compose_async_r2",
+    "label": "compose · async · 第 2 次",
+    "user_classes": [
+      "AsyncPostsUser"
+    ],
+    "users": 200,
+    "spawn_rate": 100.0,
+    "duration_s": 30,
+    "processes": null,
+    "app": {
+      "db_pool_size": 50,
+      "threadpool_size": 40
+    },
+    "locust_env": {
+      "DELAY_MS": "50"
+    },
+    "extra_args": [],
+    "params": {
+      "platform": "compose",
+      "mode": "async",
+      "rep": 2,
+      "case": "async · 第 2 次"
+    },
+    "reset_db": true,
+    "k8s": null
+  },
+  "started_at": "2026-12-17T02:21:16.085737+08:00",
+  "ended_at": "2026-12-17T02:21:46.799374+08:00",
+  "git_sha": "f7af0cc-dirty",
+  "docker_cpus": 10,
+  "foreign_containers": [
+    "k8s_coredns_coredns-74668dc745-fh5pr_kube-system_b03d2ac1-c7c4-45e1-aeba-3037e595be42_0",
+    "k8s_local-path-provisioner_local-path-provisioner-77b9867795-rqc5t_kube-system_dc1f73b2-f114-441b-a8ed-b0ad11c7b67e_0",
+    "k8s_metrics-server_metrics-server-5c48d6699f-x5lbx_kube-system_0764fba5-4c00-4d25-b3b9-e06af474bbba_0"
+  ],
+  "command": [
+    "docker",
+    "compose",
+    "run",
+    "--rm",
+    "--no-deps",
+    "-T",
+    "-v",
+    "/Users/tyler/CodeSpace/sync-async-k8s-path/labs/b1_first_deploy/results/compose_async_r2:/mnt/out",
+    "-e",
+    "DELAY_MS=50",
+    "locust",
+    "-f",
+    "/mnt/labs/b1_first_deploy/locustfile.py",
+    "AsyncPostsUser",
+    "--host",
+    "http://app:8000",
+    "--headless",
+    "-u",
+    "200",
+    "-r",
+    "100",
+    "-t",
+    "30s",
+    "--csv",
+    "/mnt/out/locust",
+    "--html",
+    "/mnt/out/report.html",
+    "--csv-full-history"
+  ],
+  "smoke": false,
+  "project": "sync-async-k8s-path",
+  "cpusets": {
+    "app": "2,3",
+    "db": "0,1",
+    "locust": "4-7"
+  },
+  "locust_exit_code": 0,
+  "warnings": []
+}

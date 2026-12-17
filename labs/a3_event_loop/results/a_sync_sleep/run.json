@@ -1,0 +1,87 @@
+{
+  "lab": "a3_event_loop",
+  "question": "一個 blocking 呼叫為什麼能凍結整個服務？",
+  "run": {
+    "id": "a_sync_sleep",
+    "label": "A · time.sleep(1)",
+    "user_classes": [
+      "SyncSleepUser",
+      "HealthzProbe"
+    ],
+    "users": 21,
+    "spawn_rate": 21.0,
+    "duration_s": 30,
+    "processes": null,
+    "app": {
+      "db_pool_size": 5,
+      "threadpool_size": 40
+    },
+    "locust_env": {
+      "SLEEP_SECONDS": "1",
+      "FIB_N": "30",
+      "PROBE_INTERVAL_S": "0.5",
+      "PROBE_TIMEOUT_S": "5"
+    },
+    "extra_args": [
+      "--csv-full-history"
+    ],
+    "params": {
+      "variant": "A",
+      "endpoint": "/experiments/sync-sleep"
+    },
+    "reset_db": true
+  },
+  "started_at": "2026-10-02T21:36:39.287490+08:00",
+  "ended_at": "2026-10-02T21:37:10.209549+08:00",
+  "git_sha": "f7af0cc-dirty",
+  "docker_cpus": 10,
+  "foreign_containers": [
+    "ncu-tom-local-db-1"
+  ],
+  "command": [
+    "docker",
+    "compose",
+    "run",
+    "--rm",
+    "--no-deps",
+    "-T",
+    "-v",
+    "/Users/tyler/CodeSpace/sync-async-k8s-path/labs/a3_event_loop/results/a_sync_sleep:/mnt/out",
+    "-e",
+    "SLEEP_SECONDS=1",
+    "-e",
+    "FIB_N=30",
+    "-e",
+    "PROBE_INTERVAL_S=0.5",
+    "-e",
+    "PROBE_TIMEOUT_S=5",
+    "locust",
+    "-f",
+    "/mnt/labs/a3_event_loop/locustfile.py",
+    "SyncSleepUser",
+    "HealthzProbe",
+    "--host",
+    "http://app:8000",
+    "--headless",
+    "-u",
+    "21",
+    "-r",
+    "21",
+    "-t",
+    "30s",
+    "--csv",
+    "/mnt/out/locust",
+    "--html",
+    "/mnt/out/report.html",
+    "--csv-full-history"
+  ],
+  "smoke": false,
+  "project": "sync-async-k8s-path",
+  "cpusets": {
+    "app": "2,3",
+    "db": "0,1",
+    "locust": "4-7"
+  },
+  "locust_exit_code": 1,
+  "warnings": []
+}

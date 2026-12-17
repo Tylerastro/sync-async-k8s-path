@@ -1,0 +1,9 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/healthz (probe),"ConnectTimeoutError(<HTTPConnection(host='app.loadtest.svc.cluster.local', port=8000) at 0xffff9e90f550>, 'Connection to app.loadtest.svc.cluster.local timed out. (connect timeout=5.0)')",1,2026-12-16T18:41:49Z,2026-12-16T18:41:49Z
+GET,/healthz (probe),"ConnectTimeoutError(<HTTPConnection(host='app.loadtest.svc.cluster.local', port=8000) at 0xffff9e90f250>, 'Connection to app.loadtest.svc.cluster.local timed out. (connect timeout=5.0)')",1,2026-12-16T18:41:43Z,2026-12-16T18:41:43Z
+GET,/healthz (probe),"ReadTimeout(ReadTimeoutError(""HTTPConnectionPool(host='app.loadtest.svc.cluster.local', port=8000): Read timed out. (read timeout=5.0)""))",12,2026-12-16T18:40:29Z,2026-12-16T18:42:44Z
+GET,/experiments/sync-sleep,"ConnectionResetError(104, 'Connection reset by peer')",58,2026-12-16T18:40:48Z,2026-12-16T18:42:26Z
+GET,/experiments/sync-sleep,"ConnectionRefusedError(111, 'Connection refused')",35,2026-12-16T18:40:48Z,2026-12-16T18:42:31Z
+GET,/healthz (probe),"ConnectTimeoutError(<HTTPConnection(host='app.loadtest.svc.cluster.local', port=8000) at 0xffff9e798250>, 'Connection to app.loadtest.svc.cluster.local timed out. (connect timeout=5.0)')",1,2026-12-16T18:42:31Z,2026-12-16T18:42:31Z
+GET,/healthz (probe),"ConnectTimeoutError(<HTTPConnection(host='app.loadtest.svc.cluster.local', port=8000) at 0xffff9e79b450>, 'Connection to app.loadtest.svc.cluster.local timed out. (connect timeout=5.0)')",1,2026-12-16T18:41:54Z,2026-12-16T18:41:54Z
+GET,/healthz (probe),"ConnectionRefusedError(111, 'Connection refused')",44,2026-12-16T18:40:35Z,2026-12-16T18:42:32Z

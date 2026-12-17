@@ -14,4 +14,9 @@ dependencies = [
 [dependency-groups]
 dev = [
     "locust>=2.44.1",
+    "matplotlib>=3.11.2",
+    "pandas>=3.0.6",
+]
+video = [
+    "playwright>=1.66.0",
 ]

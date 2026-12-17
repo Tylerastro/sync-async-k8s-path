@@ -1,0 +1,130 @@
+# 靶機（FastAPI）。B2 把設定從 Deployment 裡拆出來：
+#   - 可調的旋鈕（pool、threadpool）→ ConfigMap app-config
+#   - 帳密 → Secret db-credentials（secret.yaml），DATABASE_URL 由它組出來
+#   - resources 分成 requests（排程用的保證量）與 limits（硬上限）
+#
+# 改了 ConfigMap 之後 Pod 不會自己變：env 只在容器「啟動時」讀一次。
+# 要讓新值生效，得重建 Pod：kubectl -n loadtest rollout restart deploy/app
+#
+# B3 加上兩個 probe（kubelet 定期對容器做的健康檢查）：
+#   readinessProbe 失敗 → Pod 從 Service 的後端名單拿掉（不再分到新流量），容器照跑
+#   livenessProbe  失敗 → kubelet 重啟容器
+# 兩者打的端點刻意不同：/readyz 會真的查一次 DB（能不能服務），/healthz 不碰 DB（process 還活著嗎）。
+# 如果 liveness 也查 DB，DB 一慢，所有 Pod 會一起被重啟 —— 把小問題放大成全面停機。
+#
+# B4 決定「換版時怎麼換」：
+#   replicas 2 + RollingUpdate（maxSurge 1、maxUnavailable 0）：先多起一個新 Pod，它 Ready 了才停一個舊的。
+#   代價是換版期間會有 replicas + maxSurge 個 Pod 同時存在 —— 每個 Pod 啟動時都會把 pool 開滿，
+#   所以連線預算要用「換版當下的 Pod 數」來算，不是平常的 Pod 數：
+#       (replicas + maxSurge) × 2 個 engine × DB_POOL_SIZE ≤ PG max_connections
+#       (2 + 1) × 2 × 30 = 180 ≤ 200
+#   pool 開到 50 時平常剛好 2 × 2 × 50 = 200，換版多出來的那個 Pod 一條連線都拿不到 → 起不來 → rollout 卡死（見 README）。
+#
+# ConfigMap：Deployment 之外的設定檔。同一份 Deployment YAML 可以配不同環境的 ConfigMap。
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: loadtest
+data:
+  DB_POOL_SIZE: "30"             # 依上面的連線預算公式選的值
+  THREADPOOL_SIZE: "40"
+---
+# image 從哪來：OrbStack 的 K8s 和 Docker 共用同一個 image store，
+# `docker compose build app` 建出的 loadtest-app:stage2 直接就能用，不必推 registry。
+# 換成雲端叢集（GKE、EKS）時，這一步要改成推到 registry、拿掉 imagePullPolicy: Never。
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+  namespace: loadtest
+spec:
+  replicas: 2                    # 換版時至少要有一個 Pod 一直在服務，1 個 Pod 做不到「不停機換版」的對照
+  strategy:
+    type: RollingUpdate          # 預設值；另一個選項 Recreate = 先全部停掉再全部重建（換版期間停機）
+    rollingUpdate:
+      maxSurge: 1                # 換版時最多多出 1 個 Pod（預設 25%，無條件進位：2 個 replicas → 1）
+      maxUnavailable: 0          # 換版時可用的 Pod 不得少於 replicas（預設 25%，無條件捨去：2 個 replicas → 0）
+  progressDeadlineSeconds: 60    # 預設 600：新 Pod 這麼久都沒進展，就把 rollout 標成失敗（不會自動回滾）
+  selector:
+    matchLabels:
+      app: app
+  template:
+    metadata:
+      labels:
+        app: app                 # Service 用這個 label 找到要轉發的 Pod
+    spec:
+      terminationGracePeriodSeconds: 30   # 預設 30：從 Pod 開始刪除起算（含 preStop 的時間），時間到就 SIGKILL。
+                                          # preStop 睡 5 秒 → uvicorn 收到 SIGTERM 後還有約 25 秒收尾
+      containers:
+        - name: app
+          image: loadtest-app:stage2
+          imagePullPolicy: Never # 只用本機的 image；找不到就直接報 ErrImageNeverPull，不會偷偷去網路上拉
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef: {name: db-credentials, key: POSTGRES_USER}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: db-credentials, key: POSTGRES_PASSWORD}
+            # $(VAR) 會代入「前面已經定義」的 env —— 密碼只存在 Secret 一個地方
+            - name: DATABASE_URL
+              value: postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@db:5432/social
+            - name: DB_POOL_SIZE
+              valueFrom:
+                configMapKeyRef: {name: app-config, key: DB_POOL_SIZE}
+            - name: THREADPOOL_SIZE
+              valueFrom:
+                configMapKeyRef: {name: app-config, key: THREADPOOL_SIZE}
+          ports:
+            - name: http
+              containerPort: 8000
+          # Pod 被刪除時，「從 Service 拿掉」和「送 SIGTERM」是同時開始的兩件事。
+          # kube-proxy 改規則有延遲，這段時間仍有新請求被送到已經在關機的 Pod。
+          # preStop 先睡幾秒再讓 SIGTERM 送進去：等流量停止流入，uvicorn 才開始關。
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5           # 每 5 秒檢查一次
+            timeoutSeconds: 2          # 2 秒沒回應算失敗（預設 1）
+            failureThreshold: 3        # 連續 3 次失敗才標成 NotReady（預設 3）→ 開始失敗後約 12–17 秒拿掉流量（B3 實測第 14 秒）
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10          # 預設 10
+            timeoutSeconds: 2          # 預設 1；放寬一點，偶爾的 GC 停頓不該被當成死掉
+            failureThreshold: 3        # 預設 3 → 卡住約 30 秒後被重啟
+          resources:
+            # requests：排程器保留給這個 Pod 的量，也是 HPA 算「CPU 使用率」的分母（C3）。
+            # limits：硬上限。CPU 超過會被節流（throttling：這個 100ms 週期的額度用完，就停到下個週期），
+            #         記憶體超過會被 OOM kill。
+            # B2 實驗用 runner 把 cpu limit 換成 0.5 / 1 / 2；這裡的 1 是做完實驗後選的值：
+            # 一個 uvicorn worker 用不到第二顆核心（見 README 的數據）。
+            requests:
+              cpu: 500m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+---
+# Service：Locust 打的入口。名稱 app → 叢集內 DNS 是 app.loadtest.svc.cluster.local。
+# Pod 會被換掉、IP 會變；Service 的名字和 ClusterIP 不變，並且把流量分給所有 label 相符的 Pod。
+apiVersion: v1
+kind: Service
+metadata:
+  name: app
+  namespace: loadtest
+spec:
+  type: ClusterIP
+  selector:
+    app: app
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http           # 用 containerPort 的名字，不寫死數字

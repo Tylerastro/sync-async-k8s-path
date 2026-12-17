@@ -11,3 +11,13 @@ wheels/
 
 # Claude Code agent 工作記憶（個人狀態，不進版控；agents/ 定義會進）
 .claude/agent-memory/
+
+# labkit：smoke run 的暫存輸出（正式結果寫進 labs/<lab>/results/，會進版控）
+.labruns/
+
+# videokit：算圖暫存（無聲中間檔、抽格、處理過的錄音）與配音原始錄音；成品 videos/chNN/chNN.mp4 會進版控
+.videobuild/
+videos/*/audio/
+
+# Locust 自動產生的 HTML 報表（約 92 MB）；課程數字來自同資料夾的 CSV
+labs/**/report.html

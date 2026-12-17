@@ -1,0 +1,74 @@
+{
+  "lab": "a6_threadpool",
+  "question": "threadpool 從 40 調大，sync 追得上 async 嗎？代價是什麼？",
+  "run": {
+    "id": "async_tp40",
+    "label": "async · threadpool=40",
+    "user_classes": [
+      "AsyncPostsUser"
+    ],
+    "users": 200,
+    "spawn_rate": 100.0,
+    "duration_s": 30,
+    "processes": null,
+    "app": {
+      "db_pool_size": 100,
+      "threadpool_size": 40
+    },
+    "locust_env": {
+      "DELAY_MS": "100"
+    },
+    "extra_args": [],
+    "params": {
+      "mode": "async",
+      "threadpool": 40
+    },
+    "reset_db": true
+  },
+  "started_at": "2026-10-02T21:50:52.805780+08:00",
+  "ended_at": "2026-10-02T21:51:23.720440+08:00",
+  "git_sha": "f7af0cc-dirty",
+  "docker_cpus": 10,
+  "foreign_containers": [
+    "ncu-tom-local-db-1"
+  ],
+  "command": [
+    "docker",
+    "compose",
+    "run",
+    "--rm",
+    "--no-deps",
+    "-T",
+    "-v",
+    "/Users/tyler/CodeSpace/sync-async-k8s-path/labs/a6_threadpool/results/async_tp40:/mnt/out",
+    "-e",
+    "DELAY_MS=100",
+    "locust",
+    "-f",
+    "/mnt/labs/a6_threadpool/locustfile.py",
+    "AsyncPostsUser",
+    "--host",
+    "http://app:8000",
+    "--headless",
+    "-u",
+    "200",
+    "-r",
+    "100",
+    "-t",
+    "30s",
+    "--csv",
+    "/mnt/out/locust",
+    "--html",
+    "/mnt/out/report.html",
+    "--csv-full-history"
+  ],
+  "smoke": false,
+  "project": "sync-async-k8s-path",
+  "cpusets": {
+    "app": "2,3",
+    "db": "0,1",
+    "locust": "4-7"
+  },
+  "locust_exit_code": 0,
+  "warnings": []
+}

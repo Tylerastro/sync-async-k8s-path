@@ -1,0 +1,3 @@
+ts,phase,pod,usage_usec,nr_periods,nr_throttled,throttled_usec,cpu_max
+1797458387.048,start,app-f49fc7575-p2cvm,943809,55,4,8338,100000 100000
+1797458840.196,end,app-f49fc7575-p2cvm,223121139,4420,71,121480,100000 100000

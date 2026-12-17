@@ -1,0 +1,58 @@
+# 靶機（FastAPI）：對應 compose.yaml 的 app 服務。同一顆 image、同樣的 env、同樣的資源上限。
+#
+# image 從哪來：OrbStack 的 K8s 和 Docker 共用同一個 image store，
+# `docker compose build app` 建出的 loadtest-app:stage2 直接就能用，不必推 registry。
+# 換成雲端叢集（GKE、EKS）時，這一步要改成推到 registry、拿掉 imagePullPolicy: Never。
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+  namespace: loadtest
+spec:
+  replicas: 1                    # 先跑一個 Pod，才能和 compose 的單一容器比較（加 Pod 是 C1 的事）
+  selector:
+    matchLabels:
+      app: app
+  template:
+    metadata:
+      labels:
+        app: app                 # Service 用這個 label 找到要轉發的 Pod
+    spec:
+      containers:
+        - name: app
+          image: loadtest-app:stage2
+          imagePullPolicy: Never # 只用本機的 image；找不到就直接報 ErrImageNeverPull，不會偷偷去網路上拉
+          env:
+            - name: DATABASE_URL
+              value: postgresql://app:app@db:5432/social   # `db` 是上面 Service 的名字，由叢集 DNS 解析
+            - name: DB_POOL_SIZE
+              value: "50"        # env 的值一定是字串：數字要加引號，否則 apply 會被拒絕
+            - name: THREADPOOL_SIZE
+              value: "40"
+          ports:
+            - name: http
+              containerPort: 8000
+          resources:
+            # 對齊 compose 的 app（cpuset "2,3"、mem_limit 256m）。
+            # 只寫 limits 不寫 requests 時，K8s 會把 requests 設成和 limits 一樣 —— B2 會把兩者分開講。
+            # 注意兩邊「限制 CPU 的方式」不同：compose 的 cpuset 是「只能用第 2、3 號核心」，
+            # K8s 的 cpu: "2" 是「每 100ms 最多用 200ms 的 CPU 時間」，可以跑在任何一顆核心上。
+            limits:
+              cpu: "2"
+              memory: 256Mi
+---
+# Service：Locust 打的入口。名稱 app → 叢集內 DNS 是 app.loadtest.svc.cluster.local。
+# Pod 會被換掉、IP 會變；Service 的名字和 ClusterIP 不變，並且把流量分給所有 label 相符的 Pod。
+apiVersion: v1
+kind: Service
+metadata:
+  name: app
+  namespace: loadtest
+spec:
+  type: ClusterIP
+  selector:
+    app: app
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http           # 用 containerPort 的名字，不寫死數字

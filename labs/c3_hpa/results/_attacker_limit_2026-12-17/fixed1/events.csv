@@ -1,0 +1,22 @@
+first_ts,last_ts,count,type,reason,object,message
+1797454607.000,1797454607.000,1,Normal,SuccessfulCreate,ReplicaSet/db-5454b6986c,Created pod: db-5454b6986c-9gj9d
+1797454607.000,1797454607.000,1,Normal,ScalingReplicaSet,Deployment/db,Scaled up replica set db-5454b6986c from 0 to 1
+1797454607.000,1797454607.000,1,Normal,SuccessfulCreate,ReplicaSet/pgbouncer-5c568bc895,Created pod: pgbouncer-5c568bc895-rb24w
+1797454607.000,1797454607.000,1,Normal,ScalingReplicaSet,Deployment/pgbouncer,Scaled up replica set pgbouncer-5c568bc895 from 0 to 1
+1797454607.868,1797454607.868,1,Normal,Scheduled,Pod/db-5454b6986c-9gj9d,Successfully assigned loadtest/db-5454b6986c-9gj9d to orbstack
+1797454607.913,1797454607.913,1,Normal,Scheduled,Pod/pgbouncer-5c568bc895-rb24w,Successfully assigned loadtest/pgbouncer-5c568bc895-rb24w to orbstack
+1797454608.000,1797454608.000,1,Normal,Pulled,Pod/db-5454b6986c-9gj9d,"Container image ""postgres:17-alpine"" already present on machine and can be accessed by the pod"
+1797454608.000,1797454608.000,1,Normal,Created,Pod/db-5454b6986c-9gj9d,Container created
+1797454608.000,1797454608.000,1,Normal,Started,Pod/db-5454b6986c-9gj9d,Container started
+1797454608.000,1797454609.000,2,Warning,Unhealthy,Pod/db-5454b6986c-9gj9d,Readiness probe failed: 127.0.0.1:5432 - no response 
+1797454608.000,1797454608.000,1,Normal,Pulled,Pod/pgbouncer-5c568bc895-rb24w,"Container image ""edoburu/pgbouncer:v1.26.1-p0"" already present on machine and can be accessed by the pod"
+1797454608.000,1797454608.000,1,Normal,Created,Pod/pgbouncer-5c568bc895-rb24w,Container created
+1797454608.000,1797454608.000,1,Normal,Started,Pod/pgbouncer-5c568bc895-rb24w,Container started
+1797454614.000,1797454614.000,1,Normal,Pulled,Pod/app-f49fc7575-cvqlp,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797454614.000,1797454614.000,1,Normal,Created,Pod/app-f49fc7575-cvqlp,Container created
+1797454614.000,1797454614.000,1,Normal,Started,Pod/app-f49fc7575-cvqlp,Container started
+1797454614.000,1797454614.000,1,Warning,Unhealthy,Pod/app-f49fc7575-cvqlp,"Readiness probe failed: Get ""http://192.168.194.66:8000/readyz"": dial tcp 192.168.194.66:8000: connect: connection refused"
+1797454614.000,1797454614.000,1,Normal,SuccessfulCreate,ReplicaSet/app-f49fc7575,Created pod: app-f49fc7575-cvqlp
+1797454614.000,1797454614.000,1,Normal,ScalingReplicaSet,Deployment/app,Scaled up replica set app-f49fc7575 from 0 to 1
+1797454614.160,1797454614.160,1,Normal,Scheduled,Pod/app-f49fc7575-cvqlp,Successfully assigned loadtest/app-f49fc7575-cvqlp to orbstack
+1797454907.000,1797455062.000,25,Warning,Unhealthy,Pod/app-f49fc7575-cvqlp,"Readiness probe failed: Get ""http://192.168.194.66:8000/readyz"": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"

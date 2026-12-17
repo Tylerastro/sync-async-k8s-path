@@ -1,0 +1,74 @@
+{
+  "lab": "a4_sync_vs_async_db",
+  "question": "真 DB I/O 下，sync 和 async 差多少？轉折點在哪？",
+  "run": {
+    "id": "async_u400",
+    "label": "async · 400 users",
+    "user_classes": [
+      "AsyncPostsUser"
+    ],
+    "users": 400,
+    "spawn_rate": 200.0,
+    "duration_s": 30,
+    "processes": null,
+    "app": {
+      "db_pool_size": 100,
+      "threadpool_size": 40
+    },
+    "locust_env": {
+      "DELAY_MS": "100"
+    },
+    "extra_args": [],
+    "params": {
+      "mode": "async",
+      "users": 400
+    },
+    "reset_db": true
+  },
+  "started_at": "2026-10-02T21:42:08.892553+08:00",
+  "ended_at": "2026-10-02T21:42:39.768537+08:00",
+  "git_sha": "f7af0cc-dirty",
+  "docker_cpus": 10,
+  "foreign_containers": [
+    "ncu-tom-local-db-1"
+  ],
+  "command": [
+    "docker",
+    "compose",
+    "run",
+    "--rm",
+    "--no-deps",
+    "-T",
+    "-v",
+    "/Users/tyler/CodeSpace/sync-async-k8s-path/labs/a4_sync_vs_async_db/results/async_u400:/mnt/out",
+    "-e",
+    "DELAY_MS=100",
+    "locust",
+    "-f",
+    "/mnt/labs/a4_sync_vs_async_db/locustfile.py",
+    "AsyncPostsUser",
+    "--host",
+    "http://app:8000",
+    "--headless",
+    "-u",
+    "400",
+    "-r",
+    "200",
+    "-t",
+    "30s",
+    "--csv",
+    "/mnt/out/locust",
+    "--html",
+    "/mnt/out/report.html",
+    "--csv-full-history"
+  ],
+  "smoke": false,
+  "project": "sync-async-k8s-path",
+  "cpusets": {
+    "app": "2,3",
+    "db": "0,1",
+    "locust": "4-7"
+  },
+  "locust_exit_code": 0,
+  "warnings": []
+}

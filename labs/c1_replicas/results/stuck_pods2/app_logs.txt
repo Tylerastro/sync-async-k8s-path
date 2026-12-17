@@ -1,0 +1,31 @@
+===== app-5b9cf49d7d-6z9kh（--previous，重啟前那一次）=====
+2026-12-16T19:59:52.825812139Z INFO:     Started server process [1]
+2026-12-16T19:59:52.826862062Z INFO:     Waiting for application startup.
+2026-12-16T19:59:52.973301432Z INFO:     Application startup complete.
+2026-12-16T19:59:52.973633059Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+2026-12-16T20:01:05.582406868Z INFO:     Shutting down
+2026-12-16T20:01:05.690270727Z INFO:     Waiting for application shutdown.
+2026-12-16T20:01:05.728960988Z INFO:     Application shutdown complete.
+2026-12-16T20:01:05.729112197Z INFO:     Finished server process [1]
+
+===== app-5b9cf49d7d-6z9kh =====
+2026-12-16T20:01:06.582922066Z INFO:     Started server process [1]
+2026-12-16T20:01:06.582940816Z INFO:     Waiting for application startup.
+2026-12-16T20:01:06.744447021Z INFO:     Application startup complete.
+2026-12-16T20:01:06.744652314Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+
+===== app-5b9cf49d7d-p7j46（--previous，重啟前那一次）=====
+2026-12-16T19:59:17.963922526Z INFO:     Started server process [1]
+2026-12-16T19:59:17.963937650Z INFO:     Waiting for application startup.
+2026-12-16T19:59:18.109998455Z INFO:     Application startup complete.
+2026-12-16T19:59:18.110191578Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+2026-12-16T20:00:28.266005679Z INFO:     Shutting down
+2026-12-16T20:00:28.371244315Z INFO:     Waiting for application shutdown.
+2026-12-16T20:00:28.425489664Z INFO:     Application shutdown complete.
+2026-12-16T20:00:28.425527747Z INFO:     Finished server process [1]
+
+===== app-5b9cf49d7d-p7j46 =====
+2026-12-16T20:00:29.530972331Z INFO:     Started server process [1]
+2026-12-16T20:00:29.530994289Z INFO:     Waiting for application startup.
+2026-12-16T20:00:29.680038757Z INFO:     Application startup complete.
+2026-12-16T20:00:29.680208466Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)

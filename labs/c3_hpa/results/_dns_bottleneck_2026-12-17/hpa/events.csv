@@ -1,0 +1,32 @@
+first_ts,last_ts,count,type,reason,object,message
+1797451779.000,1797451779.000,1,Normal,SuccessfulCreate,ReplicaSet/db-5454b6986c,Created pod: db-5454b6986c-mbjvx
+1797451779.000,1797451779.000,1,Normal,ScalingReplicaSet,Deployment/db,Scaled up replica set db-5454b6986c from 0 to 1
+1797451779.000,1797451779.000,1,Normal,SuccessfulCreate,ReplicaSet/pgbouncer-5c568bc895,Created pod: pgbouncer-5c568bc895-l6k8n
+1797451779.000,1797451779.000,1,Normal,ScalingReplicaSet,Deployment/pgbouncer,Scaled up replica set pgbouncer-5c568bc895 from 0 to 1
+1797451779.707,1797451779.707,1,Normal,Scheduled,Pod/db-5454b6986c-mbjvx,Successfully assigned loadtest/db-5454b6986c-mbjvx to orbstack
+1797451779.748,1797451779.748,1,Normal,Scheduled,Pod/pgbouncer-5c568bc895-l6k8n,Successfully assigned loadtest/pgbouncer-5c568bc895-l6k8n to orbstack
+1797451780.000,1797451780.000,1,Normal,Pulled,Pod/db-5454b6986c-mbjvx,"Container image ""postgres:17-alpine"" already present on machine and can be accessed by the pod"
+1797451780.000,1797451780.000,1,Normal,Created,Pod/db-5454b6986c-mbjvx,Container created
+1797451780.000,1797451780.000,1,Normal,Started,Pod/db-5454b6986c-mbjvx,Container started
+1797451780.000,1797451781.000,2,Warning,Unhealthy,Pod/db-5454b6986c-mbjvx,Readiness probe failed: 127.0.0.1:5432 - no response 
+1797451780.000,1797451780.000,1,Normal,Pulled,Pod/pgbouncer-5c568bc895-l6k8n,"Container image ""edoburu/pgbouncer:v1.26.1-p0"" already present on machine and can be accessed by the pod"
+1797451780.000,1797451780.000,1,Normal,Created,Pod/pgbouncer-5c568bc895-l6k8n,Container created
+1797451780.000,1797451780.000,1,Normal,Started,Pod/pgbouncer-5c568bc895-l6k8n,Container started
+1797451784.000,1797451784.000,1,Normal,SuccessfulCreate,ReplicaSet/app-f49fc7575,Created pod: app-f49fc7575-75vbl
+1797451784.000,1797451784.000,1,Normal,ScalingReplicaSet,Deployment/app,Scaled up replica set app-f49fc7575 from 0 to 1
+1797451784.612,1797451784.612,1,Normal,Scheduled,Pod/app-f49fc7575-75vbl,Successfully assigned loadtest/app-f49fc7575-75vbl to orbstack
+1797451785.000,1797451785.000,1,Normal,Pulled,Pod/app-f49fc7575-75vbl,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797451785.000,1797451785.000,1,Normal,Created,Pod/app-f49fc7575-75vbl,Container created
+1797451785.000,1797451785.000,1,Normal,Started,Pod/app-f49fc7575-75vbl,Container started
+1797451785.000,1797451785.000,1,Warning,Unhealthy,Pod/app-f49fc7575-75vbl,"Readiness probe failed: Get ""http://192.168.194.39:8000/readyz"": dial tcp 192.168.194.39:8000: connect: connection refused"
+1797451799.000,1797451799.000,1,Warning,FailedGetResourceMetric,HorizontalPodAutoscaler/app,failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+1797451799.000,1797451799.000,1,Warning,FailedComputeMetricsReplicas,HorizontalPodAutoscaler/app,"invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API"
+1797452054.000,1797452054.000,1,Normal,SuccessfulCreate,ReplicaSet/app-f49fc7575,Created pod: app-f49fc7575-bmjtc
+1797452054.000,1797452054.000,1,Normal,SuccessfulRescale,HorizontalPodAutoscaler/app,New size: 2; reason: cpu resource utilization (percentage of request) above target
+1797452054.000,1797452054.000,1,Normal,ScalingReplicaSet,Deployment/app,Scaled up replica set app-f49fc7575 from 1 to 2
+1797452054.995,1797452054.995,1,Normal,Scheduled,Pod/app-f49fc7575-bmjtc,Successfully assigned loadtest/app-f49fc7575-bmjtc to orbstack
+1797452055.000,1797452055.000,1,Normal,Pulled,Pod/app-f49fc7575-bmjtc,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797452055.000,1797452055.000,1,Normal,Created,Pod/app-f49fc7575-bmjtc,Container created
+1797452055.000,1797452055.000,1,Normal,Started,Pod/app-f49fc7575-bmjtc,Container started
+1797452055.000,1797452056.000,2,Warning,Unhealthy,Pod/app-f49fc7575-bmjtc,"Readiness probe failed: Get ""http://192.168.194.40:8000/readyz"": dial tcp 192.168.194.40:8000: connect: connection refused"
+1797452089.000,1797452089.000,1,Warning,Unhealthy,Pod/app-f49fc7575-75vbl,"Readiness probe failed: Get ""http://192.168.194.39:8000/readyz"": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"

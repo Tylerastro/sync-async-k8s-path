@@ -1,0 +1,314 @@
+===== app-f49fc7575-cvqlp =====
+2026-12-16T20:56:55.339492676Z INFO:     Started server process [1]
+2026-12-16T20:56:55.339858695Z INFO:     Waiting for application startup.
+2026-12-16T20:56:55.578245320Z INFO:     Application startup complete.
+2026-12-16T20:56:55.578309573Z INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+2026-12-16T21:03:59.812142518Z ERROR:    Exception in ASGI application
+2026-12-16T21:03:59.812190726Z Traceback (most recent call last):
+2026-12-16T21:03:59.812193976Z   File "/app/.venv/lib/python3.13/site-packages/uvicorn/protocols/http/httptools_impl.py", line 421, in run_asgi
+2026-12-16T21:03:59.812195435Z     result = await app(  # type: ignore[func-returns-value]
+2026-12-16T21:03:59.812196560Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:03:59.812197643Z         self.scope, self.receive, self.send
+2026-12-16T21:03:59.812198685Z         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:03:59.812199726Z     )
+2026-12-16T21:03:59.812200727Z     ^
+2026-12-16T21:03:59.812201643Z   File "/app/.venv/lib/python3.13/site-packages/uvicorn/middleware/proxy_headers.py", line 62, in __call__
+2026-12-16T21:03:59.812202768Z     return await self.app(scope, receive, send)
+2026-12-16T21:03:59.812203810Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:03:59.812204852Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/applications.py", line 1159, in __call__
+2026-12-16T21:03:59.812206018Z     await super().__call__(scope, receive, send)
+2026-12-16T21:03:59.812207018Z   File "/app/.venv/lib/python3.13/site-packages/starlette/applications.py", line 90, in __call__
+2026-12-16T21:03:59.812208102Z     await self.middleware_stack(scope, receive, send)
+2026-12-16T21:03:59.812209143Z   File "/app/.venv/lib/python3.13/site-packages/starlette/middleware/errors.py", line 186, in __call__
+2026-12-16T21:03:59.812210268Z     raise exc
+2026-12-16T21:03:59.812211227Z   File "/app/.venv/lib/python3.13/site-packages/starlette/middleware/errors.py", line 164, in __call__
+2026-12-16T21:03:59.812212352Z     await self.app(scope, receive, _send)
+2026-12-16T21:03:59.812213310Z   File "/app/.venv/lib/python3.13/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+2026-12-16T21:03:59.812214352Z     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+2026-12-16T21:03:59.812215435Z   File "/app/.venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+2026-12-16T21:03:59.812216560Z     raise exc
+2026-12-16T21:03:59.812217518Z   File "/app/.venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+2026-12-16T21:03:59.812218602Z     await app(scope, receive, sender)
+2026-12-16T21:03:59.812219560Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+2026-12-16T21:03:59.812223643Z     await self.app(scope, receive, send)
+2026-12-16T21:03:59.812225768Z   File "/app/.venv/lib/python3.13/site-packages/starlette/routing.py", line 660, in __call__
+2026-12-16T21:03:59.812226893Z     await self.middleware_stack(scope, receive, send)
+2026-12-16T21:03:59.812227893Z   File "/app/.venv/lib/python3.13/site-packages/starlette/routing.py", line 680, in app
+2026-12-16T21:03:59.812228977Z     await route.handle(scope, receive, send)
+2026-12-16T21:03:59.812230602Z   File "/app/.venv/lib/python3.13/site-packages/starlette/routing.py", line 276, in handle
+2026-12-16T21:03:59.812231685Z     await self.app(scope, receive, send)
+2026-12-16T21:03:59.812232685Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 134, in app
+2026-12-16T21:03:59.812233768Z     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+2026-12-16T21:03:59.812234810Z   File "/app/.venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+2026-12-16T21:03:59.812236185Z     raise exc
+2026-12-16T21:03:59.812237185Z   File "/app/.venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+2026-12-16T21:03:59.812238227Z     await app(scope, receive, sender)
+2026-12-16T21:03:59.812239227Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 120, in app
+2026-12-16T21:03:59.812240269Z     response = await f(request)
+2026-12-16T21:03:59.812241269Z                ^^^^^^^^^^^^^^^^
+2026-12-16T21:03:59.812242227Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 674, in app
+2026-12-16T21:03:59.812243269Z     raw_response = await run_endpoint_function(
+2026-12-16T21:03:59.812244227Z                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:03:59.812245269Z     ...<3 lines>...
+2026-12-16T21:03:59.812246394Z     )
+2026-12-16T21:03:59.812247310Z     ^
+2026-12-16T21:03:59.812248352Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 328, in run_endpoint_function
+2026-12-16T21:03:59.812249435Z     return await dependant.call(**values)
+2026-12-16T21:03:59.812250435Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:03:59.812251394Z   File "/app/labs/a4_sync_vs_async_db/router.py", line 79, in async_posts
+2026-12-16T21:03:59.812252435Z     await session.execute(select(func.pg_sleep(delay_ms / 1000)))
+2026-12-16T21:03:59.812253435Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/ext/asyncio/session.py", line 448, in execute
+2026-12-16T21:03:59.812254519Z     result = await greenlet_spawn(
+2026-12-16T21:03:59.812255477Z              ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:03:59.812256477Z     ...<6 lines>...
+2026-12-16T21:03:59.812257435Z     )
+2026-12-16T21:03:59.812258352Z     ^
+2026-12-16T21:03:59.812265352Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 201, in greenlet_spawn
+2026-12-16T21:03:59.812267602Z     result = context.throw(*sys.exc_info())
+2026-12-16T21:03:59.812268602Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2372, in execute
+2026-12-16T21:03:59.812269769Z     return self._execute_internal(
+2026-12-16T21:03:59.812270810Z            ~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-16T21:03:59.812271810Z         statement,
+2026-12-16T21:03:59.812272810Z         ^^^^^^^^^^
+2026-12-16T21:03:59.812273769Z     ...<4 lines>...
+2026-12-16T21:03:59.812274727Z         _add_event=_add_event,
+2026-12-16T21:03:59.812275727Z         ^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:03:59.812276810Z     )
+2026-12-16T21:03:59.812277727Z     ^
+2026-12-16T21:03:59.812278685Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2260, in _execute_internal
+2026-12-16T21:03:59.812280102Z     conn = self._connection_for_bind(bind)
+2026-12-16T21:03:59.812281061Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2112, in _connection_for_bind
+2026-12-16T21:03:59.812282186Z     return trans._connection_for_bind(engine, execution_options)
+2026-12-16T21:03:59.812283227Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:03:59.812284227Z   File "<string>", line 2, in _connection_for_bind
+2026-12-16T21:03:59.812285311Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/orm/state_changes.py", line 137, in _go
+2026-12-16T21:03:59.812286394Z     ret_value = fn(self, *arg, **kw)
+2026-12-16T21:03:59.812287352Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 1191, in _connection_for_bind
+2026-12-16T21:03:59.812288436Z     conn = bind.connect()
+2026-12-16T21:03:59.812289394Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+2026-12-16T21:03:59.812290519Z     return self._connection_cls(self)
+2026-12-16T21:03:59.812291519Z            ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T21:03:59.812292477Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-12-16T21:03:59.812293561Z     self._dbapi_connection = engine.raw_connection()
+2026-12-16T21:03:59.812294602Z                              ~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T21:03:59.812295602Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-12-16T21:03:59.812296727Z     return self.pool.connect()
+2026-12-16T21:03:59.812297727Z            ~~~~~~~~~~~~~~~~~^^
+2026-12-16T21:03:59.812298686Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-12-16T21:03:59.812300769Z     return _ConnectionFairy._checkout(self)
+2026-12-16T21:03:59.812302311Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T21:03:59.812303519Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 1272, in _checkout
+2026-12-16T21:03:59.812304811Z     fairy = _ConnectionRecord.checkout(pool)
+2026-12-16T21:03:59.812306019Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-12-16T21:03:59.812307311Z     rec = pool._do_get()
+2026-12-16T21:03:59.812308519Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 167, in _do_get
+2026-12-16T21:03:59.812309811Z     raise exc.TimeoutError(
+2026-12-16T21:03:59.812310977Z     ...<4 lines>...
+2026-12-16T21:03:59.812312269Z     )
+2026-12-16T21:03:59.812313477Z sqlalchemy.exc.TimeoutError: QueuePool limit of size 50 overflow 0 reached, connection timed out, timeout 30.00 (Background on this error at: https://sqlalche.me/e/20/3o7r)
+2026-12-16T21:04:04.854489584Z ERROR:    Exception in ASGI application
+2026-12-16T21:04:04.854514042Z Traceback (most recent call last):
+2026-12-16T21:04:04.854515584Z   File "/app/.venv/lib/python3.13/site-packages/uvicorn/protocols/http/httptools_impl.py", line 421, in run_asgi
+2026-12-16T21:04:04.854517000Z     result = await app(  # type: ignore[func-returns-value]
+2026-12-16T21:04:04.854518126Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:04:04.854519292Z         self.scope, self.receive, self.send
+2026-12-16T21:04:04.854520334Z         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:04:04.854521417Z     )
+2026-12-16T21:04:04.854522376Z     ^
+2026-12-16T21:04:04.854523459Z   File "/app/.venv/lib/python3.13/site-packages/uvicorn/middleware/proxy_headers.py", line 62, in __call__
+2026-12-16T21:04:04.854524626Z     return await self.app(scope, receive, send)
+2026-12-16T21:04:04.854525709Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:04:04.854526751Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/applications.py", line 1159, in __call__
+2026-12-16T21:04:04.854527917Z     await super().__call__(scope, receive, send)
+2026-12-16T21:04:04.854528959Z   File "/app/.venv/lib/python3.13/site-packages/starlette/applications.py", line 90, in __call__
+2026-12-16T21:04:04.854530251Z     await self.middleware_stack(scope, receive, send)
+2026-12-16T21:04:04.854531334Z   File "/app/.venv/lib/python3.13/site-packages/starlette/middleware/errors.py", line 186, in __call__
+2026-12-16T21:04:04.854532459Z     raise exc
+2026-12-16T21:04:04.854533459Z   File "/app/.venv/lib/python3.13/site-packages/starlette/middleware/errors.py", line 164, in __call__
+2026-12-16T21:04:04.854542042Z     await self.app(scope, receive, _send)
+2026-12-16T21:04:04.854543084Z   File "/app/.venv/lib/python3.13/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+2026-12-16T21:04:04.854548376Z     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+2026-12-16T21:04:04.854557251Z   File "/app/.venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+2026-12-16T21:04:04.854558459Z     raise exc
+2026-12-16T21:04:04.854559459Z   File "/app/.venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+2026-12-16T21:04:04.854560584Z     await app(scope, receive, sender)
+2026-12-16T21:04:04.854561626Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+2026-12-16T21:04:04.854562751Z     await self.app(scope, receive, send)
+2026-12-16T21:04:04.854563793Z   File "/app/.venv/lib/python3.13/site-packages/starlette/routing.py", line 660, in __call__
+2026-12-16T21:04:04.854564959Z     await self.middleware_stack(scope, receive, send)
+2026-12-16T21:04:04.854566001Z   File "/app/.venv/lib/python3.13/site-packages/starlette/routing.py", line 680, in app
+2026-12-16T21:04:04.854567126Z     await route.handle(scope, receive, send)
+2026-12-16T21:04:04.854568834Z   File "/app/.venv/lib/python3.13/site-packages/starlette/routing.py", line 276, in handle
+2026-12-16T21:04:04.854569959Z     await self.app(scope, receive, send)
+2026-12-16T21:04:04.854571001Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 134, in app
+2026-12-16T21:04:04.854572126Z     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+2026-12-16T21:04:04.854573209Z   File "/app/.venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+2026-12-16T21:04:04.854574334Z     raise exc
+2026-12-16T21:04:04.854575334Z   File "/app/.venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+2026-12-16T21:04:04.854576459Z     await app(scope, receive, sender)
+2026-12-16T21:04:04.854577501Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 120, in app
+2026-12-16T21:04:04.854578668Z     response = await f(request)
+2026-12-16T21:04:04.854579668Z                ^^^^^^^^^^^^^^^^
+2026-12-16T21:04:04.854580709Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 674, in app
+2026-12-16T21:04:04.854581834Z     raw_response = await run_endpoint_function(
+2026-12-16T21:04:04.854582876Z                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:04:04.854583918Z     ...<3 lines>...
+2026-12-16T21:04:04.854585126Z     )
+2026-12-16T21:04:04.854586126Z     ^
+2026-12-16T21:04:04.854587084Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 328, in run_endpoint_function
+2026-12-16T21:04:04.854588251Z     return await dependant.call(**values)
+2026-12-16T21:04:04.854590709Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:04:04.854592418Z   File "/app/labs/a4_sync_vs_async_db/router.py", line 79, in async_posts
+2026-12-16T21:04:04.854593543Z     await session.execute(select(func.pg_sleep(delay_ms / 1000)))
+2026-12-16T21:04:04.854594543Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/ext/asyncio/session.py", line 448, in execute
+2026-12-16T21:04:04.854595751Z     result = await greenlet_spawn(
+2026-12-16T21:04:04.854596751Z              ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:04:04.854597751Z     ...<6 lines>...
+2026-12-16T21:04:04.854598793Z     )
+2026-12-16T21:04:04.854599793Z     ^
+2026-12-16T21:04:04.854600793Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 201, in greenlet_spawn
+2026-12-16T21:04:04.854602001Z     result = context.throw(*sys.exc_info())
+2026-12-16T21:04:04.854603085Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2372, in execute
+2026-12-16T21:04:04.854604251Z     return self._execute_internal(
+2026-12-16T21:04:04.854605251Z            ~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-16T21:04:04.854606251Z         statement,
+2026-12-16T21:04:04.854607251Z         ^^^^^^^^^^
+2026-12-16T21:04:04.854608251Z     ...<4 lines>...
+2026-12-16T21:04:04.854613668Z         _add_event=_add_event,
+2026-12-16T21:04:04.854614710Z         ^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:04:04.854615835Z     )
+2026-12-16T21:04:04.854616835Z     ^
+2026-12-16T21:04:04.854617835Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2260, in _execute_internal
+2026-12-16T21:04:04.854619126Z     conn = self._connection_for_bind(bind)
+2026-12-16T21:04:04.854620168Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2112, in _connection_for_bind
+2026-12-16T21:04:04.854621335Z     return trans._connection_for_bind(engine, execution_options)
+2026-12-16T21:04:04.854622418Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:04:04.854623501Z   File "<string>", line 2, in _connection_for_bind
+2026-12-16T21:04:04.854624668Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/orm/state_changes.py", line 137, in _go
+2026-12-16T21:04:04.854625835Z     ret_value = fn(self, *arg, **kw)
+2026-12-16T21:04:04.854626835Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 1191, in _connection_for_bind
+2026-12-16T21:04:04.854627960Z     conn = bind.connect()
+2026-12-16T21:04:04.854629001Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+2026-12-16T21:04:04.854630126Z     return self._connection_cls(self)
+2026-12-16T21:04:04.854631168Z            ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T21:04:04.854633710Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-12-16T21:04:04.854635376Z     self._dbapi_connection = engine.raw_connection()
+2026-12-16T21:04:04.854636460Z                              ~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T21:04:04.854637502Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-12-16T21:04:04.854638627Z     return self.pool.connect()
+2026-12-16T21:04:04.854639627Z            ~~~~~~~~~~~~~~~~~^^
+2026-12-16T21:04:04.854640627Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-12-16T21:04:04.854641752Z     return _ConnectionFairy._checkout(self)
+2026-12-16T21:04:04.854642835Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T21:04:04.854643877Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 1272, in _checkout
+2026-12-16T21:04:04.854644960Z     fairy = _ConnectionRecord.checkout(pool)
+2026-12-16T21:04:04.854645960Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-12-16T21:04:04.854647085Z     rec = pool._do_get()
+2026-12-16T21:04:04.854648127Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 167, in _do_get
+2026-12-16T21:04:04.854649252Z     raise exc.TimeoutError(
+2026-12-16T21:04:04.854650293Z     ...<4 lines>...
+2026-12-16T21:04:04.854651335Z     )
+2026-12-16T21:04:04.854652377Z sqlalchemy.exc.TimeoutError: QueuePool limit of size 50 overflow 0 reached, connection timed out, timeout 30.00 (Background on this error at: https://sqlalche.me/e/20/3o7r)
+2026-12-16T21:04:05.244621069Z ERROR:    Exception in ASGI application
+2026-12-16T21:04:05.244637528Z Traceback (most recent call last):
+2026-12-16T21:04:05.244639194Z   File "/app/.venv/lib/python3.13/site-packages/uvicorn/protocols/http/httptools_impl.py", line 421, in run_asgi
+2026-12-16T21:04:05.244640569Z     result = await app(  # type: ignore[func-returns-value]
+2026-12-16T21:04:05.244641736Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:04:05.244642819Z         self.scope, self.receive, self.send
+2026-12-16T21:04:05.244643903Z         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:04:05.244644944Z     )
+2026-12-16T21:04:05.244645944Z     ^
+2026-12-16T21:04:05.244646944Z   File "/app/.venv/lib/python3.13/site-packages/uvicorn/middleware/proxy_headers.py", line 62, in __call__
+2026-12-16T21:04:05.244648153Z     return await self.app(scope, receive, send)
+2026-12-16T21:04:05.244649194Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:04:05.244650236Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/applications.py", line 1159, in __call__
+2026-12-16T21:04:05.244655861Z     await super().__call__(scope, receive, send)
+2026-12-16T21:04:05.244663903Z   File "/app/.venv/lib/python3.13/site-packages/starlette/applications.py", line 90, in __call__
+2026-12-16T21:04:05.244665070Z     await self.middleware_stack(scope, receive, send)
+2026-12-16T21:04:05.244666195Z   File "/app/.venv/lib/python3.13/site-packages/starlette/middleware/errors.py", line 186, in __call__
+2026-12-16T21:04:05.244667361Z     raise exc
+2026-12-16T21:04:05.244668403Z   File "/app/.venv/lib/python3.13/site-packages/starlette/middleware/errors.py", line 164, in __call__
+2026-12-16T21:04:05.244669528Z     await self.app(scope, receive, _send)
+2026-12-16T21:04:05.244670653Z   File "/app/.venv/lib/python3.13/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+2026-12-16T21:04:05.244671778Z     await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+2026-12-16T21:04:05.244672903Z   File "/app/.venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+2026-12-16T21:04:05.244674070Z     raise exc
+2026-12-16T21:04:05.244675111Z   File "/app/.venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+2026-12-16T21:04:05.244676278Z     await app(scope, receive, sender)
+2026-12-16T21:04:05.244677361Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+2026-12-16T21:04:05.244678486Z     await self.app(scope, receive, send)
+2026-12-16T21:04:05.244679528Z   File "/app/.venv/lib/python3.13/site-packages/starlette/routing.py", line 660, in __call__
+2026-12-16T21:04:05.244680653Z     await self.middleware_stack(scope, receive, send)
+2026-12-16T21:04:05.244681736Z   File "/app/.venv/lib/python3.13/site-packages/starlette/routing.py", line 680, in app
+2026-12-16T21:04:05.244682820Z     await route.handle(scope, receive, send)
+2026-12-16T21:04:05.244684361Z   File "/app/.venv/lib/python3.13/site-packages/starlette/routing.py", line 276, in handle
+2026-12-16T21:04:05.244685653Z     await self.app(scope, receive, send)
+2026-12-16T21:04:05.244686653Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 134, in app
+2026-12-16T21:04:05.244687820Z     await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+2026-12-16T21:04:05.244688861Z   File "/app/.venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+2026-12-16T21:04:05.244690028Z     raise exc
+2026-12-16T21:04:05.244691028Z   File "/app/.venv/lib/python3.13/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+2026-12-16T21:04:05.244692195Z     await app(scope, receive, sender)
+2026-12-16T21:04:05.244693195Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 120, in app
+2026-12-16T21:04:05.244694278Z     response = await f(request)
+2026-12-16T21:04:05.244696361Z                ^^^^^^^^^^^^^^^^
+2026-12-16T21:04:05.244697945Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 674, in app
+2026-12-16T21:04:05.244699070Z     raw_response = await run_endpoint_function(
+2026-12-16T21:04:05.244700112Z                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:04:05.244701153Z     ...<3 lines>...
+2026-12-16T21:04:05.244702362Z     )
+2026-12-16T21:04:05.244703362Z     ^
+2026-12-16T21:04:05.244704362Z   File "/app/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 328, in run_endpoint_function
+2026-12-16T21:04:05.244705487Z     return await dependant.call(**values)
+2026-12-16T21:04:05.244706570Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:04:05.244707570Z   File "/app/labs/a4_sync_vs_async_db/router.py", line 79, in async_posts
+2026-12-16T21:04:05.244708737Z     await session.execute(select(func.pg_sleep(delay_ms / 1000)))
+2026-12-16T21:04:05.244709820Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/ext/asyncio/session.py", line 448, in execute
+2026-12-16T21:04:05.244710987Z     result = await greenlet_spawn(
+2026-12-16T21:04:05.244711987Z              ^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:04:05.244713028Z     ...<6 lines>...
+2026-12-16T21:04:05.244714028Z     )
+2026-12-16T21:04:05.244714987Z     ^
+2026-12-16T21:04:05.244715945Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/util/_concurrency_py3k.py", line 201, in greenlet_spawn
+2026-12-16T21:04:05.244717070Z     result = context.throw(*sys.exc_info())
+2026-12-16T21:04:05.244718112Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2372, in execute
+2026-12-16T21:04:05.244719237Z     return self._execute_internal(
+2026-12-16T21:04:05.244720278Z            ~~~~~~~~~~~~~~~~~~~~~~^
+2026-12-16T21:04:05.244721278Z         statement,
+2026-12-16T21:04:05.244722320Z         ^^^^^^^^^^
+2026-12-16T21:04:05.244723362Z     ...<4 lines>...
+2026-12-16T21:04:05.244724362Z         _add_event=_add_event,
+2026-12-16T21:04:05.244725445Z         ^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:04:05.244726445Z     )
+2026-12-16T21:04:05.244727403Z     ^
+2026-12-16T21:04:05.244728403Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2260, in _execute_internal
+2026-12-16T21:04:05.244729612Z     conn = self._connection_for_bind(bind)
+2026-12-16T21:04:05.244730612Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 2112, in _connection_for_bind
+2026-12-16T21:04:05.244731737Z     return trans._connection_for_bind(engine, execution_options)
+2026-12-16T21:04:05.244732820Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-16T21:04:05.244734737Z   File "<string>", line 2, in _connection_for_bind
+2026-12-16T21:04:05.244736195Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/orm/state_changes.py", line 137, in _go
+2026-12-16T21:04:05.244737403Z     ret_value = fn(self, *arg, **kw)
+2026-12-16T21:04:05.244738445Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/orm/session.py", line 1191, in _connection_for_bind
+2026-12-16T21:04:05.244739529Z     conn = bind.connect()
+2026-12-16T21:04:05.244740570Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3295, in connect
+2026-12-16T21:04:05.244744195Z     return self._connection_cls(self)
+2026-12-16T21:04:05.244745237Z            ~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T21:04:05.244746237Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 144, in __init__
+2026-12-16T21:04:05.244747320Z     self._dbapi_connection = engine.raw_connection()
+2026-12-16T21:04:05.244748362Z                              ~~~~~~~~~~~~~~~~~~~~~^^
+2026-12-16T21:04:05.244749404Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/engine/base.py", line 3319, in raw_connection
+2026-12-16T21:04:05.244750529Z     return self.pool.connect()
+2026-12-16T21:04:05.244751529Z            ~~~~~~~~~~~~~~~~~^^
+2026-12-16T21:04:05.244752487Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 448, in connect
+2026-12-16T21:04:05.244753570Z     return _ConnectionFairy._checkout(self)
+2026-12-16T21:04:05.244754529Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+2026-12-16T21:04:05.244755445Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 1272, in _checkout
+2026-12-16T21:04:05.244756570Z     fairy = _ConnectionRecord.checkout(pool)
+2026-12-16T21:04:05.244757612Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/base.py", line 712, in checkout
+2026-12-16T21:04:05.244758695Z     rec = pool._do_get()
+2026-12-16T21:04:05.244759695Z   File "/app/.venv/lib/python3.13/site-packages/sqlalchemy/pool/impl.py", line 167, in _do_get
+2026-12-16T21:04:05.244760779Z     raise exc.TimeoutError(
+2026-12-16T21:04:05.244761779Z     ...<4 lines>...
+2026-12-16T21:04:05.244762779Z     )
+2026-12-16T21:04:05.244763779Z sqlalchemy.exc.TimeoutError: QueuePool limit of size 50 overflow 0 reached, connection timed out, timeout 30.00 (Background on this error at: https://sqlalche.me/e/20/3o7r)

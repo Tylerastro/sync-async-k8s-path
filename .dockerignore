@@ -1,7 +1,7 @@
 .git
 .venv
-__pycache__
-*.py[oc]
+**/__pycache__
+**/*.py[oc]
 .gitignore
 .dockerignore
 .python-version
@@ -9,5 +9,16 @@ README.md
 LICENSE
 compose.yaml
 db/
-locustfiles/
+labs/**/locustfile.py
+labs/**/results
+labs/**/README.md
 main.py
+labs/**/experiment.py
+labs/**/plot.py
+labs/**/figures
+labkit/
+.labruns/
+# 影片產線與成品只在 host 用；不擋的話每次 docker build 都要把幾十 MB 的 MP4 與暫存送進 build context
+videos/
+videokit/
+.videobuild/

@@ -1,0 +1,33 @@
+first_ts,last_ts,count,type,reason,object,message
+1797449851.000,1797449851.000,1,Normal,SuccessfulCreate,ReplicaSet/db-5454b6986c,Created pod: db-5454b6986c-kzvck
+1797449851.000,1797449851.000,1,Normal,ScalingReplicaSet,Deployment/db,Scaled up replica set db-5454b6986c from 0 to 1
+1797449851.518,1797449851.518,1,Normal,Scheduled,Pod/db-5454b6986c-kzvck,Successfully assigned loadtest/db-5454b6986c-kzvck to orbstack
+1797449852.000,1797449852.000,1,Normal,Pulled,Pod/db-5454b6986c-kzvck,"Container image ""postgres:17-alpine"" already present on machine and can be accessed by the pod"
+1797449852.000,1797449852.000,1,Normal,Created,Pod/db-5454b6986c-kzvck,Container created
+1797449852.000,1797449852.000,1,Normal,Started,Pod/db-5454b6986c-kzvck,Container started
+1797449852.000,1797449852.000,2,Warning,Unhealthy,Pod/db-5454b6986c-kzvck,Readiness probe failed: 127.0.0.1:5432 - no response 
+1797449859.000,1797449859.000,1,Normal,SuccessfulCreate,ReplicaSet/app-5b9cf49d7d,Created pod: app-5b9cf49d7d-qmc2z
+1797449859.000,1797449859.000,1,Normal,SuccessfulCreate,ReplicaSet/app-5b9cf49d7d,Created pod: app-5b9cf49d7d-c22s5
+1797449859.000,1797449859.000,1,Normal,SuccessfulCreate,ReplicaSet/app-5b9cf49d7d,Created pod: app-5b9cf49d7d-d7drd
+1797449859.000,1797449859.000,1,Normal,SuccessfulCreate,ReplicaSet/app-5b9cf49d7d,Created pod: app-5b9cf49d7d-t68sj
+1797449859.000,1797449859.000,1,Normal,ScalingReplicaSet,Deployment/app,Scaled up replica set app-5b9cf49d7d from 0 to 4
+1797449859.617,1797449859.617,1,Normal,Scheduled,Pod/app-5b9cf49d7d-qmc2z,Successfully assigned loadtest/app-5b9cf49d7d-qmc2z to orbstack
+1797449859.619,1797449859.619,1,Normal,Scheduled,Pod/app-5b9cf49d7d-c22s5,Successfully assigned loadtest/app-5b9cf49d7d-c22s5 to orbstack
+1797449859.620,1797449859.620,1,Normal,Scheduled,Pod/app-5b9cf49d7d-d7drd,Successfully assigned loadtest/app-5b9cf49d7d-d7drd to orbstack
+1797449859.625,1797449859.625,1,Normal,Scheduled,Pod/app-5b9cf49d7d-t68sj,Successfully assigned loadtest/app-5b9cf49d7d-t68sj to orbstack
+1797449860.000,1797449860.000,1,Normal,Pulled,Pod/app-5b9cf49d7d-c22s5,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797449860.000,1797449860.000,1,Normal,Created,Pod/app-5b9cf49d7d-c22s5,Container created
+1797449860.000,1797449860.000,1,Normal,Started,Pod/app-5b9cf49d7d-c22s5,Container started
+1797449860.000,1797449861.000,2,Warning,Unhealthy,Pod/app-5b9cf49d7d-c22s5,"Readiness probe failed: Get ""http://192.168.194.79:8000/readyz"": dial tcp 192.168.194.79:8000: connect: connection refused"
+1797449860.000,1797449860.000,1,Normal,Pulled,Pod/app-5b9cf49d7d-d7drd,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797449860.000,1797449860.000,1,Normal,Created,Pod/app-5b9cf49d7d-d7drd,Container created
+1797449860.000,1797449860.000,1,Normal,Started,Pod/app-5b9cf49d7d-d7drd,Container started
+1797449860.000,1797449861.000,2,Warning,Unhealthy,Pod/app-5b9cf49d7d-d7drd,"Readiness probe failed: Get ""http://192.168.194.80:8000/readyz"": dial tcp 192.168.194.80:8000: connect: connection refused"
+1797449860.000,1797449860.000,1,Normal,Pulled,Pod/app-5b9cf49d7d-qmc2z,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797449860.000,1797449860.000,1,Normal,Created,Pod/app-5b9cf49d7d-qmc2z,Container created
+1797449860.000,1797449860.000,1,Normal,Started,Pod/app-5b9cf49d7d-qmc2z,Container started
+1797449860.000,1797449861.000,2,Warning,Unhealthy,Pod/app-5b9cf49d7d-qmc2z,"Readiness probe failed: Get ""http://192.168.194.78:8000/readyz"": dial tcp 192.168.194.78:8000: connect: connection refused"
+1797449860.000,1797449860.000,1,Normal,Pulled,Pod/app-5b9cf49d7d-t68sj,"Container image ""loadtest-app:stage2"" already present on machine and can be accessed by the pod"
+1797449860.000,1797449860.000,1,Normal,Created,Pod/app-5b9cf49d7d-t68sj,Container created
+1797449860.000,1797449860.000,1,Normal,Started,Pod/app-5b9cf49d7d-t68sj,Container started
+1797449860.000,1797449861.000,2,Warning,Unhealthy,Pod/app-5b9cf49d7d-t68sj,"Readiness probe failed: Get ""http://192.168.194.81:8000/readyz"": dial tcp 192.168.194.81:8000: connect: connection refused"

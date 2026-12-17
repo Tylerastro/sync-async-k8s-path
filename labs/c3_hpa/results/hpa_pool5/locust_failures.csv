@@ -1,0 +1,10 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/async/users,"RetriesExceeded('http://192.168.194.151:8000/async/users', 0, original=timed out)",338,2026-12-16T21:27:54Z,2026-12-16T21:29:34Z
+POST,/async/message,"RetriesExceeded('http://192.168.194.151:8000/async/message', 0, original=timed out)",136,2026-12-16T21:27:54Z,2026-12-16T21:29:34Z
+GET,/async/users,"ConnectionRefusedError(111, 'Connection refused')",37,2026-12-16T21:26:35Z,2026-12-16T21:29:33Z
+GET,/async/users,LocustBadStatusCode(code=500),240,2026-12-16T21:26:56Z,2026-12-16T21:28:51Z
+GET,/async/posts,"ConnectionRefusedError(111, 'Connection refused')",120,2026-12-16T21:26:35Z,2026-12-16T21:29:34Z
+POST,/async/message,"ConnectionRefusedError(111, 'Connection refused')",5,2026-12-16T21:27:25Z,2026-12-16T21:29:26Z
+POST,/async/message,LocustBadStatusCode(code=500),72,2026-12-16T21:26:53Z,2026-12-16T21:28:50Z
+GET,/async/posts,"RetriesExceeded('http://192.168.194.151:8000/async/posts?delay_ms=100', 0, original=timed out)",1242,2026-12-16T21:27:54Z,2026-12-16T21:29:35Z
+GET,/async/posts,LocustBadStatusCode(code=500),795,2026-12-16T21:26:53Z,2026-12-16T21:28:51Z

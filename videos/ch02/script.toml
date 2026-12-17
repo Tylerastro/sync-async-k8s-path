@@ -1,0 +1,118 @@
+# 第 2 章影片的講稿來源（唯一來源）。論點與用詞對齊 course/02-async-limits.md。
+# 數字一律來自 data.py（labs/*/results/）；改數字前先回 CSV 核對。
+title = "第 2 章　async 撐不住的時候"
+
+[[segment]]
+id = "hook"
+min_s = 11
+visual = "A4 的 async 線停在 484，上方藍色虛線是連線池算出的 1,000；接著出現三個標籤：連線池、event loop 的 CPU、記憶體與排隊。"
+text = """
+上一章 async 停在 484 RPS，連線池算起來能到 1,000。
+卡住它的分成三種：連線池、event loop 的 CPU、記憶體。
+"""
+
+[[segment]]
+id = "pool_mech"
+min_s = 12
+visual = "async 示意動畫：連線池只有 4 條，users 變多後請求在連線池前排成「等連線」的隊伍，event loop 大部分時間是空的。"
+text = """
+async 等資料庫不佔 thread，但每個查詢還是要借一條連線。
+連線借光了，下一個請求只能在連線池前面等。
+"""
+
+[[segment]]
+id = "pool_formula"
+min_s = 12
+visual = "公式：每條連線被佔多久 = pool ÷ RPS。代入 A5 pool 10：10 ÷ 153 RPS = 65 ms，對照 pg_sleep 50 ms，多出的一段標成「撈資料、轉物件」。"
+text = """
+每條連線被佔多久？pool 除以 RPS 就知道。
+A5 的 pool 10 是 65 毫秒，比 pg_sleep 的 50 多，多的是撈資料、轉物件的時間。
+"""
+
+[[segment]]
+id = "a5_result"
+min_s = 14
+visual = "A5 圖表：x = pool 10／20／50／100，sync（橘）與 async（藍）在 pool 10、20 幾乎重疊。條件：200 users、delay_ms=50、threadpool=40。"
+text = """
+A5 固定 200 併發，只動 pool。pool 10 和 20，兩邊幾乎一樣：sync 147、async 153；sync 299、async 294。
+pool 10 的 CPU 只有四成左右，瓶頸是共用的連線池。
+"""
+
+[[segment]]
+id = "a5_split"
+min_s = 14
+visual = "pool 50、100 兩點畫出：sync 停在 390 左右，async 到 529、562；pool 100 那點旁標出 async 穩態 CPU 99.5%。"
+text = """
+pool 到 50 以上才分開：sync 停在 390 左右，卡在 thread；async 到 562。
+但 50 加到 100 只多 6%，穩態 CPU 已經 99.5%，這時撐不住的換成 event loop。
+"""
+
+[[segment]]
+id = "cpu_mech"
+min_s = 13
+visual = "async 示意動畫（連線池示意 8 條）：每個請求回到 event loop 轉物件的那一段很長，請求在 event loop 前面排隊，連線上標「等 event loop」。"
+text = """
+event loop 一次只做一件事。資料回來後，轉物件、轉 JSON 這些 CPU 工作只能一個接一個做；每段越長，後面等越久。
+"""
+
+[[segment]]
+id = "a7_result"
+min_s = 16
+visual = "A7 三組柱：raw／Core／ORM。上排每請求 CPU（async）0.61、0.93、1.83 ms；下排 RPS async 806、645、379 對 sync 352、342、292；右邊是 sync 的幾倍：2.29×、1.88×、1.30×。條件：100 users、pool=100、delay_ms=100。"
+text = """
+A7 只換存取層。async 每個請求的 CPU，從 raw driver 的 0.61 毫秒變成 ORM 的 1.83，三倍；
+RPS 從 806 掉到 379，少了 53%，從 sync 的 2.29 倍縮到 1.30 倍。
+"""
+
+[[segment]]
+id = "a7_why"
+min_s = 15
+visual = "三個穩態 CPU 量表都沒滿：51%、62%、71%；旁邊平均延遲 122 → 153 → 260 ms。最後一行標「推論，需要 event loop lag 指標證實」。"
+text = """
+不過這三輪的 CPU 都沒滿，穩態 51% 到 71%，平均延遲卻從 122 毫秒變成 260。
+推論是在等 event loop 有空；要量 event loop lag 才能證實，這次沒有量。
+"""
+
+[[segment]]
+id = "a8_setup"
+min_s = 10
+visual = "A8 時間軸座標出現：users 階梯 10 → 100 → 1,000 → 5,000，每階 60 秒。條件：wait 1–3 s、pool=100、threadpool=40、記憶體上限 256 MiB。"
+text = """
+A8 讓 users 每 60 秒跳一階，從 10 一路到 5,000，每個 user 思考 1 到 3 秒，記憶體上限 256 MiB。
+"""
+
+[[segment]]
+id = "a8_result"
+min_s = 17
+visual = "時間軸依序畫出：成功 RPS、p95（對數軸）、靶機記憶體。1,000 users 那一階標出兩邊 5 秒平均的範圍：async 473–480 RPS、p95 150–200 ms；sync 373–395 RPS、p95 944–1,300 ms。記憶體線各自碰到 256 MiB 的點標出 users 與 CPU。"
+text = """
+1,000 users 時，async 每秒四百七十幾個請求，p95 一百五十到兩百毫秒；sync 只有三百七十到三百九十幾，p95 一秒上下。
+再往上，處理不完的請求排隊、佔記憶體：sync 在約 1,800 users 頂到上限，CPU 才 64%；async 撐到約 3,400。
+"""
+
+[[segment]]
+id = "a8_fail"
+min_s = 17
+visual = "sync 記憶體線在容器消失處中斷，旁邊列出失敗種類：gaierror 50,685、refused 125、reset 27，標「很可能 OOM，未證實」。async：p95 最高 31 s、HTTP 500 共 631 次。"
+text = """
+之後 sync 的容器消失，失敗幾乎全是 DNS 解析失敗；很可能是 OOM，但沒有記錄，無法確認。
+async 沒倒，p95 拉到 31 秒，有 631 個 HTTP 500。
+"""
+
+[[segment]]
+id = "takeaway"
+min_s = 15
+visual = "三列症狀對照：p95 高、CPU 低 → 看連線池；單一 process CPU 接近一顆核心 → 算每請求 CPU；記憶體一路爬 → 限制併發、設逾時。底下一行：一個 process ≈ 一顆核心。"
+text = """
+帶回你的系統：p95 高、CPU 低，看連線池；CPU 接近一顆核心，降每請求的 CPU；記憶體一路爬，先限制併發、設逾時。
+最後剩下的上限，是一個 process 大約一顆核心。
+"""
+
+[[segment]]
+id = "next"
+min_s = 10
+visual = "大字問題：那開 uvicorn --workers 4 不就好了？下方三個小問題：連線總數、記憶體、健康檢查。最後：第 3 章 Kubernetes、第 4 章用數據回答。"
+text = """
+那開 uvicorn --workers 4 呢？連線數、記憶體、健康檢查都會跟著變。
+下一章先搬上 Kubernetes，第 4 章再用數據回答。
+"""

@@ -76,8 +76,8 @@ export function registerPaletteGroup(id, group) {
  * Palette items; `items` is asked again whenever the state changes, so it can depend on the mission.
  * { group, order, items(state) -> [{
  *     id, label, hint?, note?          `hint` says what it does, in a few words
- *     mini(pen),                       model around (0, 0), see miniature() in canvas/kit.js
- *     tone?,                           ramp of the kit, for the edge of the card
+ *     picture,                         name of an icon in palette/pictures.js
+ *     tone?,                           colour of a line icon and of the card's edge on hover, see [data-tone] in styles.css
  *     enabled?: boolean, reason?       a reason shows on the card and when it is used anyway
  *     payload: { kind, ... },          what the drop targets get
  *     use(session),                    click or Enter: the same effect without dragging

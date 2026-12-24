@@ -8,6 +8,7 @@ let runner = null;
 let token = 0;
 let sentBucket = -1;
 let finishing = false;
+let auto = true; // while finishing: do the learner's steps for them (跑完), or stop at the next one (skip)
 let maxRequests = 200;
 
 function sendFrame(extra) {
@@ -21,8 +22,8 @@ breathe.port1.onmessage = finishSlice;
 
 function finishSlice() {
   if (!finishing || !runner) return;
-  runner.advance(Infinity, { auto: true, deadline: performance.now() + FINISH_SLICE_MS, clock: () => performance.now() });
-  finishing = runner.status !== 'done';
+  runner.advance(Infinity, { auto, deadline: performance.now() + FINISH_SLICE_MS, clock: () => performance.now() });
+  finishing = runner.status === 'running'; // not at the end, and not at a step that waits for the learner
   sendFrame();
   if (finishing) breathe.port2.postMessage(0);
 }
@@ -43,6 +44,13 @@ const handlers = {
   finish() {
     if (finishing) return;
     finishing = true;
+    auto = true;
+    finishSlice();
+  },
+  skip() {
+    if (finishing) return;
+    finishing = true;
+    auto = false;
     finishSlice();
   },
   pause() {

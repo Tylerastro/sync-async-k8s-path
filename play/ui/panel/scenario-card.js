@@ -1,5 +1,5 @@
 /**
- * The question with its rounds and the reveal. In free build: what this place is, and the environment. What is not needed for
+ * What a mission shows, with its rounds and the reveal. In free build: what this place is, and the environment. What is not needed for
  * the step at hand folds to one line; a fold stays as the learner left it.
  */
 import { GLOSSARY } from '../../missions/glossary.js';
@@ -13,7 +13,7 @@ import { freeBuilds, scenarioOf } from '../topbar/scenarios.js';
 import { attemptLines, compareTables, gapsOf, repairOf, roundFigures, signsOf, sourcesOf } from './card-data.js';
 import { actionLabel, showAction, showKnob } from './locate.js';
 
-const WATCHED = ['mode', 'mission', 'topology', 'prediction', 'results', 'runIndex', 'revealed', 'phase', 'tainted', 'prompt', 'lastRun', 'config', 'attempts'];
+const WATCHED = ['mode', 'mission', 'topology', 'results', 'runIndex', 'revealed', 'phase', 'tainted', 'prompt', 'lastRun', 'config', 'attempts'];
 
 const IDEAS = {
   compose: ['把連線池縮到 10 條，隊伍會移到哪裡？', '在 `async def` 裡多放一個 10 ms 的 `time.sleep`，RPS 剩多少？', 'CPU 滿了之後，再加一個 worker。'],
@@ -29,26 +29,7 @@ export function mountScenarioCard(root, context) {
     return h('details', { class: cls, open: open[name] ?? first, ontoggle: (e) => { open[name] = e.target.open; } }, h('summary', { dataset: { do: name } }, summary), content);
   }
 
-  // --- a question
-
-  function options({ mission, prediction, revealed }) {
-    return h('fieldset', { class: 'predict', 'aria-label': prediction === null ? '先押一個答案' : '你押的答案' }, mission.options.map((option) => {
-      const right = revealed && option.id === mission.answer;
-      const wrong = revealed && option.id === prediction && !right;
-      return h('label', { class: `option${right ? ' right' : ''}${wrong ? ' wrong' : ''}` },
-        h('input', { type: 'radio', name: 'predict', value: option.id, checked: option.id === prediction, disabled: !!revealed, onchange: (e) => { open.bet = e.target.matches(':focus-visible'); session.predict(option.id); } }),
-        h('span', {}, rich(option.text)),
-        right ? h('em', {}, '答案') : wrong ? h('em', {}, '你押的') : null);
-    }));
-  }
-
-  /** The bet comes first and alone. Once it is placed it shrinks to one line, unless the arrow keys are still going through the options. */
-  function betBlock(state) {
-    const { mission, prediction, revealed } = state;
-    if (prediction === null) return [options(state)];
-    const bet = mission.options.find((option) => option.id === prediction);
-    return [fold('bet', 'bet', h('span', {}, h('b', {}, '你押'), rich(bet.text), h('i', {}, revealed ? '看全部選項' : '改押')), options(state))];
-  }
+  // --- a mission
 
   function roundsBlock(state) {
     const { mission, results, runIndex } = state;
@@ -112,11 +93,11 @@ export function mountScenarioCard(root, context) {
     return h('dl', { class: 'signs', 'aria-label': '儀表板上的實測' }, signsOf(mission).map(({ label, text }) => h('div', {}, h('dt', {}, label), h('dd', {}, text))));
   }
 
-  /** For whoever starts here without the chapter: the words of this question, and where to read more. */
-  function termsBlock({ mission, prediction }) {
+  /** For whoever starts here without the chapter: the words of this mission, and where to read more. */
+  function termsBlock({ mission, revealed }) {
     return fold('terms', 'terms', '這一題會用到的詞',
       [h('dl', {}, mission.terms.map((term) => [h('dt', {}, term), h('dd', {}, rich(GLOSSARY[term].text))])),
-        prediction === null ? h('p', {}, h('a', { href: repoLink(mission.links.chapter) }, `先讀第 ${mission.chapter} 章`)) : null]);
+        revealed ? null : h('p', {}, h('a', { href: repoLink(mission.links.chapter) }, `先讀第 ${mission.chapter} 章`))]); // the reveal has its own link
   }
 
   // --- the reveal
@@ -130,7 +111,7 @@ export function mountScenarioCard(root, context) {
   }
 
   function revealBlock(state) {
-    const { mission, revealed, prediction, results, attempts } = state;
+    const { mission, revealed, results, attempts } = state;
     const answer = mission.options.find((o) => o.id === mission.answer);
     const repair = repairOf(mission, results, attempts);
     const gaps = gapsOf(mission);
@@ -138,13 +119,12 @@ export function mountScenarioCard(root, context) {
     const [why, ...more] = mission.explain;
     const next = missions[missions.indexOf(mission) + 1];
     return h('section', { class: 'reveal', tabindex: -1, 'aria-label': '揭曉' },
-      h('div', { class: `verdict ${revealed.correct ? 'right' : 'wrong'}` },
-        h('h2', {}, icon(revealed.correct ? 'check' : 'cross'), revealed.correct ? '押對了' : '和你押的不一樣'),
-        h('p', {}, revealed.correct ? '答案是「' : ['你押「', rich(mission.options.find((o) => o.id === prediction).text), '」，答案是「'], rich(answer.text), '」。')),
-      revealed.outcome !== mission.answer ? h('p', { class: 'aside' }, '這次模擬的結果沒有支持這個答案，以實測為準。') : null,
+      // A diagnosis kept the bottleneck to itself until here. A lab mission said what it shows before the first round.
+      mission.kind === 'diagnose' ? h('div', { class: 'verdict' }, h('h2', {}, '瓶頸：', rich(answer.text))) : h('h2', {}, '為什麼'),
+      revealed.outcome !== mission.answer ? h('p', { class: 'aside' }, '這次模擬沒有跑出和實測一樣的結果，以實測為準。') : null,
       h('p', {}, rich(why)),
       repair ? h('p', { class: 'repair' }, h('b', {}, repair.hinted ? '這次用的解法' : '你的修法'), repair.changed, h('span', {}, repair.figure)) : null,
-      more.length > 0 ? fold('why', 'fold', '為什麼，說完整一點', more.map((text) => h('p', {}, rich(text)))) : null,
+      more.length > 0 ? fold('why', 'fold', '說完整一點', more.map((text) => h('p', {}, rich(text)))) : null,
       h('h3', {}, '模擬和實測'),
       h('div', { class: 'compare' }, main),
       rest.length > 0 ? fold('tables', 'fold more-tables', `另外 ${rest.length} 張對照表`, h('div', { class: 'compare' }, rest)) : null,
@@ -176,15 +156,14 @@ export function mountScenarioCard(root, context) {
   }
 
   function missionView(state) {
-    const { mission, revealed, results, prediction } = state;
+    const { mission, revealed, results } = state;
     const all = mission.runs.every((run) => results[run.id]);
     return [
       h('header', {}, h('p', { class: 'where' }, `第 ${mission.chapter} 章　${/^[A-Z]\d/.test(mission.lab) ? 'lab ' : ''}${mission.lab}`), h('h1', {}, mission.title)),
-      h('p', { class: 'question' }, rich(mission.question)),
+      h('p', { class: 'lead' }, rich(mission.brief)),
       signsBlock(state),
-      ...betBlock(state),
-      prediction === null ? null : roundsBlock(state),
-      all && !revealed ? h('button', { type: 'button', class: 'btn primary big', dataset: { do: 'reveal' }, onclick: () => session.reveal() }, '揭曉：對照實測') : null,
+      roundsBlock(state),
+      all && !revealed ? h('button', { type: 'button', class: 'btn primary big', dataset: { do: 'reveal' }, onclick: () => session.reveal() }, '對照實測') : null,
       termsBlock(state),
       revealed ? revealBlock(state) : null,
     ];
@@ -209,7 +188,7 @@ export function mountScenarioCard(root, context) {
           h('button', { type: 'button', class: 'btn', dataset: { do: 'share' }, onclick: () => copyShareLink(context) }, '複製連結'),
           h('p', { class: 'aside' }, '這裡的數字全部是模擬，沒有對應的實測。模擬了什麼、和實測差多少，寫在「模型假設」裡。'),
         ])),
-      h('button', { type: 'button', class: 'btn', dataset: { do: 'course' }, title: '有題目，也有實測數據可以對照', onclick: () => go(nextMission(state).id) }, `跟著課程做：${nextMission(state).lab}`),
+      h('button', { type: 'button', class: 'btn', dataset: { do: 'course' }, title: '一題一個實驗，有實測數據可以對照', onclick: () => go(nextMission(state).id) }, `跟著課程做：${nextMission(state).lab}`),
     ];
   }
 
@@ -217,8 +196,8 @@ export function mountScenarioCard(root, context) {
 
   /** A change of the config alone only matters while a round lists what is left to do: no new card for every step of a slider. */
   function partsOf(state) {
-    const left = state.mission && state.prediction !== null && !state.revealed ? JSON.stringify(session.remaining()) : '';
-    return [scenarioOf(state), state.prediction, state.runIndex, state.phase === 'paused' ? 'running' : state.phase, state.prompt, state.tainted, state.results, state.lastRun, state.revealed, left, state.attempts];
+    const left = state.mission && !state.revealed ? JSON.stringify(session.remaining()) : '';
+    return [scenarioOf(state), state.runIndex, state.phase === 'paused' ? 'running' : state.phase, state.prompt, state.tainted, state.results, state.lastRun, state.revealed, left, state.attempts];
   }
 
   let shape = '';
@@ -232,10 +211,11 @@ export function mountScenarioCard(root, context) {
     const top = root.scrollTop;
     root.replaceChildren(...(state.mode === 'mission' && state.mission ? missionView(state) : freeView(state)).filter(Boolean));
     const here = scenarioOf(state);
-    root.scrollTop = here === shape ? top : 0;
+    const fresh = here !== shape; // just opened: what it shows is read first
+    root.scrollTop = fresh ? 0 : top;
     shape = here;
     if (focusKey) (root.querySelector(`:is(${focusKey}):not(details:not([open]) > :not(summary) *)`) ?? root.querySelector('.current .btn, [data-do="reveal"]'))?.focus({ preventScroll: true });
-    if (!state.revealed && state.prediction !== null && root.scrollHeight > root.clientHeight) {
+    if (!fresh && state.mission && !state.revealed && root.scrollHeight > root.clientHeight) {
       const current = root.querySelector('[data-do="reveal"], .round.current');
       if (current) root.scrollTop = Math.max(0, current.offsetTop + current.offsetHeight - root.clientHeight + 24);
     }

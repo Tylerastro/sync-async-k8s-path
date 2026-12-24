@@ -9,9 +9,7 @@ import { makeDraggable } from '../dnd.js';
 import { h, reducedMotion } from '../dom.js';
 import { paletteGroups, paletteSources } from '../registry.js';
 import { hideTip, withTip } from '../tip.js';
-import { miniature } from './kit.js';
-
-const MINI = { width: 58, height: 46, scale: 0.6 };
+import { picture } from '../palette/pictures.js';
 
 /** The items of all sources for a state: [{ ...item, group, source }]. Items with offered: false are left out. */
 export function offeredItems(state) {
@@ -44,10 +42,10 @@ export function mountPalette(root, { store, session, canvas }) {
       type: 'button', class: 'item', dataset: { item: item.id, keys: (item.keys ?? []).join(' '), tone: item.tone ?? 'wood' },
       'aria-label': `${item.label}。${wordsOf(item)}`,
       'aria-disabled': item.enabled === false ? 'true' : null, onclick: () => use(item.id),
-    }, miniature(item.mini, { ...MINI, ...item.miniOptions }), h('b', {}, item.label), twin ? h('small', {}, item.note) : null, item.badge ? h('i', { class: 'item-count' }, item.badge) : null);
+    }, picture(item.picture), h('b', {}, item.label), twin ? h('small', {}, item.note) : null, item.badge ? h('i', { class: 'item-count' }, item.badge) : null);
     makeDraggable(el, {
       payload: () => (live.get(item.id)?.enabled === false ? null : { away: '放到畫布上', ...live.get(item.id)?.payload }),
-      ghost: () => h('div', { class: 'ghost-model' }, miniature(item.mini, { width: 110, height: 88, scale: 1.1, lift: (item.miniOptions?.lift ?? -5) * 1.8 })),
+      ghost: () => h('div', { class: 'ghost-model', dataset: { tone: item.tone ?? 'wood' } }, picture(item.picture)),
     });
     return withTip(el, () => wordsOf(live.get(item.id) ?? item));
   }

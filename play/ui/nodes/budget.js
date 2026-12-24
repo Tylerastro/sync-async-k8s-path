@@ -25,10 +25,9 @@ export function workerWarning(config, topology) {
  * Is the budget part of what the learner is doing? In free build always, in a mission when it is about one of its factors.
  * Where a load curve already stands above the canvas, only in the rounds that change one.
  */
-export function showsBudget({ topology, mode, mission, config, runIndex = 0, prediction }) {
+export function showsBudget({ topology, mode, mission, config, runIndex = 0 }) {
   if (topology !== 'k8s') return false;
   if (mode === 'sandbox' || !mission) return true;
-  if (mission.kind === 'diagnose' && prediction === null) return false; // the bet is made on the dashboard alone
   const keys = config?.load.mode === 'curve' ? mission.runs[Math.min(runIndex, mission.runs.length - 1)].learner : mission.focus;
   return BUDGET_KEYS.some((key) => keys.includes(key));
 }

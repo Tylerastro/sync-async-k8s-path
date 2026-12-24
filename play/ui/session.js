@@ -4,6 +4,10 @@
  *
  * A run is compared with 實測 only if it started on the round's target config and nobody touched it on the way. A free round
  * (a diagnosis' repair) has no target: it counts once it reaches its goal, whatever the learner changed to get there.
+ *
+ * With `watchMs`, a round is shown for that long on the learner's clock and the rest of it is computed (engine.skip()), so
+ * that nobody waits for a result that is certain already. It stops at a step the learner has to do, and is shown again from
+ * there. A round the learner changed on the way, or asked to see in full, plays to its end.
  */
 import { goalMarks } from '../missions/define.js';
 import { getPath, mergeConfig, normalizeConfig, patchFor } from '../sim/index.js';
@@ -39,24 +43,24 @@ export const initialState = {
   knobs: knobsFor('compose'),
   config: sandboxStart('compose'),
   runIndex: 0, // the round the learner should do next; runs.length when all are recorded
-  prediction: null,
   results: {}, // run id -> result of a comparable run
   lastRun: null, // { runId, label, recorded, result, config: what it began with, attempt: of a free round, or null }
   attempts: {}, // id of a free round -> { pass, marks, changed, why, hinted, tries }: the last try that ran to its end
-  revealed: null, // { claims, outcome, correct }
+  revealed: null, // { claims, outcome }: outcome is the option the rounds came to
   phase: 'idle', // idle | running | paused | waiting | done
   t: 0,
   seconds: null,
   tainted: false, // this run is not comparable: set up differently, or touched on the way
   prompt: null, // text of the timeline step the learner is asked to do
   finishing: false,
+  skipAt: null, // simulated ms from which the rest of the round is computed; null: it plays to its end
   speed: 2,
   notice: null, // { text, tone, id }
-  progress: {}, // mission id -> { prediction, correct }
+  progress: {}, // mission id -> { done: true } once it was compared with 實測; older visits left { prediction, correct }
 };
 
 export class Session {
-  constructor({ store, engine, missions, storage = null }) {
+  constructor({ store, engine, missions, storage = null, watchMs = null }) {
     this.store = store;
     this.engine = engine;
     this.missions = missions;
@@ -66,6 +70,9 @@ export class Session {
     this._onTarget = false;
     this._running = null;
     this._hinted = null; // id of the free round whose repair was shown
+    this.watchMs = watchMs; // null: every round plays to its end
+    this._watched = 0; // ms the learner has watched since the round began, or since their last step in it
+    this._whole = false; // the learner asked to see this round in full
     this._noticeId = 0;
     store.set({ progress: this._loadProgress() });
     engine.speed = store.get().speed;
@@ -124,7 +131,6 @@ export class Session {
       knobs,
       config: normalizeConfig(mission.runs[0].config, knobs),
       runIndex: 0,
-      prediction: null,
       results: {},
       lastRun: null,
       attempts: {},
@@ -140,7 +146,7 @@ export class Session {
   openSandbox({ keep = false, setup = null } = {}) {
     const topology = setup?.topology ?? this.state.topology;
     const config = setup?.config ?? (keep ? this.state.config : sandboxStart(topology));
-    this.store.set({ mode: 'sandbox', mission: null, config, topology, knobs: knobsFor(topology), results: {}, lastRun: null, attempts: {}, revealed: null, runIndex: 0, prediction: null, notice: null });
+    this.store.set({ mode: 'sandbox', mission: null, config, topology, knobs: knobsFor(topology), results: {}, lastRun: null, attempts: {}, revealed: null, runIndex: 0, notice: null });
     this._fresh();
   }
 
@@ -152,11 +158,6 @@ export class Session {
   }
 
   // --- mission flow
-
-  predict(optionId) {
-    if (this.state.revealed) return;
-    this.store.set({ prediction: optionId, notice: null });
-  }
 
   /** Set every knob to the current round's value. */
   applyTarget() {
@@ -184,12 +185,10 @@ export class Session {
   }
 
   reveal() {
-    const { mission, results, prediction, progress, revealed } = this.state;
+    const { mission, results, progress, revealed } = this.state;
     if (revealed || !mission || !mission.runs.every((run) => results[run.id])) return;
-    const outcome = mission.outcome(results);
-    const correct = prediction === mission.answer;
-    const next = { ...progress, [mission.id]: { prediction, correct } };
-    this.store.set({ revealed: { claims: mission.check(results), outcome, correct }, progress: next, notice: null });
+    const next = { ...progress, [mission.id]: { done: true } };
+    this.store.set({ revealed: { claims: mission.check(results), outcome: mission.outcome(results) }, progress: next, notice: null });
     try {
       this.storage?.setItem(PROGRESS_KEY, JSON.stringify(next));
     } catch {
@@ -211,12 +210,14 @@ export class Session {
   setSpeed(speed) {
     this.engine.speed = speed;
     this.store.set({ speed });
+    this._replan();
   }
 
   play() {
     if (!this._mayStart()) return;
     if (this.state.phase === 'waiting') return;
     this.store.set({ phase: 'running' });
+    this._replan();
     this.engine.play();
   }
 
@@ -229,8 +230,31 @@ export class Session {
   /** Jump to the end of the run. Only runs with an end have one. */
   finish() {
     if (this.state.seconds === null || !this._mayStart()) return;
-    this.store.set({ phase: 'running', finishing: true, prompt: null });
+    this.store.set({ phase: 'running', finishing: true, prompt: null, skipAt: null });
     this.engine.finish();
+  }
+
+  /** Play this round to its end. */
+  watchAll() {
+    this._whole = true;
+    this._replan();
+  }
+
+  /** From where the rest of the round is computed, for a state: simulated ms, or null. */
+  _skipAt({ seconds, tainted, phase, finishing, t, speed }) {
+    if (this.watchMs === null || this._whole || seconds === null || tainted || finishing || (phase !== 'running' && phase !== 'paused')) return null;
+    return Math.round(t + Math.max(0, this.watchMs - this._watched) * speed);
+  }
+
+  _replan() {
+    const skipAt = this._skipAt(this.state);
+    if (skipAt !== this.state.skipAt) this.store.set({ skipAt });
+  }
+
+  /** Compute the rest of the round, up to the learner's next step or to the end. */
+  _skip() {
+    this.store.set({ finishing: true, skipAt: null });
+    this.engine.skip();
   }
 
   /** Once more the round that has just ended. After a comparable run the state is already at the next one. */
@@ -254,17 +278,15 @@ export class Session {
   /** Do the timeline step the learner was asked for. */
   doPrompt() {
     if (this.state.phase !== 'waiting') return;
+    this._watched = 0; // what the step does is worth seeing
     this.store.set({ phase: 'running', prompt: null });
+    this._replan();
     this.engine.perform();
     this.engine.play();
   }
 
   _mayStart() {
-    const { mode, prediction, phase } = this.state;
-    if (mode === 'mission' && prediction === null) {
-      this.notify('先押注：選一個答案，再開始跑。', 'ask');
-      return false;
-    }
+    const { mode, phase } = this.state;
     if (phase === 'done') this._fresh();
     if (this.state.phase === 'idle') {
       this._startConfig = this.state.config;
@@ -281,7 +303,9 @@ export class Session {
     this._running = run;
     this._performed = 0;
     this._onTarget = false;
-    this.store.set({ phase: 'idle', t: 0, seconds: mode === 'mission' ? run.seconds : null, tainted: false, prompt: null, finishing: false });
+    this._watched = 0;
+    this._whole = false;
+    this.store.set({ phase: 'idle', t: 0, seconds: mode === 'mission' ? run.seconds : null, tainted: false, prompt: null, finishing: false, skipAt: null });
     this.engine.init({ config, topology, seconds: run?.seconds ?? null, timeline: run?.timeline ?? [] });
   }
 
@@ -318,6 +342,7 @@ export class Session {
       return true;
     }
     this.store.set({ config: merged.config, tainted: mode === 'mission' });
+    this._replan();
     this.engine.apply(patch);
     return true;
   }
@@ -339,6 +364,7 @@ export class Session {
       return;
     }
     if (mode === 'mission') this.store.set({ tainted: true });
+    this._replan();
     this.engine.trigger(action);
   }
 
@@ -347,6 +373,7 @@ export class Session {
   _frame(frame) {
     if (frame.notice) this.notify(frame.notice, 'bad');
     const patch = { t: frame.t };
+    if (this.state.phase === 'running' && !this.state.finishing) this._watched += (frame.t - this.state.t) / this.state.speed;
     if (frame.performed > this._performed) {
       let { config } = this.state;
       for (const item of this._running.timeline.slice(this._performed, frame.performed)) {
@@ -357,12 +384,15 @@ export class Session {
     }
     if (frame.status === 'waiting' && this.state.phase === 'running') {
       patch.phase = 'waiting';
+      patch.finishing = false;
       patch.prompt = this._running.timeline[this._performed].prompt;
     } else if (frame.status === 'running' && this.state.phase === 'waiting') {
       Object.assign(patch, { phase: 'running', prompt: null });
     }
+    patch.skipAt = this._skipAt({ ...this.state, ...patch });
     this.store.set(patch);
     if (frame.status === 'done' && this.state.phase !== 'done') this._finished(frame.result);
+    else if (this.state.skipAt !== null && this.state.phase === 'running' && this._watched >= this.watchMs) this._skip(); // last: a local engine answers at once
   }
 
   _finished(result) {
@@ -371,7 +401,7 @@ export class Session {
     let recorded = mission !== null && this._onTarget && !tainted;
     const attempt = recorded && run.free ? this._attempt(run, result) : null;
     if (attempt) recorded = attempt.pass;
-    const patch = { phase: 'done', finishing: false, prompt: null, lastRun: { runId: run?.id ?? null, label: run?.label ?? '', recorded, result, config: this._startConfig, attempt } };
+    const patch = { phase: 'done', finishing: false, skipAt: null, prompt: null, lastRun: { runId: run?.id ?? null, label: run?.label ?? '', recorded, result, config: this._startConfig, attempt } };
     if (attempt) patch.attempts = { ...attempts, [run.id]: { ...attempt, tries: (attempts[run.id]?.tries ?? 0) + 1 } };
     if (recorded) {
       patch.results = { ...results, [run.id]: result };

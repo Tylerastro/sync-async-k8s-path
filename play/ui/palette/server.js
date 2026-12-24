@@ -20,12 +20,7 @@ registerPalette({
       tone: 'blue',
       enabled: workers < 4,
       reason: '最多 4 個 worker。',
-      mini(pen) {
-        pen.cylinder({ x: 0, y: 0, r: 0.8, h: 0.2, tone: 'blue' });
-        pen.ring({ x: 0, y: 0, z: 0.2, r: 0.6, color: '#fffdf6', width: 6 });
-        pen.buddy({ x: 0.05, y: 0.05, z: 0.2 }, { tone: 'blue', mood: 'busy', size: 1.05 });
-      },
-      miniOptions: { lift: -8 },
+      picture: 'server',
       payload: { kind: 'worker' },
       use: (session) => session.set('server.workers', session.state.config.server.workers + 1),
       keys: ['server.workers'],

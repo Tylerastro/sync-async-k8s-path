@@ -309,9 +309,7 @@ test('tracks between cards go through the streets, never through a card', () => 
   }
 });
 
-test('a diagnosis shows the connection budget only after the bet', () => {
+test('a diagnosis about connections shows the connection budget from the start', () => {
   const mission = missionById('dx7');
-  const state = { topology: 'k8s', mode: 'mission', mission, config: mission.runs[0].config, runIndex: 0 };
-  assert.equal(showsBudget({ ...state, prediction: null }), false);
-  assert.equal(showsBudget({ ...state, prediction: 'podcpu' }), true);
+  assert.equal(showsBudget({ topology: 'k8s', mode: 'mission', mission, config: mission.runs[0].config, runIndex: 0 }), true);
 });

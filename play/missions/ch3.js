@@ -1,4 +1,4 @@
-/** Chapter 3: moving to Kubernetes (labs B2, B3, B4). Questions follow 「先押注」 in course/03-kubernetes.md. */
+/** Chapter 3: moving to Kubernetes (labs B2, B3, B4). What each one shows follows 「先押注」 in course/03-kubernetes.md. */
 import { defineMission, METRICS } from './define.js';
 import { k8sRun, variant } from './k8s-runs.js';
 
@@ -12,7 +12,7 @@ const b2 = defineMission({
   lab: 'B2',
   topology: 'k8s',
   title: 'CPU limit 給多一點，會變快嗎',
-  question: '單一 uvicorn worker 的 Pod，CPU limit 從 1 核加到 2 核。sync（40 條 thread）的 RPS 會怎樣？',
+  brief: '單一 uvicorn worker 的 Pod，CPU limit 從 1 核加到 2 核，sync（40 條 thread）的 RPS 幾乎不變。',
   options: [
     { id: 'a', text: '接近翻倍' },
     { id: 'b', text: '多 20–50%' },
@@ -88,7 +88,7 @@ const b3 = defineMission({
   lab: 'B3',
   topology: 'k8s',
   title: 'event loop 卡住，probe 救得了嗎',
-  question: 'A3 的 `time.sleep(1)` 卡住 event loop。加上 livenessProbe，讓 Kubernetes 自動重啟容器，失敗率會怎樣？',
+  brief: 'A3 的 `time.sleep(1)` 卡住 event loop。加上 livenessProbe，讓 Kubernetes 自動重啟容器，失敗率還是差不多。',
   options: [
     { id: 'a', text: '大幅下降' },
     { id: 'b', text: '差不多' },
@@ -164,7 +164,7 @@ const b4 = defineMission({
   lab: 'B4',
   topology: 'k8s',
   title: '流量不停，換版會掉多少請求',
-  question: '換版時用 Recreate（先全部停掉再重建），舊 Pod 全部停掉之後 6 秒，新 Pod 就 Ready。使用者感受到的停機有多久？',
+  brief: '換版時用 Recreate（先全部停掉再重建），舊 Pod 全部停掉之後 6 秒，新 Pod 就 Ready。使用者感受到的停機卻有一分鐘以上。',
   options: [
     { id: 'a', text: '6 秒左右' },
     { id: 'b', text: '十幾秒' },

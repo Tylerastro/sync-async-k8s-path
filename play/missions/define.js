@@ -25,14 +25,16 @@
  * @typedef {object} Mission
  * @property {string} id  @property {number} chapter  @property {string} lab  @property {string} title
  * @property {string} [topology]  default 'compose'; a name from ui/topologies.js
- * @property {'diagnose'} [kind]  a diagnosis: the question shows `signs`, the bet names the bottleneck, the first round shows the
+ * @property {'diagnose'} [kind]  a diagnosis: the card shows `signs` and does not name the bottleneck, the first round shows the
  *                                system as it is and the last one is `free`. Its `focus` lists every knob on offer, also those
  *                                that do not help
  * @property {{key: string, label?: string, of?: number}[]} [signs]  what a dashboard would show: 實測 numbers of the first round, keys of
  *                                METRICS; `of` is what the number is out of (3 of 4 Pods)
- * @property {string} question    rich text
- * @property {{id: string, text: string}[]} options
- * @property {string} answer      option id
+ * @property {string} brief       what the mission shows, said plainly (rich text). A diagnosis says what to do and leaves the
+ *                                bottleneck to be found. Nothing is asked: the course asks, in its 「先押注」
+ * @property {{id: string, text: string}[]} options  the results the rounds can come to. Of a diagnosis: the bottlenecks, and the
+ *                                reveal names the one that is `answer`
+ * @property {string} answer      option id: what the lab measured
  * @property {string[]} focus     knob keys shown first in the control panel
  * @property {string[]} charts    chart ids, see ui/chart-defs.js
  * @property {string} [formula]   live equation above the stage, an id of ui/formulas.js; default: none
@@ -46,7 +48,7 @@
  * @property {string[]} [hedges]  limits of the measurement itself
  * @property {object} [closing]   table at the end of a chapter: { title, source, rows: [{ see, who, knob, proof, setup? }] };
  *                                `setup` is a config the learner can take to the sandbox
- * @property {string[]} terms     words of glossary.js the learner meets here, explained on request before the prediction
+ * @property {string[]} terms     words of glossary.js the learner meets here, explained on request
  * @property {{chapter: string, labs: string[]}} links  repo-relative paths
  *
  * Rich text: `code` and **strong**, nothing else.
@@ -144,7 +146,7 @@ export function goalMarks(run, result) {
 /** Did a free round reach what it asks for? */
 export const meetsGoal = (run, result) => goalMarks(run, result).every((mark) => mark.ok);
 
-const MISSION_FIELDS = ['id', 'chapter', 'lab', 'title', 'question', 'options', 'answer', 'focus', 'charts', 'compare', 'runs', 'check', 'outcome', 'explain', 'terms', 'links'];
+const MISSION_FIELDS = ['id', 'chapter', 'lab', 'title', 'brief', 'options', 'answer', 'focus', 'charts', 'compare', 'runs', 'check', 'outcome', 'explain', 'terms', 'links'];
 const RUN_FIELDS = ['id', 'label', 'task', 'watch', 'config', 'seconds'];
 
 export function defineMission(mission) {

@@ -34,7 +34,7 @@ chart drawer. Every view is `mountX(root, context)` with `context = { store, eng
 | --- | --- |
 | `#scenario`, `#run` | `ui/topbar/scenario-picker.js`, `ui/topbar/run-controls.js` |
 | `#palette` | `ui/canvas/palette.js`, items from `ui/palette/` |
-| `#step` | `ui/panel/step-banner.js`: the next action, texts in `ui/panel/steps.js`. While a round runs it counts down (還要 N 秒, on the learner's clock, so it shrinks with the speed) and its lower edge fills |
+| `#step` | `ui/panel/step-banner.js`: the next action, texts in `ui/panel/steps.js`. While a round runs it counts down (還要 N 秒, on the learner's clock, so it shrinks with the speed) and its lower edge fills. After 6 s the rest of the round is computed, see below; 看完整段 plays it to its end |
 | `#round-result` (inside `#canvas`) | `ui/panel/round-result.js`: the message when a round is over, words from `ui/panel/round-summary.js` (see below) |
 | `#strips` | `ui/canvas/strips.js`: load curve, live equation, connection budget; closed in the free build; inside the panel in a window narrower than 1100 px or lower than 840 px. Their style sheets ask how wide the strips are, not the window |
 | `#canvas` | `ui/canvas/scene.js` |
@@ -43,6 +43,11 @@ chart drawer. Every view is `mountX(root, context)` with `context = { store, eng
 
 A run is compared with 實測 only if it started on the round's exact config and nobody touched a knob on the way. 再跑一次 repeats
 the round that has just ended.
+
+A round of a question is shown for 6 s on the learner's clock (`WATCH_MS` in `app.js`); then the worker computes the rest
+(`engine.skip()`), which gives the same figures as watching it, and the result comes up. It stops at a step the learner has to
+do and shows another 6 s from there. A round the learner changed on the way, or asked to see in full, plays to its end, and so
+does the free build. In `play/test/e2e.py` rounds play to their end unless a check calls `app.watching()`.
 
 When a round ends, a message comes up over the lower part of the canvas: which round, up to three figures of `mission.compare`
 with those of the round before, the goal marks of a repair, why a round does not count, and the first sentence of `narrate()` at
@@ -61,13 +66,13 @@ the place below where it can wait.
 | --- | --- | --- |
 | Palette | picture, name, and a `badge` for a count the learner changes; in a mission only what it uses | the `note` and `hint` of an item in a tip (`ui/tip.js`), on hover and keyboard focus |
 | Above the canvas | nothing in the free build; in a mission the strip it is about | a toggle in the lower left corner of the canvas. A strip whose `warns()` is true opens by itself, once |
-| Step banner | one action of at most 20 characters. The free build leads through run, add, look, then the banner goes | the question and the full task are in the panel |
+| Step banner | one action of at most 20 characters. The free build leads through run, add, look, then the banner goes | what the mission shows and the full task are in the panel |
 | Card | its name, and one block per part: name and pressure. At rest without the line below the figure | the inspector has every figure in full |
 | Legend | its button | remembered in `play.legend.v1` |
 | Endpoint board | one line in the free build; open in a mission that is about the endpoint | hover, click, Enter, or while a block is dragged |
 | Tiles | the first `MAIN` (5) of `tilesFor()`: RPS, failures, p95 and the two that name the bottleneck | 更多, up to 8; every chart in the drawer |
 | Narration | the first sentence of `narrate()`, so put the more important cause first | 細節 |
-| Panel | free build: one sentence and the environment. Mission: question, options, rounds. Reveal: verdict, first paragraph, main table with sources | `fold()` in `ui/panel/scenario-card.js` |
+| Panel | free build: one sentence and the environment. Mission: what it shows in plain words (`brief`), rounds. Nothing is asked and a round can start at once; the 「先押注」 questions stay in `course/`. Reveal: first paragraph, main table with sources; a diagnosis names its bottleneck first | `fold()` in `ui/panel/scenario-card.js` |
 
 The sandbox keeps its setup in the address (`ui/share.js`): `play/#sandbox?env=k8s&k8s.replicas=4&endpoint.program=db:20~cpu:5`
 holds the environment and every knob that differs from its start.
@@ -135,7 +140,9 @@ sheet over its lower part, `corner` for the toggles in its lower left corner, an
 `data-card`, `data-level`, `data-item`, `data-drop`, `data-block`, `data-tile`, `data-knob`, `data-action`, `data-do`,
 `data-chip`. `play/test/e2e.py` finds its way by them.
 
-The pictures in the palette are made with the `Pen` of `ui/canvas/kit.js`; its style guide is at the top of that file.
+The pictures in the palette are icons that others have published, in `ui/palette/pictures.js`: Lucide line icons, the
+Kubernetes icon set for Pod and HPA, and PgBouncer's logo. An item names one with `picture`. A new item takes the icon of
+its project if there is one, else a Lucide icon; nothing is drawn by hand.
 
 ## Calibration table
 
@@ -148,7 +155,7 @@ The table in 模型假設 (`ui/model-panel.js`) reads precomputed results. After
 | --- | --- |
 | Mission | `missions/chN.js`: `defineMission({...})`, fields in `missions/define.js`, examples in `ch1.js`, `terms` from `missions/glossary.js`. `labRun('a5_async_pool10', {...})` brings config, length, 實測 and gaps of a phase A scenario |
 | Kubernetes mission | the same with `k8sRun('c2_s_direct', {...})` from `missions/k8s-runs.js`; list `k8s.replicas` or `pgbouncer.enabled` in `focus` to make Pods or PgBouncer draggable |
-| Diagnosis (find the bottleneck, then repair it) | `missions/diagnose.js`: `diagnosis({ no, base, repair, saw, ... })`. `signs` are the 實測 numbers shown with the question. The last round is `free: true`: no target, the learner picks among `focus` (the repair plus at least three decoys), `goal` says when it is repaired, `decoys` give a dead end its `why`, and the run's `config` is what 看一種解法 applies. Cases of one environment share options and `focus`, so neither gives the answer away; before the bet the canvas raises no label and no strip by itself (`pointsOut` in `ui/canvas/quiet.js`, `showsBudget`) |
+| Diagnosis (find the bottleneck, then repair it) | `missions/diagnose.js`: `diagnosis({ no, base, repair, saw, ... })`. `signs` are the 實測 numbers shown with the `brief`, which says what to do and not who the bottleneck is. The last round is `free: true`: no target, the learner picks among `focus` (the repair plus at least three decoys), `goal` says when it is repaired, `decoys` give a dead end its `why`, and the run's `config` is what 看一種解法 applies. Cases of one environment share options and `focus`, so neither gives the answer away; the reveal names the bottleneck (`answer`) |
 | Metric of the comparison table | `METRICS` in `missions/define.js`; a number beyond its `tolerance` needs a gap text |
 | 實測 number | `sim/calibration.js` or `sim/k8s/calibration.js`, plus its row and column in `sim/test/lab-tables.test.js` |
 | Topology | one import and one line in `ui/topologies.js`; its knobs then appear by themselves |
@@ -165,7 +172,7 @@ The table in 模型假設 (`ui/model-panel.js`) reads precomputed results. After
 | Line between nodes | `registerLinks({ id, links(view, nodes) -> [{ from, to, dashed? }] })` |
 | Colours and pace of the lines | `LIGHTS`, `LED` and `GLOW` in `ui/canvas/lights.js`; the legend follows |
 | What the message at the end of a round says | `roundSummary()` in `ui/panel/round-summary.js`; its figures are the keys of the mission's `compare` |
-| Palette item | `registerPalette({ group, order, items(state) })` in `ui/palette/`, with `payload` for the drag, `use(session)` for click and Enter, and `badge` for a live count; a new group with `registerPaletteGroup(id, { label, order })` |
+| Palette item | `registerPalette({ group, order, items(state) })` in `ui/palette/`, with `picture` (an icon of `ui/palette/pictures.js`), `payload` for the drag, `use(session)` for click and Enter, and `badge` for a live count; a new group with `registerPaletteGroup(id, { label, order })` |
 | Drop target on a node | `drops: [{ id, accepts, preview, drop }]` of the node kind; `preview` is the text at the pointer. What only one kind of node takes may be dropped anywhere on the canvas |
 | Drop target on the ground | `registerDropTarget({ id, accepts, preview, drop })`; knobs of Kubernetes go through `patchAnywhere()` in `ui/canvas/offers.js`. From the single container it switches the environment (`switchEnvironment()`), takes along what the learner has built and says what had to change |
 | Card above a node | `registerAttachment({ id, hosts, create })`, see `ui/nodes/handler-board.js`. The handler has a second editor in the inspector, `ui/nodes/handler-editor.js`; both use `ui/nodes/handler-program.js` |

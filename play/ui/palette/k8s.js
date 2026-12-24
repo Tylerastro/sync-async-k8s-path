@@ -25,33 +25,21 @@ const ITEMS = [
     badge: ({ config }) => `${config.k8s.replicas}`,
     effect: ({ config }) => `replicas ${config.k8s.replicas} 改成 ${config.k8s.replicas + 1}`,
     blocked: ({ config }) => (config.hpa.enabled ? 'HPA 開著，Pod 數由它決定。要自己控制，先把 HPA 關掉。' : config.k8s.replicas >= MOST ? `最多 ${MOST} 個 Pod。` : null),
-    mini(pen) {
-      pen.block({ x: -0.9, y: -0.75, w: 1.8, d: 1.5, h: 0.3, r: 0.2, tone: 'wood' });
-      pen.paint({ x: -0.75, y: -0.6, z: 0.3, w: 1.5, d: 1.2, r: 0.12, tone: 'paper' });
-      pen.buddy({ x: 0, y: 0, z: 0.3 }, { tone: 'blue', mood: 'calm', size: 1 });
-    },
-    miniOptions: { lift: -8, scale: 0.5 },
+    picture: 'pod',
   },
   {
     id: 'pgbouncer', key: 'pgbouncer.enabled', kind: 'pgbouncer', label: 'PgBouncer', tone: 'violet', add: addPgbouncer,
     note: () => '共用資料庫連線',
     effect: () => '放在 app 和 PostgreSQL 中間，app 會換版重連',
     blocked: ({ config }) => (config.pgbouncer.enabled ? 'PgBouncer 已經在了。' : null),
-    mini(pen) {
-      pen.block({ x: -0.8, y: -0.5, w: 1.6, d: 1, h: 0.36, r: 0.2, tone: 'violet' });
-      pen.cylinder({ x: 0, y: 0, z: 0.36, r: 0.34, h: 0.34, tone: 'slate' });
-    },
+    picture: 'pgbouncer',
   },
   {
     id: 'hpa', key: 'hpa.enabled', kind: 'hpa', label: 'HPA', tone: 'slate', add: addHpa,
     note: () => '依 CPU 加減 Pod',
     effect: () => '開啟自動擴縮，之後 Pod 數由 HPA 決定',
     blocked: ({ config }) => (config.hpa.enabled ? 'HPA 已經開了。' : null),
-    mini(pen) {
-      pen.block({ x: -0.6, y: -0.6, w: 1.2, d: 1.2, h: 0.24, r: 0.2, tone: 'slate' });
-      pen.cylinder({ x: 0, y: 0, z: 0.24, r: 0.4, h: 0.16, tone: 'paper' });
-      pen.ring({ x: 0, y: 0, z: 0.4, r: 0.27, tone: 'amber', width: 4.5, from: 0.5, to: 1.15 });
-    },
+    picture: 'hpa',
   },
 ];
 
@@ -70,8 +58,7 @@ registerPalette({
         badge: away ? null : item.badge?.(state) ?? null,
         hint: away ? `${SWITCH}加上 ${item.label}` : item.effect(state),
         tone: item.tone,
-        mini: item.mini,
-        miniOptions: item.miniOptions,
+        picture: item.picture,
         enabled: reason === null,
         reason,
         payload: { kind: item.kind },

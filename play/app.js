@@ -33,7 +33,9 @@ function savedProgress() {
 
 const store = createStore(initialState);
 const engine = new Engine({ maxRequests: innerWidth < 640 ? 200 : 300 });
-const session = new Session({ store, engine, missions: MISSIONS, storage: savedProgress() });
+/** A round is shown for this long on the learner's clock; then the rest of it is computed, see ui/session.js. */
+const WATCH_MS = 6000;
+const session = new Session({ store, engine, missions: MISSIONS, storage: savedProgress(), watchMs: WATCH_MS });
 session.setSpeed(1); // slow enough to follow a single request
 
 /** Open a mission id or 'sandbox' (see Session.openSandbox); the address keeps up so that a mission can be linked and the back button works. */

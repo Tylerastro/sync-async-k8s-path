@@ -17,7 +17,7 @@
 .step[data-step="prompt"] { background: var(--amber-soft); }
 .step:is([data-step="watch"], [data-step="astray"], [data-step="free"]) .step-text { font-weight: 400; }
 
-/* ── the question ── */
+/* ── what a mission shows ── */
 .card { padding: 18px 18px 28px; display: flex; flex-direction: column; gap: 14px; }
 .card > * { flex: none; }
 .card h1 { font: 400 24px/1.35 var(--disp); word-break: keep-all; overflow-wrap: anywhere; }
@@ -26,7 +26,7 @@
 .card p, .card li { color: var(--muted); }
 .card strong { color: var(--ink); font-weight: 700; }
 .card .where { font-size: 13px; color: var(--dim); }
-.card .question { font-size: 16px; line-height: 1.65; font-weight: 500; color: var(--ink); }
+.card .lead { font-size: 16px; line-height: 1.65; font-weight: 500; color: var(--ink); }
 .card .aside, .inspector .aside { font-size: 13px; color: var(--muted); }
 .card summary { cursor: pointer; }
 /* One line until it is asked for. Closed, its content is not even laid out. */
@@ -40,24 +40,6 @@ details:not([open]) > :not(summary) { display: none; }
 .terms dl { margin: 8px 0; }
 .terms dt { font-weight: 700; }
 .terms dd { margin-bottom: 9px; color: var(--muted); }
-.predict legend { font-weight: 700; margin-bottom: 7px; }
-.option { display: flex; align-items: baseline; gap: 9px; padding: 9px 11px; margin-bottom: 6px; border: 1px solid var(--line-2); border-bottom-width: 2.5px; border-radius: 10px; background: var(--bg); cursor: pointer; }
-.option:hover:not(:has(:disabled)) { background: var(--surface); }
-.option:has(:checked) { background: var(--amber-soft); border-color: #a87413; }
-.option:has(:disabled) { cursor: default; }
-.option:has(:focus-visible) { outline: 2.5px solid var(--async); outline-offset: 1px; }
-.option input { outline: none; flex: none; }
-.option em { margin-left: auto; font-style: normal; font-size: 13px; font-weight: 700; flex: none; }
-.option.right { background: var(--ok-soft); border-color: var(--ok); }
-.option.right em { color: var(--ok); }
-.option.wrong { background: var(--bad-soft); border-color: var(--bad); }
-.option.wrong em { color: var(--bad); }
-.option small { display: block; font-size: 13px; color: var(--muted); }
-.bet > summary { list-style: none; padding: 8px 11px; border-radius: 10px; background: var(--surface); line-height: 1.55; }
-.bet > summary::-webkit-details-marker { display: none; }
-.bet > summary b { margin-right: 9px; font-weight: 400; color: var(--dim); }
-.bet > summary i { margin-left: 9px; font-style: normal; font-size: 13px; color: var(--async); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
-.bet .predict { margin-top: 10px; }
 /* What a dashboard showed, before anything is run here. */
 .signs { display: flex; flex-wrap: wrap; gap: 6px; }
 .signs > div { flex: 1 1 auto; padding: 7px 10px 8px; border-radius: 10px; background: var(--surface); }
@@ -108,11 +90,6 @@ details:not([open]) > :not(summary) { display: none; }
 .reveal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; outline: none; }
 .reveal h3 { margin-top: 7px; }
 .verdict { padding: 12px 15px 13px; border-radius: 12px; background: var(--ok-soft); }
-.verdict.wrong { background: var(--amber-soft); }
-.verdict h2 { display: flex; align-items: center; gap: 8px; }
-.verdict .icon { width: 20px; height: 20px; color: var(--ok); }
-.verdict.wrong .icon { color: var(--amber); }
-.card .verdict p { margin-top: 3px; font-size: 15px; color: var(--ink); }
 .repair { display: grid; gap: 1px; padding: 9px 13px 10px; border-radius: 10px; background: var(--surface); font-size: 14px; }
 .card .repair { color: var(--ink); }
 .repair b { font-size: 12.5px; font-weight: 400; color: var(--muted); }
@@ -237,7 +214,7 @@ input[role="switch"]:checked::after { left: 21px; background: var(--amber-ink); 
 
 /* ── smaller windows ── */
 /* The strips belong to the question: a knob needs the room. */
-.panel:has(#inspector:not([hidden])) #panel-strips, body:has(.step[data-step="bet"]) #panel-strips { display: none; }
+.panel:has(#inspector:not([hidden])) #panel-strips { display: none; }
 @media (min-width: 761px) and (max-width: 1099px) {
   .step-show span:not(.icon) { display: none; }
 }

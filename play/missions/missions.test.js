@@ -53,7 +53,7 @@ describe('missions', () => {
 
         it('does not give the answer away in its title, and offers more knobs than the repair needs', () => {
           const answer = mission.options.find((option) => option.id === mission.answer).text.replaceAll('`', '');
-          assert.ok(!mission.title.includes(answer) && !mission.question.includes(answer));
+          assert.ok(!mission.title.includes(answer) && !mission.brief.includes(answer));
           assert.ok(mission.focus.length >= repair.learner.length + 3);
           assert.ok(repair.learner.every((key) => mission.focus.includes(key)));
         });
@@ -93,7 +93,7 @@ describe('missions', () => {
         }
       });
 
-      it('the simulation supports every claim and the stated answer', () => {
+      it('the simulation supports every claim and comes to what the lab measured', () => {
         const results = {};
         for (const run of mission.runs) results[run.id] = resultOf(mission, run);
         for (const claim of mission.check(results)) assert.ok(claim.ok, `${mission.id}: ${claim.text}`);

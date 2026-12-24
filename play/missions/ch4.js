@@ -1,4 +1,4 @@
-/** Chapter 4: scaling out (labs C1, C2, C3). Questions follow 「先押注」 in course/04-scale-out.md. */
+/** Chapter 4: scaling out (labs C1, C2, C3). What each one shows follows 「先押注」 in course/04-scale-out.md. */
 import { defineMission, METRICS } from './define.js';
 import { fullConfig, k8sRun } from './k8s-runs.js';
 import { SYMPTOMS } from './symptoms.js';
@@ -13,7 +13,7 @@ const c1 = defineMission({
   lab: 'C1',
   topology: 'k8s',
   title: '加 Pod，吞吐量會線性成長嗎',
-  question: '每個 Pod 1 核，users 跟著 Pod 數等比例增加。1 → 4 個 Pod，RPS 會變成幾倍？',
+  brief: '每個 Pod 1 核，users 跟著 Pod 數等比例增加。1 → 4 個 Pod，RPS 接近 4 倍。',
   options: [
     { id: 'a', text: '2 倍左右' },
     { id: 'b', text: '3 倍左右' },
@@ -78,7 +78,7 @@ const c1w = defineMission({
   lab: 'C1 ②',
   topology: 'k8s',
   title: 'uvicorn --workers 4 不就好了',
-  question: '同樣是 4 個 process，「1 Pod × 4 workers」和「4 Pods × 1 worker」，吞吐量誰高？',
+  brief: '同樣是 4 個 process，「1 Pod × 4 workers」和「4 Pods × 1 worker」的吞吐量差不多。',
   options: [
     { id: 'a', text: 'workers 高（少了 Service 轉發）' },
     { id: 'b', text: '差不多' },
@@ -153,7 +153,7 @@ const c2 = defineMission({
   lab: 'C2',
   topology: 'k8s',
   title: 'PgBouncer 解掉什麼、解不掉什麼',
-  question: '4 個 Pod，每個交易在資料庫裡佔住連線 100 ms。在 app 和 PostgreSQL 之間加 PgBouncer（server 連線 20 條），吞吐量會怎樣？',
+  brief: '4 個 Pod，每個交易在資料庫裡佔住連線 100 ms。在 app 和 PostgreSQL 之間加 PgBouncer（server 連線 20 條），吞吐量反而變低很多。',
   options: [
     { id: 'a', text: '變高' },
     { id: 'b', text: '差不多' },
@@ -241,7 +241,7 @@ const c3 = defineMission({
   lab: 'C3',
   topology: 'k8s',
   title: 'HPA 跟得上流量嗎',
-  question: '1,000 個使用者連在 1 個 Pod 上，HPA 加出第 2 個 Pod，它 Ready 了。接下來 30 秒，第 2 個 Pod 會分到多少流量？',
+  brief: '1,000 個使用者連在 1 個 Pod 上，HPA 加出第 2 個 Pod，它 Ready 了。接下來 30 秒，第 2 個 Pod 幾乎分不到流量。',
   options: [
     { id: 'a', text: '一半' },
     { id: 'b', text: '一小部分' },

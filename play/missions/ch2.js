@@ -1,4 +1,4 @@
-/** Chapter 2: the limits of async (labs A5, A7, A8). Question and options follow 「先押注」 in course/02-async-limits.md. */
+/** Chapter 2: the limits of async (labs A5, A7, A8). What each one shows follows 「先押注」 in course/02-async-limits.md. */
 import { MEASURED, SCENARIOS } from '../sim/index.js';
 import { defineMission, labRun } from './define.js';
 
@@ -13,7 +13,7 @@ const a5 = defineMission({
   chapter: 2,
   lab: 'A5',
   title: '連線池不夠，寫成 async 也沒用',
-  question: '連線池只有 10 條、200 個併發、每次查詢在資料庫裡等 50 ms。async 和 sync 誰快？',
+  brief: '連線池只有 10 條、200 個併發、每次查詢在資料庫裡等 50 ms。async 和 sync 差不多快：兩種寫法都在等同一個連線池。',
   options: [
     { id: 'a', text: 'async 快很多' },
     { id: 'b', text: '差不多' },
@@ -95,7 +95,7 @@ const a7 = defineMission({
   chapter: 2,
   lab: 'A7',
   title: '把 row 變成物件，要付多少 CPU',
-  question: '同一句 SQL、同一個連線池、同樣的回應格式，只把 row 從 driver 直接給的 dict 換成 SQLAlchemy ORM 物件。async 的 RPS 會掉多少？',
+  brief: '同一句 SQL、同一個連線池、同樣的回應格式，只把 row 從 driver 直接給的 dict 換成 SQLAlchemy ORM 物件，async 的 RPS 就掉一半。',
   options: [
     { id: 'a', text: '幾乎不掉' },
     { id: 'b', text: '掉 15% 左右' },
@@ -180,7 +180,7 @@ const a8 = defineMission({
   chapter: 2,
   lab: 'A8',
   title: '一路加壓到 5,000 人，最後倒在哪裡',
-  question: '一個實例（1 個 worker、2 核、256 MiB）被 5,000 個 users 打。最後讓服務出錯、甚至倒下的是？',
+  brief: '一個實例（1 個 worker、2 核、256 MiB）被 5,000 個 users 打。最後讓服務出錯、甚至倒下的是記憶體，不是 CPU，也不是資料庫連線。',
   options: [
     { id: 'a', text: 'CPU' },
     { id: 'b', text: '記憶體' },
@@ -273,7 +273,7 @@ const oneCore = defineMission({
   chapter: 2,
   lab: '收斂',
   title: '一個 process，就是一顆核心',
-  question: '靶機容器有 2 顆核心，跑 1 個 uvicorn worker。連線池開到 100、threadpool 開到 160、或是乾脆只做計算，三種都把它榨到底。CPU 最多用到幾顆？',
+  brief: '靶機容器有 2 顆核心，跑 1 個 uvicorn worker。連線池開到 100、threadpool 開到 160、或是乾脆只做計算，三種都把它榨到底，CPU 最多還是只用到大約 1 顆。',
   options: [
     { id: 'a', text: '2 顆都用滿' },
     { id: 'b', text: '大約 1 顆半' },

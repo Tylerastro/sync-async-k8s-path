@@ -269,12 +269,22 @@ class App:
 
     def ready(self) -> None:
         self.until("() => globalThis.__play?.canvas.nodes.length > 0 && document.querySelector('[data-chip]')?.offsetWidth > 0")
+        # Here a round plays to its end, so that each check decides how long it looks. watching() is what a visitor has.
+        self.page.evaluate("() => { __play.watchMs ??= __play.session.watchMs; __play.session.watchMs = null; }")
         if self.fonts:  # labels get another size, and the view is fitted once more
             self.until("() => document.querySelector('link[media=print]') === null && document.fonts.status === 'loaded'")
         self.still()
 
     def still(self) -> None:
         self.page.evaluate(STILL)
+
+    def watching(self) -> None:
+        """As a visitor has it: a round is shown for a few seconds, then the rest of it is computed."""
+        self.page.evaluate("""() => {
+            __play.session.watchMs = __play.watchMs;
+            globalThis.__skipped = null;  // simulated ms at which the computing began, of the last round that had it
+            __play.store.subscribe((state, prev) => { if (state.finishing && !prev.finishing) __skipped = state.t; });
+        }""")
 
     def until(self, expression: str, arg: Any = None, timeout: int = 10_000) -> None:
         self.page.wait_for_function(expression, arg=arg, timeout=timeout)
@@ -452,9 +462,6 @@ class App:
             self.do("play")
         self.until("ms => __play.store.get().t > ms", ms, RUN_TIMEOUT)
 
-    def bet(self, option: str | None = None) -> None:
-        self.page.locator(f'input[name=predict][value="{option or self.state("mission.answer")}"]').check()
-
     def finish_round(self, done: int) -> None:
         """Compute the current round to its end. `done`: how many rounds have a result afterwards."""
         self.do("finish")
@@ -495,14 +502,12 @@ def repair_round(app: App, done: int) -> None:
 
 
 def walk_mission(app: App, mission: str) -> None:
-    """The question, a bet, every round and the reveal, through the banner. Every step says where it is to be done."""
+    """Every round and the reveal, through the banner, with nothing asked first. Every step says where it is to be done."""
     app.open(mission)
     expect(app.state("mission.id") == mission, "opened another mission")
     expect(app.state("mode") == "mission" and not app.page.locator("#share").is_visible(), "a mission is not a setup to share")
     rounds = app.page.evaluate("__play.store.get().mission.runs.length")
-    app.do("play")
-    expect(app.state("phase") == "idle" and "先押" in app.text("#notice"), "a run started before the bet")
-    app.bet()
+    expect(app.count("#card input") == 0, "the card asks for an answer")
     for done in range(rounds):
         if app.page.evaluate("__play.session.run.free === true"):
             repair_round(app, done)
@@ -518,28 +523,27 @@ def walk_mission(app: App, mission: str) -> None:
         app.do("step")  # 跑第 n 輪
         app.until("() => ['running', 'done'].includes(__play.store.get().phase)")
         app.finish_round(done + 1)
-    app.do("step")  # 揭曉
+    app.do("step")  # 對照實測
     reveal = app.page.locator(".reveal")
     reveal.wait_for()
     claims = app.page.evaluate("__play.store.get().revealed.claims.filter((claim) => !claim.ok).map((claim) => claim.text)")
     expect(not claims, f"claims not supported: {claims}")
-    expect(app.state("revealed.outcome") == app.state("mission.answer"), "the simulation supports another answer")
+    expect(app.state("revealed.outcome") == app.state("mission.answer"), "the simulation comes to something else than the lab")
     expect(reveal.locator(".compare tbody tr").count() >= rounds, "the comparison table is incomplete")
     if app.state("mission.kind") == "diagnose":
         expect(app.count(".signs > div") >= 3 and "這次用的解法" in app.text(".repair"), "the dashboard or the repair is missing")
     expect(reveal.locator(".source a").count() >= 1, "no source for the 實測 numbers")
-    expect(app.page.evaluate("id => JSON.parse(localStorage.getItem('play.progress.v1'))[id].correct", mission) is True, "the progress was not kept")
+    expect(app.page.evaluate("id => JSON.parse(localStorage.getItem('play.progress.v1'))[id].done", mission) is True, "the progress was not kept")
     cut = app.page.evaluate("[...document.querySelectorAll('.tile-title, .tile-value')].filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent)")
     expect(not cut, f"wider than their tile: {cut}")
     app.no_sideways_scroll()
 
 
 def diagnosis_by_hand(app: App) -> None:
-    """dx1 as somebody does it who bets wrong and tries the wrong knob first: the bet is made on the dashboard, a dead end says why, the own repair counts."""
+    """dx1 as somebody does it who tries the wrong knob first: the card does not name the bottleneck, a dead end says why, the own repair counts."""
     app.open("dx1")
     expect([app.text(".signs dd"), app.count(".signs > div")] == ["153", 3], "the dashboard of the lab is not there")
-    expect("連線池" not in app.text("#card h1") and app.count("#strips .strip > *:visible") == 0, "something gives the answer away before the bet")
-    app.bet("cpu")
+    expect("連線池" not in app.text("#card h1") and app.count("#strips .strip > *:visible") == 0, "something gives the bottleneck away before a round ran")
     app.do("step")
     app.finish_round(1)
     expect(app.text(".step-text") == "選一個旋鈕，動手修" and app.state("config.pool.size") == 10, f"round 2 begins with {app.text('.step-text')}")
@@ -569,14 +573,13 @@ def diagnosis_by_hand(app: App) -> None:
     reveal = app.page.locator(".reveal")
     reveal.wait_for()
     expect("你的修法" in app.text(".repair") and "pool_size" in app.text(".repair") and "threadpool" in app.text(".repair"), f"the reveal says {app.text('.repair')}")
-    expect(app.state("revealed.correct") is False and "連線池" in app.text(".verdict"), "the verdict is not that of the bet")
+    expect("連線池" in app.text(".verdict"), "the reveal does not name the bottleneck")
     expect(reveal.locator(".symptoms li").count() == 1, "the row of the course's table is missing")
 
 
 def mission_by_hand(app: App) -> None:
     """A3 as its tasks say it, with the mouse only: replace the block, take it to the other lane, replace it again."""
     app.open("a3")
-    app.bet()
     app.finish_round(1)
     expect("平均" in app.text('[data-tile="rps"]'), "the RPS of a finished round is not its average")
     app.do("play")  # 再跑一次 is the same round again, whatever the next one needs
@@ -598,7 +601,6 @@ def mission_by_hand(app: App) -> None:
 def mission_by_click(app: App) -> None:
     """The same without dragging: a click takes the place of the wrong block, and a block too many can be found."""
     app.open("a3")
-    app.bet()
     app.finish_round(1)
     app.page.locator('[data-item="blockingIO-1000"]').click()
     expect(app.program == ["blockingIO"] and "換掉" in app.text("#notice"), f"a click on the block: {app.program}, {app.text('#notice')}")
@@ -613,7 +615,6 @@ def mission_by_click(app: App) -> None:
 def prompt_on_canvas(app: App) -> None:
     """B4 stops in the middle of a round. The Deployment is marked, and its own button goes on."""
     app.open("b4")
-    app.bet()
     app.speed(20)
     app.do("step")
     app.until("() => __play.store.get().phase === 'waiting'", timeout=30_000)
@@ -630,7 +631,6 @@ def prompt_on_canvas(app: App) -> None:
 def not_comparable(app: App) -> None:
     """A knob that moves during a run counts at once, and the run is not held against the lab."""
     app.open("a1")
-    app.bet()
     app.do("step")
     app.play_until(1000)
     app.select("locust")
@@ -1006,7 +1006,6 @@ def pods_keep_their_way(app: App) -> None:
 def uneven_pods(app: App) -> None:
     """C3, round 2: how many connections each Pod has is what the round asks about, so it stands in the Pod's own label."""
     app.open("c3")
-    app.bet()
     app.page.evaluate("() => { __play.shell.panel && __play.shell.sheets.matches && __play.shell.showPanel(null); __play.session.selectRun(1); __play.session.play(); }")
     app.speed(20)
     app.until("() => { const { pods } = __play.canvas.view.topo; return pods.length === 2 && pods.every((pod) => pod.ready); }", timeout=60_000)
@@ -1168,7 +1167,6 @@ def cards_apart(app: App, missions: tuple[str, ...] = ("a1", "a3", "b4", "c3")) 
     """No card covers another, lies under a button or leaves the canvas, at any moment of a run."""
     for mission in missions:
         app.open(mission)
-        app.bet()
         app.speed(20)
         for index in range(app.page.evaluate("__play.store.get().mission.runs.length")):
             app.page.evaluate("(i) => { __play.session.selectRun(i); __play.session.play(); }", index)
@@ -1187,8 +1185,6 @@ def small_window(app: App) -> None:
     """The canvas keeps its room, every model can be reached, and nothing runs out of the strips."""
     for address in ("a5", "c3", "sandbox", "sandbox?env=k8s"):
         app.open(address)
-        if app.state("mode") == "mission":
-            app.bet()
         app.play_until(1500)
         app.still()
         app.no_sideways_scroll()
@@ -1393,7 +1389,6 @@ def load_curve(app: App) -> None:
     expect(len(app.curve) == len(before), "the point was not removed")
 
     app.open("a8")
-    app.bet()
     app.page.evaluate("__play.session.selectRun(3); __play.session.set('load.curve', __play.session.missions.find((m) => m.id === 'a8').runs[0].config.load.curve)")
     app.do("show-me")
     app.page.wait_for_timeout(150)
@@ -1432,7 +1427,6 @@ def crowd_adds_up(app: App) -> None:
 def charts(app: App) -> None:
     """Every tile opens the drawer at its own chart. Focus returns when it closes."""
     app.open("a3")
-    app.bet()
     app.speed(10)
     app.play_until(5000)
     app.do("play")
@@ -1500,8 +1494,8 @@ def quiet_by_default(app: App) -> None:
         expect(not app.page.locator("#legend-list").is_visible(), f"{name}: the legend is open")
         expect(app.text("#metrics .sim-label") == "模擬", f"{name}: nothing says that the figures are simulated")
     app.open("a3")
-    question = re.sub(r"[\s`]", "", app.state("mission.question"))
-    expect(re.sub(r"\s", "", app.page.locator("body").inner_text()).count(question) == 1, "the question is not there exactly once")
+    brief = re.sub(r"[\s`]", "", app.state("mission.brief"))
+    expect(re.sub(r"\s", "", app.page.locator("body").inner_text()).count(brief) == 1, "what the mission shows is not there exactly once")
     expect(app.count('[data-item="db"], [data-item="pod"]') == 0, "the palette lists what this question does not use")
 
 
@@ -1559,8 +1553,6 @@ def everything_opens(app: App) -> None:
     # A question: its words, and all that the reveal folds.
     app.open("one-core")
     opens_and_closes(app, '#card [data-do="terms"]', "#card details.terms dd")
-    app.bet()
-    opens_and_closes(app, '#card [data-do="bet"]', "#card details.bet .option")
     for done in range(page.evaluate("__play.store.get().mission.runs.length")):
         page.evaluate("() => { __play.session.applyTarget(); }")
         app.finish_round(done + 1)
@@ -1605,7 +1597,6 @@ def round_says_how_it_went(app: App) -> None:
     app.open("a5")
     left, bar, message = page.locator(".step-left"), page.locator(".step-bar"), page.locator("#round-result .rr-card")
     expect(not left.is_visible() and not bar.is_visible() and not message.is_visible(), "a countdown or a result before anything ran")
-    app.bet()
     app.do("step")
     app.play_until(2000)
     seconds = lambda: int(re.search(r"還要 (\d+) 秒", left.inner_text())[1])
@@ -1646,6 +1637,49 @@ def round_says_how_it_went(app: App) -> None:
     expect("不列入比較" in message.inner_text() and message.get_attribute("data-tone") == "aside", f"a round that does not count says {message.inner_text()!r}")
     message.locator("[data-do=result-close]").click()
     expect(not message.is_visible(), "知道了 does not close the message")
+
+
+def a_few_seconds_then_the_result(app: App) -> None:
+    """A round is shown for 6 s and the rest of it is computed. Whoever asks sees it in full, and a step of the learner's own is waited for."""
+    page = app.page
+    left, whole = page.locator(".step-left"), page.locator("[data-do=watch-all]")
+    seconds = lambda: int(re.search(r"還要 (\d+) 秒", left.inner_text())[1])
+    done = "() => __play.store.get().phase === 'done'"
+    app.open("a5")
+    app.watching()
+    app.do("step")
+    app.play_until(1000)
+    expect(seconds() <= 6 and whole.is_visible(), f"a round of 30 s says {left.inner_text()!r}")
+    app.until(done, timeout=RUN_TIMEOUT)
+    skipped = page.evaluate("__skipped")
+    expect(skipped is not None and 6000 <= skipped <= 6200, f"6 s are shown, and the rest was computed from {skipped} ms")
+    expect(app.state("t") == 30_000 and app.state("lastRun.recorded") is True, f"the round ended at {app.state('t')} ms")
+    page.locator("#round-result .rr-card").wait_for(timeout=3000)
+    expect(not whole.is_visible() and not left.is_visible(), "the countdown stays after the round")
+
+    app.do("step")  # 幫我調好
+    app.do("step")
+    app.play_until(1000)
+    page.evaluate("__skipped = null")
+    whole.click()
+    expect(not whole.is_visible() and seconds() > 6, f"看完整段, and it says {left.inner_text()!r}")
+    expect(page.evaluate("document.activeElement?.dataset.do") == "play", "the focus went with the button")
+    app.play_until(8000)
+    app.speed(20)
+    app.until("() => Object.keys(__play.store.get().results).length === 2", timeout=RUN_TIMEOUT)
+    expect(page.evaluate("__skipped") is None, "the round was to be seen in full")
+
+    app.open("b4")
+    app.watching()
+    app.do("step")
+    app.until("() => __play.store.get().phase === 'waiting'", timeout=RUN_TIMEOUT)
+    skipped = page.evaluate("__skipped")
+    expect(6000 <= skipped <= 6200 and app.state("t") == 30_000 and app.state("finishing") is False, f"computed from {skipped} ms up to {app.state('t')} ms")
+    expect(app.text("[data-do=step]") == "換版" and not left.is_visible(), "the step of the learner is not asked for")
+    app.do("step")
+    app.until(done, timeout=RUN_TIMEOUT)
+    skipped = page.evaluate("__skipped")
+    expect(36_000 <= skipped <= 36_200 and app.state("lastRun.recorded") is True, f"after the step another 6 s are shown, not up to {skipped} ms")
 
 
 def one_step_at_a_time(app: App) -> None:
@@ -1691,11 +1725,6 @@ def keyboard_mission(app: App) -> None:
         app.until("n => Object.keys(__play.store.get().results).length === n", count, RUN_TIMEOUT)
 
     app.open("a1")
-    tab_to("[data-do=step]")
-    page.keyboard.press("Enter")  # 看選項
-    tab_to("input[name=predict]")
-    page.keyboard.press("ArrowDown")
-    expect(app.state("prediction") is not None, "the arrow keys do not choose an option")
     tab_to("[data-do=play]")
     page.keyboard.press("Space")
     expect(app.state("phase") == "running", "the space bar does not start the run")
@@ -1750,7 +1779,6 @@ def tab_keys(app: App) -> None:
 def reproduce(app: App) -> None:
     """The closing table opens the free build with the lab's own setup, not with what the last round left."""
     app.open("one-core")
-    app.bet()
     for done in range(app.page.evaluate("__play.store.get().mission.runs.length")):
         app.page.evaluate("() => { __play.session.applyTarget(); }")
         app.finish_round(done + 1)
@@ -1876,7 +1904,6 @@ def without_fonts(app: App) -> None:
     """Google Fonts does not answer: the page is there, and a mission can be played."""
     app.open("a4")
     expect(app.page.evaluate("[...document.fonts].filter((font) => font.status === 'loaded').length") == 0, "the fonts were not blocked")
-    app.bet()
     app.do("step")
     app.play_until(1500)
     app.finish_round(1)
@@ -1922,9 +1949,6 @@ def phone_mission(app: App, mission: str) -> None:
     app.open(mission)
     app.no_sideways_scroll()
     expect(app.reachable("[data-do=step]"), "the first step cannot be reached")
-    if not app.page.locator(".predict").is_visible():
-        app.page.locator("[data-do=step]").tap()
-    app.page.locator(f'.option:has(input[value="{app.state("mission.answer")}"])').tap()
     rounds = app.page.evaluate("__play.store.get().mission.runs.length")
     for done in range(rounds):
         if app.page.evaluate("__play.session.run.free === true"):  # the way out of a repair is in the card, which is a sheet here
@@ -2054,7 +2078,7 @@ def main() -> int:
     truth = [queues_show, lights_follow, failures_come_back_red, blocks_tell_the_truth, pods_keep_their_way, uneven_pods]
     canvas = [move_and_arrange, pan_zoom_fit, inspectors, pod_actions, cards_apart, cards, card_text, crowded_cluster]
     knobs = [users_slider, load_curve, crowd_adds_up, charts]
-    quiet = [quiet_by_default, everything_opens, only_trouble_is_coloured, round_says_how_it_went, one_step_at_a_time]
+    quiet = [quiet_by_default, everything_opens, only_trouble_is_coloured, round_says_how_it_went, a_few_seconds_then_the_result, one_step_at_a_time]
     rest = [diagnosis_by_hand, mission_by_hand, mission_by_click, prompt_on_canvas, not_comparable, keyboard_mission, tab_keys, reproduce, share_link, model_dialog, every_address, home_page]
     with serve() as base, sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome", headless=True)

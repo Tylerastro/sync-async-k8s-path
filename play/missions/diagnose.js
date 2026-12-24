@@ -1,6 +1,6 @@
 /**
- * Diagnoses: the other way round. A lab mission says what to change and asks what happens; a diagnosis shows what a dashboard
- * showed in a lab run and asks who the bottleneck is. The learner bets, looks at the system as it is, and then has to find
+ * Diagnoses: the other way round. A lab mission says what to change and what happens; a diagnosis shows what a dashboard
+ * showed in a lab run and does not say who the bottleneck is. The learner looks at the system as it is, and then has to find
  * the repair: every knob of `focus` is on offer, most of them do not help, and nothing says which one does.
  *
  * The cases of one environment share their options and their knobs, so that neither gives the answer away.
@@ -27,7 +27,7 @@ function settled(r, key) {
  * goal, reached: the claim that it worked, task, decoys }. `saw(r)` are the claims about the run as it is.
  */
 function diagnosis({ no, base, repair, saw, ...mission }) {
-  const asIs = { id: 'asIs', label: '現況', task: '先不改，直接執行。看請求卡在哪裡。', watch: '隊伍排在誰前面？和你押的一樣嗎？', ...base };
+  const asIs = { id: 'asIs', label: '現況', task: '先不改，直接執行。看請求卡在哪裡。', watch: '隊伍排在誰前面？那裡就是瓶頸。', ...base };
   const fix = { id: 'repair', label: '你的修法', free: true, seconds: asIs.seconds, measured: null, watch: '隊伍有沒有變短？目標到了沒？', ...repair };
   return defineMission({
     kind: 'diagnose',
@@ -75,7 +75,7 @@ const pool = diagnosis({
   ...CONTAINER,
   no: 1,
   title: '很慢，CPU 卻很閒',
-  question: '200 個併發打這個服務，儀表板上的實測是這樣。瓶頸是誰？',
+  brief: '200 個併發打這個服務，儀表板上的實測是這樣。找出瓶頸，把它修好。',
   answer: 'pool',
   signs: [{ key: 'rps' }, { key: 'p95Ms' }, { key: 'cpuPct' }],
   compare: [{ key: 'rps', runs: AS_IS }, { key: 'p95Ms', runs: AS_IS }, { key: 'cpuPct', runs: AS_IS }],
@@ -117,7 +117,7 @@ const blocked = diagnosis({
   ...CONTAINER,
   no: 2,
   title: '連健康檢查都不回',
-  question: '20 個併發打這個服務，旁邊每 0.5 秒有人打一次 `/healthz`。瓶頸是誰？',
+  brief: '20 個併發打這個服務，旁邊每 0.5 秒有人打一次 `/healthz`。找出瓶頸，把它修好。',
   answer: 'blocked',
   focus: [...CONTAINER.focus, 'endpoint.program'],
   palette: [{ type: 'blockingIO', ms: 1000 }, { type: 'awaitIO', ms: 1000 }],
@@ -159,7 +159,7 @@ const threads = diagnosis({
   ...CONTAINER,
   no: 3,
   title: '又是很慢，CPU 沒滿',
-  question: '200 個併發打這個服務，儀表板上的實測是這樣。瓶頸是誰？',
+  brief: '200 個併發打這個服務，儀表板上的實測是這樣。找出瓶頸，把它修好。',
   answer: 'threads',
   signs: [{ key: 'rps' }, { key: 'p95Ms' }, { key: 'cpuPct' }],
   compare: [{ key: 'rps', runs: AS_IS }, { key: 'p95Ms', runs: AS_IS }, { key: 'cpuPct', runs: AS_IS }],
@@ -199,7 +199,7 @@ const core = diagnosis({
   ...CONTAINER,
   no: 4,
   title: '第二顆核心一直空著',
-  question: '200 個併發打這個服務。容器有 2 顆核心，儀表板上的實測是這樣。瓶頸是誰？',
+  brief: '200 個併發打這個服務。容器有 2 顆核心，儀表板上的實測是這樣。找出瓶頸，把它修好。',
   answer: 'cpu',
   signs: [{ key: 'rps' }, { key: 'p95Ms' }, { key: 'cpuSteadyPct', label: '靶機 CPU（2 核 = 200%）' }],
   compare: [{ key: 'rps', runs: AS_IS }, { key: 'p95Ms', runs: AS_IS }, { key: 'cpuSteadyPct', runs: AS_IS }],
@@ -240,7 +240,7 @@ const attacker = diagnosis({
   ...CONTAINER,
   no: 5,
   title: '靶機很閒，RPS 卻上不去',
-  question: '300 個併發打幾乎不做事的 `/healthz`，儀表板上的實測是這樣。再加 users，RPS 也不會更高。瓶頸是誰？',
+  brief: '300 個併發打幾乎不做事的 `/healthz`，儀表板上的實測是這樣。再加 users，RPS 也不會更高。找出瓶頸，把它修好。',
   answer: 'attacker',
   signs: [{ key: 'rps' }, { key: 'p95Ms' }, { key: 'cpuPct' }],
   compare: [{ key: 'rps', runs: AS_IS }, { key: 'attackerCpuPct', runs: AS_IS }, { key: 'cpuPct', runs: AS_IS }],
@@ -311,7 +311,7 @@ const podCpu = diagnosis({
   ...CLUSTER,
   no: 6,
   title: '一個 Pod，RPS 上不去',
-  question: '1 個 Pod、CPU limit 1 核，100 個併發。儀表板上的實測是這樣，瓶頸是誰？',
+  brief: '1 個 Pod、CPU limit 1 核，100 個併發。儀表板上的實測是這樣。找出瓶頸，把它修好。',
   answer: 'podcpu',
   signs: [{ key: 'rps' }, { key: 'p95Ms' }, { key: 'cpuPct', label: 'Pod CPU（整輪平均）' }],
   compare: [{ key: 'rps', runs: AS_IS }, { key: 'p95Ms', runs: AS_IS }],
@@ -348,7 +348,7 @@ const budget = diagnosis({
   ...CLUSTER,
   no: 7,
   title: '零失敗，卻少了一份吞吐量',
-  question: '4 個 Pod、400 個併發。儀表板上的實測是這樣，瓶頸是誰？',
+  brief: '4 個 Pod、400 個併發。儀表板上的實測是這樣。找出瓶頸，把它修好。',
   answer: 'budget',
   signs: [{ key: 'failures' }, { key: 'readyPods', label: 'Ready 的 Pod', of: 4 }, { key: 'dbConnections', label: 'PostgreSQL 連線', of: 200 }],
   compare: [{ key: 'rps', runs: AS_IS }, { key: 'readyPods', runs: AS_IS }, { key: 'dbConnections', runs: AS_IS }, { key: 'failures', runs: AS_IS }],
@@ -385,7 +385,7 @@ const servers = diagnosis({
   ...CLUSTER,
   no: 8,
   title: 'Pod 很閒，p95 兩秒多',
-  question: '4 個 Pod 經過 PgBouncer 連資料庫，400 個併發，每個交易佔住連線 100 ms。瓶頸是誰？',
+  brief: '4 個 Pod 經過 PgBouncer 連資料庫，400 個併發，每個交易佔住連線 100 ms。找出瓶頸，把它修好。',
   answer: 'pgbouncer',
   signs: [{ key: 'rps' }, { key: 'p95Ms' }, { key: 'cpuPct', label: '4 個 Pod 的 CPU 加總' }, { key: 'dbConnections', label: 'PostgreSQL 連線', of: 200 }],
   compare: [{ key: 'rps', runs: AS_IS }, { key: 'p95Ms', runs: AS_IS }, { key: 'dbConnections', runs: AS_IS }, { key: 'waitingClients', runs: AS_IS }],
@@ -421,7 +421,7 @@ const pods = diagnosis({
   ...CLUSTER,
   no: 9,
   title: '4 個 Pod 都很閒，還是慢',
-  question: '4 個 Pod 直連資料庫，400 個併發，每個交易佔住連線 100 ms。瓶頸是誰？',
+  brief: '4 個 Pod 直連資料庫，400 個併發，每個交易佔住連線 100 ms。找出瓶頸，把它修好。',
   answer: 'pool',
   signs: [{ key: 'rps' }, { key: 'p95Ms' }, { key: 'cpuPct', label: '4 個 Pod 的 CPU 加總' }, { key: 'dbConnections', label: 'PostgreSQL 連線', of: 200 }],
   compare: [{ key: 'rps', runs: AS_IS }, { key: 'p95Ms', runs: AS_IS }, { key: 'dbConnections', runs: AS_IS }],

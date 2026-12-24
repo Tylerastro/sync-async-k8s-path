@@ -40,15 +40,19 @@ export function roundSummary({ mission, lastRun, results }) {
 
 /**
  * How long the round still takes on the learner's clock, in words: '' when there is nothing to count down.
- * `t` in ms, `seconds` the length of the round or null, `speed` how many simulated seconds pass in one.
+ * `t` in ms, `seconds` the length of the round or null, `speed` how many simulated seconds pass in one, `skipAt` the ms from
+ * which the rest is computed instead of shown, or null.
  */
-export function timeLeft({ phase, t, seconds, speed, finishing }) {
+export function timeLeft({ phase, t, seconds, speed, finishing, skipAt = null }) {
   if (seconds === null || phase !== 'running') return '';
   if (finishing) return '直接算到結束';
-  const left = Math.max(0, Math.ceil((seconds * 1000 - t) / 1000 / Math.max(1, speed)));
+  const left = Math.max(0, Math.ceil((endOf({ seconds, skipAt }) - t) / 1000 / Math.max(1, speed)));
   if (left < 60) return `還要 ${left} 秒`;
   return `還要 ${Math.floor(left / 60)} 分 ${String(left % 60).padStart(2, '0')} 秒`;
 }
 
-/** How much of the round is over, 0 to 1; null where a run has no end. */
-export const shareDone = ({ t, seconds }) => (seconds === null ? null : Math.min(1, Math.max(0, t / (seconds * 1000))));
+/** Where the waiting ends, in simulated ms. */
+const endOf = ({ seconds, skipAt }) => Math.min(seconds * 1000, skipAt ?? Infinity);
+
+/** How much of what the learner has to wait for is over, 0 to 1; null where a run has no end. */
+export const shareDone = ({ t, seconds, skipAt = null }) => (seconds === null ? null : Math.min(1, Math.max(0, t / endOf({ seconds, skipAt }))));

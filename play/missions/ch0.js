@@ -1,4 +1,4 @@
-/** Chapter 0: learning to measure (labs A1, A2). Question and options follow 「先押注」 in course/00-measure.md. */
+/** Chapter 0: learning to measure (labs A1, A2). What each one shows follows 「先押注」 in course/00-measure.md. */
 import { SCENARIOS } from '../sim/index.js';
 import { defineMission, labRun } from './define.js';
 
@@ -10,7 +10,7 @@ const a1 = defineMission({
   chapter: 0,
   lab: 'A1',
   title: '100 個 users，為什麼不是 100 RPS',
-  question: 'Locust 開 100 個 users，每個 user 收到回應後，隨機等 1–3 秒再發下一個。伺服器大約 0.1 秒回應。整體每秒會有幾個請求？',
+  brief: 'Locust 開 100 個 users，每個 user 收到回應後，隨機等 1–3 秒再發下一個。伺服器大約 0.1 秒回應。整體大約是 50 RPS，不是 100：每個 user 大部分時間都在等待間隔裡。',
   options: [
     { id: 'a', text: '約 100' },
     { id: 'b', text: '約 50' },
@@ -68,7 +68,7 @@ const a2 = defineMission({
   chapter: 0,
   lab: 'A2',
   title: '量到的是靶機，還是 Locust',
-  question: '同一台靶機、同一個幾乎不做事的端點 `/healthz`、同樣 300 users，只把 Locust 的 client 從 `HttpUser` 換成 `FastHttpUser`。RPS 會差多少？',
+  brief: '同一台靶機、同一個幾乎不做事的端點 `/healthz`、同樣 300 users，只把 Locust 的 client 從 `HttpUser` 換成 `FastHttpUser`，RPS 就多好幾倍。先滿的是 Locust，不是靶機。',
   options: [
     { id: 'a', text: '差不多' },
     { id: 'b', text: '多 20% 左右' },

@@ -1,6 +1,6 @@
 /**
- * The one thing to do now, worked out from the state, in a few words. The step banner shows it; the question, the task in
- * full and what to watch stand on the card. DOM-free.
+ * The one thing to do now, worked out from the state, in a few words. The step banner shows it; what the mission shows, the
+ * task in full and what to watch stand on the card. DOM-free.
  */
 import { BLOCK_TYPES } from '../../sim/index.js';
 import { BLOCK_NAMES, blockTime, KINDS, surplusBlocks } from '../nodes/handler-program.js';
@@ -10,14 +10,14 @@ import { BLOCK_NAMES, blockTime, KINDS, surplusBlocks } from '../nodes/handler-p
  * `text` is rich text, `label` the button that does the step for the learner, `wanted` the knob keys that still differ.
  *   free, free-idle   no question; `tour` is what the learner has done here: { ran, built, looked }
  *   free-done         no question and nothing left to show: no banner
- *   bet      choose an answer first            fix      the setup is not the round's yet
+ *   fix      the setup is not the round's yet
  *   repair   a free round: the learner has to find what to change, nothing is done for them
  *   run      the setup is right, start         watch    running
  *   astray   running with another setup than the lab's
  *   prompt   the run stopped and waits for the learner       reveal, next   all rounds are in
  */
 export function stepOf(state, { session, missions, tour = {} }) {
-  const { mode, mission, phase, prediction, prompt, runIndex, revealed, lastRun, tainted } = state;
+  const { mode, mission, phase, prompt, runIndex, revealed, lastRun, tainted } = state;
   if (mode === 'sandbox' || !mission) {
     if (phase === 'idle' && !tour.ran) return { kind: 'free-idle', text: '按「執行」，讓請求跑起來', label: '執行' };
     if (!tour.built) return { kind: 'free', text: '從元件盤拖一個東西進來' };
@@ -25,12 +25,11 @@ export function stepOf(state, { session, missions, tour = {} }) {
     return { kind: 'free-done', text: '' };
   }
   const rounds = mission.runs.length;
-  if (prediction === null) return { kind: 'bet', text: mission.kind === 'diagnose' ? '先押：瓶頸是誰' : '先押一個答案', label: '看選項' };
   if (revealed) {
     const next = missions[missions.indexOf(mission) + 1];
     return { kind: 'next', text: '對照完了', label: next ? `下一題：${next.lab}` : '去自由搭建', next: next?.id ?? 'sandbox' };
   }
-  if (runIndex >= rounds) return { kind: 'reveal', text: `${rounds} 輪都跑完了`, label: '揭曉：對照實測', round: rounds, rounds };
+  if (runIndex >= rounds) return { kind: 'reveal', text: `${rounds} 輪都跑完了`, label: '對照實測', round: rounds, rounds };
   const at = { round: runIndex + 1, rounds };
   if (prompt) return { kind: 'prompt', text: shortPrompt(prompt), label: '現在做', ...at };
   const run = mission.runs[runIndex];

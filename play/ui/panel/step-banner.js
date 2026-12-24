@@ -10,7 +10,7 @@ import { actionLabel, itemWithKnob, nodeWithAction, nodeWithKnob, showAction, sh
 import { shareDone, timeLeft } from './round-summary.js';
 import { pointersOf, stepOf } from './steps.js';
 
-const WATCHED = ['mode', 'mission', 'topology', 'prediction', 'results', 'runIndex', 'revealed', 'phase', 'tainted', 'prompt', 'lastRun', 'config'];
+const WATCHED = ['mode', 'mission', 'topology', 'results', 'runIndex', 'revealed', 'phase', 'tainted', 'prompt', 'lastRun', 'config'];
 
 export function mountStepBanner(root, context) {
   const { store, session, canvas, shell, go } = context;
@@ -19,23 +19,21 @@ export function mountStepBanner(root, context) {
   const text = h('p', { class: 'step-text', 'aria-live': 'polite' });
   const show = h('button', { type: 'button', class: 'btn step-show', dataset: { do: 'show-me' }, title: '到要動手的地方', onclick: () => showMe() }, icon('goto'), h('span', {}, '帶我去'));
   const act = h('button', { type: 'button', class: 'btn', dataset: { do: 'step' }, onclick: () => perform() });
+  // After a few seconds the rest of a round is computed. This plays it to its end instead.
+  const whole = h('button', { type: 'button', class: 'btn quiet-link', dataset: { do: 'watch-all' }, hidden: true, onclick: () => watchAll() }, '看完整段');
   // How long the round still takes. The clock in the top bar is the timer for screen readers.
   const leftText = h('span');
   const leftHint = h('span', { class: 'step-hint' }, '，可以調快，或按「跑完」');
   const left = h('span', { class: 'step-left', 'aria-hidden': 'true', hidden: true }, leftText, leftHint);
   const fill = h('i');
   const bar = h('i', { class: 'step-bar', 'aria-hidden': 'true', hidden: true }, fill);
-  root.append(h('div', { class: 'step-count' }, round, pegs), text, left, h('div', { class: 'step-buttons' }, show, act), bar);
+  root.append(h('div', { class: 'step-count' }, round, pegs), text, left, h('div', { class: 'step-buttons' }, whole, show, act), bar);
   let step = null;
   const tour = { ran: false, built: false, looked: false }; // in free build, since the page was opened
 
   /** Do the step for the learner. */
   function perform() {
     switch (step.kind) {
-      case 'bet':
-        shell.showPanel('card');
-        document.querySelector('.predict input')?.focus();
-        break;
       case 'prompt':
         session.doPrompt();
         break;
@@ -78,8 +76,14 @@ export function mountStepBanner(root, context) {
     else if (to) showKnob(to.knob);
   }
 
+  function watchAll() {
+    session.watchAll();
+    document.querySelector('#run [data-do="play"]')?.focus({ preventScroll: true }); // the button goes, the focus must not
+  }
+
   /** Every frame of a run. */
   function tick(state) {
+    whole.hidden = step.kind !== 'watch' || state.phase !== 'running' || state.skipAt === null;
     const words = step.kind === 'watch' ? timeLeft(state) : '';
     setText(leftText, words);
     left.hidden = words === '';
@@ -123,7 +127,7 @@ export function mountStepBanner(root, context) {
       tour.built ||= state.config !== prev.config;
     }
     if (WATCHED.some((key) => state[key] !== prev[key])) render(state);
-    else if (state.t !== prev.t || state.speed !== prev.speed || state.finishing !== prev.finishing || state.seconds !== prev.seconds) tick(state);
+    else if (state.t !== prev.t || state.speed !== prev.speed || state.finishing !== prev.finishing || state.seconds !== prev.seconds || state.skipAt !== prev.skipAt) tick(state);
   });
   canvas.onSelect((id) => {
     if (id === null || tour.looked || store.get().mode !== 'sandbox') return;

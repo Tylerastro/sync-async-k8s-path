@@ -1,4 +1,4 @@
-/** Chapter 1: sync vs async (labs A3, A4, A6). Question and options follow 「先押注」 in course/01-sync-vs-async.md. */
+/** Chapter 1: sync vs async (labs A3, A4, A6). What each one shows follows 「先押注」 in course/01-sync-vs-async.md. */
 import { defineMission, labRun } from './define.js';
 import { SCENARIOS } from '../sim/index.js';
 
@@ -10,7 +10,7 @@ const a3 = defineMission({
   chapter: 1,
   lab: 'A3',
   title: '一個 blocking 呼叫，凍結整個服務',
-  question: '一個 `async def` 端點裡寫了 `time.sleep(1)`。20 個併發一直打它，RPS 是多少？',
+  brief: '一個 `async def` 端點裡寫了 `time.sleep(1)`。20 個併發一直打它，RPS 只有 1 左右：event loop 被卡住，請求只能一個接一個。',
   options: [
     { id: 'a', text: '約 20' },
     { id: 'b', text: '約 10' },
@@ -79,7 +79,7 @@ const a4 = defineMission({
   chapter: 1,
   lab: 'A4',
   title: '打真的資料庫，差多少',
-  question: '連線池 100 條、200 個併發、每個請求在資料庫等 100 ms。FastAPI 預設設定下，sync（`def`）和 async（`async def`）的 RPS 差多少？',
+  brief: '連線池 100 條、200 個併發、每個請求在資料庫等 100 ms。FastAPI 預設設定下，async（`async def`）的 RPS 比 sync（`def`）多將近一倍。',
   options: [
     { id: 'a', text: '差不多' },
     { id: 'b', text: 'async 多 30% 左右' },
@@ -144,7 +144,7 @@ const a6 = defineMission({
   chapter: 1,
   lab: 'A6',
   title: '把 threadpool 調大，sync 追得上嗎',
-  question: '承 A4，把 sync 用的 threadpool 從預設的 40 條調到 160 條。sync 會怎樣？',
+  brief: '承 A4，把 sync 用的 threadpool 從預設的 40 條調到 160 條，sync 就追平 async。',
   options: [
     { id: 'a', text: '還是落後 async 一大截' },
     { id: 'b', text: '追平 async' },

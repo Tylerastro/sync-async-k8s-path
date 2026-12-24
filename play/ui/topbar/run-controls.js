@@ -8,7 +8,7 @@ import { SPEEDS } from '../session.js';
 const USES_SPACE = 'button, a, input, select, textarea, summary, dialog, [role="tab"], [role="switch"], [tabindex="0"]';
 const PLAY_TEXT = { running: '暫停', paused: '繼續', done: '再跑一次' };
 
-export function mountRunControls(root, { store, engine, session, shell }) {
+export function mountRunControls(root, { store, engine, session }) {
   const playText = h('span', {}, '執行');
   const playIcon = h('span', { class: 'play-icon' }, icon('play'));
   const pauseIcon = h('span', { class: 'pause-icon' }, icon('pause'));
@@ -25,20 +25,15 @@ export function mountRunControls(root, { store, engine, session, shell }) {
   const actual = h('span', { class: 'actual' });
   root.append(play, reset, finish, speed, h('div', { class: 'time' }, clock, bar, actual));
 
-  const mustPredict = ({ mode, prediction }) => mode === 'mission' && prediction === null;
-
   function press() {
     const state = store.get();
     if (state.phase === 'running') session.pause();
     else if (state.phase === 'done') session.again();
-    else {
-      if (mustPredict(state)) shell.showPanel('card');
-      session.play();
-    }
+    else session.play();
   }
 
-  /** Something else comes first: a bet, a setting, the next round, the reveal. The banner has the button for it. */
-  const waits = (state) => state.mode === 'mission' && (mustPredict(state) || state.phase === 'done' || state.revealed !== null || (state.phase === 'idle' && (session.remaining().length > 0 || untouched(state))));
+  /** Something else comes first: a setting, the next round, the reveal. The banner has the button for it. */
+  const waits = (state) => state.mode === 'mission' && (state.phase === 'done' || state.revealed !== null || (state.phase === 'idle' && (session.remaining().length > 0 || untouched(state))));
   /** A free round as the round before left it: there is a knob to turn first. */
   const untouched = ({ config }) => {
     const base = session.base();
@@ -74,7 +69,7 @@ export function mountRunControls(root, { store, engine, session, shell }) {
     play.disabled = phase === 'waiting' || finishing;
     play.classList.toggle('quiet', waits(state));
     finish.hidden = seconds === null;
-    finish.disabled = finishing || phase === 'done' || mustPredict(state);
+    finish.disabled = finishing || phase === 'done';
     reset.disabled = phase === 'idle';
     speed.value = state.speed;
     setText(now, formatClock(t));

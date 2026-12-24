@@ -38,7 +38,6 @@ describe('a diagnosis', () => {
   /** A page whose rounds end with a result the test hands in. */
   function at(id) {
     const page = open(id);
-    page.session.predict(page.state().mission.answer);
     page.run = (result) => {
       page.session.play();
       finish(page, result);
@@ -52,10 +51,8 @@ describe('a diagnosis', () => {
     assert.deepEqual(signsOf(missionById('a5')), []);
   });
 
-  it('asks for the bottleneck first, then for a repair, and does not say which knob', () => {
+  it('shows the system as it is first, then asks for a repair, and does not say which knob', () => {
     const page = open('dx1');
-    assert.deepEqual([page.step().kind, page.step().text], ['bet', '先押：瓶頸是誰']);
-    page.session.predict('cpu');
     assert.deepEqual([page.step().kind, page.step().label], ['run', '跑第 1 輪']);
     page.session.play();
     finish(page, resultOf(141));
@@ -76,8 +73,8 @@ describe('a diagnosis', () => {
     assert.deepEqual([page.step().kind, page.step().text], ['run', '這次不要中途改，再跑']);
     page.session.play();
     finish(page, resultOf(300));
-    assert.deepEqual([page.step().kind, page.step().label], ['reveal', '揭曉：對照實測']);
-    for (const text of ['先押：瓶頸是誰', '選一個旋鈕，動手修', '改好了，跑跑看', '還沒修好，換個做法', '回到原樣了，換個做法', '中途改了設定，這輪不算', '這次不要中途改，再跑']) assert.ok(text.length <= 20, text);
+    assert.deepEqual([page.step().kind, page.step().label], ['reveal', '對照實測']);
+    for (const text of ['選一個旋鈕，動手修', '改好了，跑跑看', '還沒修好，換個做法', '回到原樣了，換個做法', '中途改了設定，這輪不算', '這次不要中途改，再跑']) assert.ok(text.length <= 20, text);
   });
 
   it('says how a try went: the goal, what was turned, and why a dead end is one', () => {
@@ -122,16 +119,13 @@ describe('a diagnosis', () => {
 });
 
 describe('the step to do now', () => {
-  it('starts with the bet, then the run, and names the button that does it', () => {
+  it('starts with the run, and names the button that does it', () => {
     const page = open('a5');
-    assert.deepEqual([page.step().kind, page.step().text, page.step().label], ['bet', '先押一個答案', '看選項']);
-    page.session.predict(page.state().mission.options[0].id);
     assert.deepEqual([page.step().kind, page.step().label, page.step().round, page.step().rounds], ['run', '跑第 1 輪', 1, page.state().mission.runs.length]);
   });
 
   it('lists the knobs that are still off, and stops when they are right', () => {
     const page = open('a5');
-    page.session.predict(page.state().mission.options[0].id);
     page.session.set('pool.size', 77);
     assert.equal(page.step().kind, 'fix');
     assert.deepEqual(page.step().wanted, ['pool.size']);
@@ -141,7 +135,6 @@ describe('the step to do now', () => {
 
   it('asks for a block to go when all the right ones are there but not alone', () => {
     const page = open('a3');
-    page.session.predict('b');
     page.store.set({ runIndex: 1 });
     const [goal] = page.session.target().endpoint.program;
     page.session.patch({ endpoint: { program: [...page.state().config.endpoint.program, goal] } });
@@ -152,7 +145,6 @@ describe('the step to do now', () => {
 
   it('says so when a run does not count or waits for the learner', () => {
     const page = open('b4');
-    page.session.predict(page.state().mission.options[0].id);
     page.store.set({ phase: 'running', tainted: true });
     assert.match(page.step().text, /不會和實測比較/);
     assert.deepEqual([page.step().kind, page.step().label], ['astray', '重設']);
@@ -170,9 +162,9 @@ describe('the step to do now', () => {
   it('ends with the reveal and the next question, and after the last one with free build', () => {
     for (const [i, mission] of MISSIONS.entries()) {
       const page = open(mission.id);
-      page.store.set({ prediction: mission.answer, runIndex: mission.runs.length });
+      page.store.set({ runIndex: mission.runs.length });
       assert.equal(page.step().kind, 'reveal');
-      page.store.set({ revealed: { claims: [], outcome: mission.answer, correct: true } });
+      page.store.set({ revealed: { claims: [], outcome: mission.answer } });
       assert.equal(page.step().next, MISSIONS[i + 1]?.id ?? 'sandbox');
     }
   });
@@ -192,13 +184,12 @@ describe('the step to do now', () => {
     for (const phase of ['running', 'paused', 'idle']) assert.deepEqual(at(phase, { ran: true, built: true, looked: true }), ['free-done', '', undefined]);
   });
 
-  it('is one short action, whatever the round asks for, and never the question', () => {
+  it('is one short action, whatever the round asks for, and never what the card says in full', () => {
     /** Latin letters are half as wide. */
     const width = (text) => [...text.replaceAll('`', '')].reduce((sum, char) => sum + (char > '\u2e80' ? 1 : 0.5), 0);
     for (const mission of MISSIONS) {
       const page = open(mission.id);
       const seen = [page.step().text];
-      page.session.predict(mission.options[0].id);
       mission.runs.forEach((run, runIndex) => {
         page.store.set({ runIndex, phase: 'idle' });
         seen.push(page.step().text);
@@ -209,7 +200,7 @@ describe('the step to do now', () => {
         }
         page.store.set({ phase: 'idle' });
       });
-      for (const text of seen) assert.ok(text && width(text) <= 20 && text !== mission.question, `${mission.id}: ${text}`);
+      for (const text of seen) assert.ok(text && width(text) <= 20 && text !== mission.brief, `${mission.id}: ${text}`);
     }
   });
 });
@@ -363,7 +354,6 @@ describe('the end of a round', () => {
 
   it('gives what the question compares, at most three figures, next to the round before', () => {
     const page = open('a5');
-    page.session.predict(page.state().mission.answer);
     const first = round(page, resultOf(156, { p95Ms: 1968, cpuPct: 42 }));
     assert.deepEqual([first.tone, first.title, first.round, first.rounds], ['ok', '第 1 輪跑完', 1, page.state().mission.runs.length]);
     assert.deepEqual(first.figures, [{ label: 'RPS', text: '156', before: null }, { label: 'p95', text: '1,968 ms', before: null }, { label: '靶機 CPU', text: '42 %', before: null }]);
@@ -375,7 +365,6 @@ describe('the end of a round', () => {
 
   it('says so when a round does not count', () => {
     const page = open('a5');
-    page.session.predict(page.state().mission.answer);
     page.session.set('pool.size', 33);
     const summary = round(page, resultOf(300));
     assert.deepEqual([summary.tone, summary.title], ['aside', '第 1 輪跑完，不列入比較']);
@@ -384,7 +373,6 @@ describe('the end of a round', () => {
 
   it('marks the goal of a repair, and says why a try is a dead end', () => {
     const page = open('dx7');
-    page.session.predict(page.state().mission.answer);
     round(page, resultOf(1750, { buckets: [{ podsReady: 3 }] }));
     const same = round(page, resultOf(1750, { buckets: [{ podsReady: 3 }] }));
     assert.deepEqual([same.tone, same.title, same.note], ['miss', '還沒修好', '什麼都沒改，結果和現況一樣。']);
@@ -407,6 +395,10 @@ describe('the end of a round', () => {
     assert.equal(at({ finishing: true }), '直接算到結束');
     for (const phase of ['idle', 'paused', 'waiting', 'done']) assert.equal(at({ phase }), '', phase);
     assert.equal(at({ seconds: null }), '');
+    assert.equal(at({ skipAt: 12000 }), '還要 6 秒', 'the rest is computed from there');
+    assert.equal(at({ skipAt: 12000, speed: 2 }), '還要 3 秒');
+    assert.equal(at({ skipAt: 99000 }), '還要 24 秒', 'the round is over before that');
+    assert.deepEqual([shareDone({ t: 6000, seconds: 30, skipAt: 12000 }), shareDone({ t: 6000, seconds: 30, skipAt: null })], [0.5, 0.2]);
     assert.deepEqual([shareDone({ t: 0, seconds: 30 }), shareDone({ t: 15000, seconds: 30 }), shareDone({ t: 99000, seconds: 30 }), shareDone({ t: 5, seconds: null })], [0, 0.5, 1, null]);
   });
 });

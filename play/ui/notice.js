@@ -4,7 +4,7 @@ import { icon } from './icons.js';
 
 const STAY_MS = { info: 6000, ask: 8000, bad: 12000 };
 
-export function mountNotice(root, { store, shell }) {
+export function mountNotice(root, { store }) {
   let timer = null;
   const close = () => {
     clearTimeout(timer);
@@ -21,15 +21,11 @@ export function mountNotice(root, { store, shell }) {
   root.addEventListener('focusin', () => clearTimeout(timer));
   root.addEventListener('focusout', wait);
 
-  function show({ notice, prediction, mode }) {
+  function show({ notice }) {
     close();
     if (!notice) return;
     root.append(h('div', { class: `notice-card ${notice.tone}` }, h('p', {}, rich(notice.text)), h('button', { type: 'button', class: 'notice-close', 'aria-label': '關掉訊息', dataset: { do: 'notice-close' }, onclick: close }, icon('close'))));
     wait();
-    if (notice.tone === 'ask' && prediction === null && mode === 'mission') {
-      shell.showPanel('card');
-      document.querySelector('.predict input')?.focus();
-    }
   }
 
   store.subscribe((state, prev) => {

@@ -3,7 +3,8 @@
  * simulation lowers the effective speed instead of piling up work.
  *
  * Interface (session.js depends on nothing else; the node tests use a synchronous stand-in):
- *   init(run), play(), pause(), finish(), apply(patch), trigger(action), perform(), speed, onFrame(fn), onError(fn)
+ *   init(run), play(), pause(), finish(), skip(), apply(patch), trigger(action), perform(), speed, onFrame(fn), onError(fn)
+ * finish() computes the run to its end and does the learner's steps on the way; skip() stops at the next of them.
  */
 export class Engine {
   constructor({ maxRequests = 200 } = {}) {
@@ -55,6 +56,11 @@ export class Engine {
   finish() {
     this.playing = false;
     this._post('finish');
+  }
+
+  skip() {
+    this.playing = false;
+    this._post('skip');
   }
 
   apply(patch) {

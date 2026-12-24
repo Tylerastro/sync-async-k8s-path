@@ -17,34 +17,33 @@ class LocalEngine {
   pause() {}
   tick(ms) { this.runner.advance(ms); this._send(); }
   finish() { this.runner.advance(Infinity, { auto: true }); this._send(); }
+  skip() { this.runner.advance(Infinity); this._send(); }
   apply(patch) { this.runner.sim.apply(patch); this._send(); }
   trigger(action) { this.runner.sim.trigger(action); this._send(); }
   perform() { this.runner.perform(); this._send(); }
 }
 
-function setup(missions = MISSIONS, stored = {}) {
+function setup(missions = MISSIONS, stored = {}, options = {}) {
   const store = createStore(initialState);
   const engine = new LocalEngine();
   const storage = { getItem: (k) => stored[k] ?? null, setItem: (k, v) => { stored[k] = v; } };
-  return { store, engine, stored, session: new Session({ store, engine, missions, storage }) };
+  return { store, engine, stored, session: new Session({ store, engine, missions, storage, ...options }) };
 }
 
+/** As the page has it: after 6 s of watching, the rest of a round is computed. The speed is 2x. */
+const watching = () => setup(MISSIONS, {}, { watchMs: 6000 });
+
 describe('session', () => {
-  it('will not run a mission before the learner predicts', () => {
+  it('runs a mission as soon as it is open: nothing is asked first', () => {
     const { session, store } = setup();
     session.openMission('a6');
     session.play();
-    assert.equal(store.get().phase, 'idle');
-    assert.equal(store.get().notice.tone, 'ask');
-    session.predict('b');
-    session.play();
-    assert.equal(store.get().phase, 'running');
+    assert.deepEqual([store.get().phase, store.get().notice, store.get().tainted], ['running', null, false]);
   });
 
   it('repeats the round that has just ended, not the next one, and keeps what comes next', () => {
     const { session, store } = setup();
     session.openMission('a3');
-    session.predict('b');
     session.finish();
     assert.deepEqual([store.get().phase, store.get().runIndex], ['done', 1]);
     session.again();
@@ -59,7 +58,6 @@ describe('session', () => {
   it('lists the HPA before the replicas it holds on to', () => {
     const { session, store } = setup();
     session.openMission('c3');
-    session.predict('c');
     const { runs } = store.get().mission;
     session.selectRun(1);
     const at = runs.findIndex((run) => run.id === 'fixed4');
@@ -71,7 +69,6 @@ describe('session', () => {
     for (const mission of MISSIONS) {
       const { session, store, stored } = setup();
       session.openMission(mission.id);
-      session.predict(mission.answer);
       mission.runs.forEach((run, i) => {
         if (run.free) { // nothing says what to change, and nothing counts until the goal is reached
           assert.deepEqual([session.remaining(), session.target()], [[], null], `${mission.id}/${run.id} gives the repair away`);
@@ -91,16 +88,15 @@ describe('session', () => {
         assert.ok(store.get().results[run.id], `${mission.id}/${run.id} recorded`);
       });
       session.reveal();
-      assert.equal(store.get().revealed.correct, true);
+      assert.equal(store.get().revealed.outcome, mission.answer);
       assert.ok(store.get().revealed.claims.every((c) => c.ok));
-      assert.deepEqual(JSON.parse(stored['play.progress.v1'])[mission.id], { prediction: mission.answer, correct: true });
+      assert.deepEqual(JSON.parse(stored['play.progress.v1'])[mission.id], { done: true });
     }
   });
 
   it('lets the learner find the repair of a diagnosis: a dead end says why, any setup that reaches the goal counts', () => {
     const { session, store, engine } = setup();
     session.openMission('dx1');
-    session.predict('cpu');
     session.finish();
     const base = store.get().config;
     assert.deepEqual([store.get().runIndex, base.pool.size, session.base()], [1, 10, base]);
@@ -134,13 +130,12 @@ describe('session', () => {
     assert.deepEqual([store.get().runIndex, store.get().config.pool.size, store.get().phase], [1, 61, 'running']);
     session.finish();
     session.reveal();
-    assert.deepEqual([store.get().revealed.correct, store.get().revealed.outcome, store.get().revealed.claims.every((c) => c.ok)], [false, 'pool', true]);
+    assert.deepEqual([store.get().revealed.outcome, store.get().revealed.claims.every((c) => c.ok)], ['pool', true]);
   });
 
   it('does not record a run that was touched on the way or set up differently', () => {
     const { session, store, engine } = setup();
     session.openMission('a6');
-    session.predict('b');
     session.play();
     engine.tick(5000);
     session.set('server.threadpool', 80);
@@ -179,7 +174,6 @@ describe('session', () => {
     const mission = defineMission({ ...base, id: 'step', runs: [run] });
     const { session, store, engine } = setup([mission]);
     session.openMission('step');
-    session.predict('a');
     session.play();
     engine.tick(60000);
     assert.equal(store.get().phase, 'waiting');
@@ -208,5 +202,87 @@ describe('session', () => {
     assert.equal(store.get().phase, 'running');
     session.set('load.users', 400);
     assert.equal(engine.runner.sim.config.load.users, 400);
+  });
+
+  it('shows the first seconds of a round and computes the rest', () => {
+    const { session, store, engine } = watching();
+    session.openMission('a3');
+    session.play();
+    assert.equal(store.get().skipAt, 12000);
+    engine.tick(5000);
+    engine.tick(5000);
+    assert.deepEqual([store.get().phase, store.get().finishing, store.get().skipAt], ['running', false, 12000]);
+    engine.tick(2000);
+    assert.deepEqual([store.get().phase, store.get().t, store.get().finishing, store.get().skipAt], ['done', 30000, false, null]);
+    assert.equal(store.get().lastRun.recorded, true);
+
+    const whole = setup();
+    whole.session.openMission('a3');
+    whole.session.finish();
+    assert.deepEqual(store.get().results, whole.store.get().results, 'the same figures as a round that was watched to its end');
+  });
+
+  it('counts the seconds of the learner, not of the simulation', () => {
+    const { session, store, engine } = watching();
+    session.openMission('a3');
+    session.setSpeed(1);
+    session.play();
+    engine.tick(3000);
+    assert.equal(store.get().skipAt, 6000);
+    session.pause();
+    session.setSpeed(5);
+    session.play();
+    engine.tick(1000);
+    assert.deepEqual([store.get().phase, store.get().skipAt], ['running', 4000 + 2800 * 5]);
+    engine.tick(14000);
+    assert.equal(store.get().phase, 'done');
+  });
+
+  it('leaves a round alone that the learner changes on the way', () => {
+    const { session, store, engine } = watching();
+    session.openMission('a6');
+    session.play();
+    engine.tick(2000);
+    session.set('server.threadpool', 123);
+    assert.deepEqual([store.get().tainted, store.get().skipAt], [true, null]);
+    engine.tick(20000);
+    assert.equal(store.get().phase, 'running');
+  });
+
+  it('plays a round to its end for whoever asks, and only that round', () => {
+    const { session, store, engine } = watching();
+    session.openMission('a6');
+    session.play();
+    engine.tick(2000);
+    session.watchAll();
+    assert.equal(store.get().skipAt, null);
+    engine.tick(20000);
+    assert.deepEqual([store.get().phase, store.get().tainted], ['running', false]);
+    engine.tick(20000);
+    assert.deepEqual([store.get().phase, store.get().lastRun.recorded], ['done', true]);
+    session.applyTarget();
+    session.play();
+    assert.deepEqual([store.get().phase, store.get().tainted, store.get().skipAt], ['running', false, 12000]);
+  });
+
+  it('stops where the learner has a step of their own, and goes on from there', () => {
+    const { session, store, engine } = watching();
+    session.openMission('b4');
+    session.play();
+    engine.tick(12000);
+    assert.deepEqual([store.get().phase, store.get().t, store.get().finishing, store.get().skipAt], ['waiting', 30000, false, null]);
+    assert.match(store.get().prompt, /換版/);
+    session.doPrompt();
+    assert.deepEqual([store.get().phase, store.get().skipAt], ['running', 42000]);
+    engine.tick(12000);
+    assert.deepEqual([store.get().phase, store.get().t, store.get().lastRun.recorded], ['done', 120000, true]);
+  });
+
+  it('never ends the free build', () => {
+    const { session, store, engine } = watching();
+    session.openSandbox();
+    session.play();
+    engine.tick(60000);
+    assert.deepEqual([store.get().phase, store.get().skipAt], ['running', null]);
   });
 });

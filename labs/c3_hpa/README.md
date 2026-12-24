@@ -1,6 +1,6 @@
 # C3　打垮單一實例的階梯流量，HPA 跟得上嗎？
 
-> 章節：[第 4 章　水平擴展](../../course/04-scale-out.md)　｜　上一個：[C2 PgBouncer](../c2_pgbouncer/)
+> 章節：[第 4 章　水平擴展](../../course/04-scale-out.md)　｜　上一個：[C2 PgBouncer](../c2_pgbouncer/)　｜　互動實驗場：[做這一題](https://tylerastro.github.io/sync-async-k8s-path/play/#c3)
 
 ## 問題
 

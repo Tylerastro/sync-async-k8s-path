@@ -1,6 +1,6 @@
 # C2　Pod 數 × pool 撞上 `max_connections` 之後怎麼辦？
 
-> 章節：[第 4 章　水平擴展](../../course/04-scale-out.md)　｜　上一個：[C1 replicas](../c1_replicas/)　｜　下一個：[C3 HPA](../c3_hpa/)
+> 章節：[第 4 章　水平擴展](../../course/04-scale-out.md)　｜　上一個：[C1 replicas](../c1_replicas/)　｜　下一個：[C3 HPA](../c3_hpa/)　｜　互動實驗場：[做這一題](https://tylerastro.github.io/sync-async-k8s-path/play/#c2)
 
 ## 問題
 

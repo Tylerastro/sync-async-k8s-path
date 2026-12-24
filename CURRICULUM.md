@@ -15,6 +15,8 @@
 | [4](course/04-scale-out.md) | 水平擴展：加 Pod 之後瓶頸去了哪 | OrbStack Kubernetes | C1–C3 | [`videos/ch04/`](videos/ch04/) |
 | [5](course/05-next.md) | 接下來：觀測、雲端 | — | 未實作 | 無 |
 
+想先動手的話，[互動實驗場](https://tylerastro.github.io/sync-async-k8s-path/play/)（[`play/`](play/)）把第 0–4 章的重點實驗做成可以拖拉、調流量的模擬，每一題都對照實測。第 2、4 章最後各有一組診斷題（[診斷 1–5](https://tylerastro.github.io/sync-async-k8s-path/play/#dx1)、[診斷 6–9](https://tylerastro.github.io/sync-async-k8s-path/play/#dx6)）：只給儀表板的數字，要你找出瓶頸並自己修好。
+
 參考資料（環境變數、端點、兩個 engine、專案結構、常見坑）在 [`course/reference.md`](course/reference.md)。
 
 三個銜接點是整條主線的骨架：

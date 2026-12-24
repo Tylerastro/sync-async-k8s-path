@@ -1,6 +1,6 @@
 # B2　CPU limit 加到 2 核，RPS 會跟著加嗎？
 
-> 章節：[第 3 章　搬上 Kubernetes](../../course/03-kubernetes.md)　｜　上一個：[B1 第一次部署](../b1_first_deploy/)　｜　下一個：[B3 probes](../b3_probes/)
+> 章節：[第 3 章　搬上 Kubernetes](../../course/03-kubernetes.md)　｜　上一個：[B1 第一次部署](../b1_first_deploy/)　｜　下一個：[B3 probes](../b3_probes/)　｜　互動實驗場：[做這一題](https://tylerastro.github.io/sync-async-k8s-path/play/#b2)
 
 ## 問題
 

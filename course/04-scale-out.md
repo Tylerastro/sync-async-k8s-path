@@ -4,6 +4,7 @@
 
 > 對應 lab：[C1 replicas](../labs/c1_replicas/)、[C2 PgBouncer](../labs/c2_pgbouncer/)、[C3 HPA](../labs/c3_hpa/)
 > 數據：2026-12-17，OrbStack 內建的 Kubernetes v1.36.5（單節點，VM 10 vCPU / 8 GB），每個 Pod 1 個 uvicorn worker、requests = limits = 1 核，PostgreSQL 17 `max_connections=200`；Locust 在 compose 的 locust 容器（cpuset 4-7）
+> 互動實驗場（瀏覽器裡的模擬，不用架環境）：[C1](https://tylerastro.github.io/sync-async-k8s-path/play/#c1)、[C1 的 `--workers`](https://tylerastro.github.io/sync-async-k8s-path/play/#c1w)、[C2](https://tylerastro.github.io/sync-async-k8s-path/play/#c2)、[C3](https://tylerastro.github.io/sync-async-k8s-path/play/#c3)
 
 ## 這一章要回答的問題
 
@@ -256,6 +257,8 @@ PgBouncer → PG： DEFAULT_POOL_SIZE ≤ max_connections − 保留
    Service 的負載平衡以連線為單位：使用者的 keep-alive 連線在擴展前就建好了，全都留在舊 Pod；新 Pod 只分得到之後才建立的連線（C3：兩次觀察，第 2 個 Pod Ready 後分別過了 26 秒與 16 秒 CPU 才超過 10%，都是等到新的 users 連進來；2,000 users 時 86% 對 41%）。HPA 看的是平均，(95 + 10 + 10) ÷ 3 = 38.3%，它覺得夠了。可以先試：提高 `minReplicas`，讓尖峰前就有足夠的 Pod；降低目標使用率，讓它早點擴。限制連線壽命、改用逐請求分流的 L7 負載平衡也是方向，但這門課沒有實測。
 
    </details>
+
+想反過來練：互動實驗場的[診斷 6–9](https://tylerastro.github.io/sync-async-k8s-path/play/#dx6)只給儀表板上的實測數字，不說是哪個實驗。你要從叢集裡的四種瓶頸裡找出是誰，再自己動旋鈕把它修到達標。
 
 ## 下一章
 

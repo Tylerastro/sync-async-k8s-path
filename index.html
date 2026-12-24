@@ -6,6 +6,7 @@
 <title>一台 FastAPI，從能用到能擴展：sync vs async → async 的極限 → Kubernetes</title>
 <meta name="description" content="給開始要 scale 系統的工程師：sync 和 async 差在哪、async 撐不住的是什麼、搬上 Kubernetes 加 Pod 之後瓶頸去了哪。六章、十五個有原始數據的壓測 lab、每章一支影片。">
 <meta name="theme-color" content="#0b1015">
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -44,6 +45,7 @@ img,video{display:block; max-width:100%}
 .top nav{margin-left:auto; display:flex; gap:18px; font-size:14px}
 .top nav a{color:var(--muted); text-decoration:none}
 .top nav a:hover{color:var(--ink)}
+.top nav .nav-play{color:var(--amber)}
 
 /* ── 開場 ─────────────────────────────────────────── */
 .hero{padding:72px 0 56px}
@@ -60,6 +62,12 @@ img,video{display:block; max-width:100%}
 .btn:hover{border-color:var(--amber)}
 .btn.primary{background:var(--amber); color:var(--amber-ink); border-color:var(--amber)}
 .btn.primary:hover{background:#ffc677}
+
+/* 互動實驗場入口 */
+.play-cta{display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px 28px; margin-top:40px; padding:20px 24px; border:1px solid var(--amber); border-radius:10px; background:var(--surface)}
+.play-cta h2{font-family:var(--disp); font-weight:700; font-size:clamp(21px,2.4vw,26px); line-height:1.3}
+.play-cta p{color:var(--muted); font-size:15.5px; max-width:44em}
+.play-cta .btn{grid-column:2; grid-row:1 / span 2}
 
 /* 路線圖：六站 */
 .route{margin-top:56px}
@@ -227,7 +235,9 @@ footer p{max-width:52em}
   .route a{display:grid; grid-template-columns:41px 1fr; column-gap:14px; align-items:center; padding:2px 0}
   .route .no{margin:0; grid-row:1 / span 2}
   .route .env{margin-top:0}
-  .top nav{display:none}
+  .top nav a:not(.nav-play){display:none}
+  .play-cta{grid-template-columns:minmax(0,1fr); padding:16px 18px}
+  .play-cta .btn{grid-column:1; grid-row:auto; justify-content:center; margin-top:8px}
   .tool,.bridge,.transfer p{grid-column:1 / -1}
   .tool{margin-left:-4px; margin-right:-4px}
   .sim-canvas{height:300px}
@@ -255,7 +265,7 @@ footer p{max-width:52em}
   <div class="wrap">
     <a class="brand" href="#top">sync<span> → </span>async<span> → </span>k8s</a>
     <nav aria-label="頁內導覽">
-      <a href="#ch1">sync vs async</a><a href="#ch2">async 的極限</a><a href="#ch3">Kubernetes</a><a href="#ch4">水平擴展</a><a href="#run">自己跑</a>
+      <a href="#ch1">sync vs async</a><a href="#ch2">async 的極限</a><a href="#ch3">Kubernetes</a><a href="#ch4">水平擴展</a><a href="#run">自己跑</a><a class="nav-play" href="play/">互動實驗場</a>
     </nav>
   </div>
 </header>
@@ -290,6 +300,12 @@ footer p{max-width:52em}
       <a class="btn" href="https://github.com/Tylerastro/sync-async-k8s-path/blob/main/course/00-measure.md">直接讀第 0 章全文</a>
       <a class="btn" href="#run">在自己電腦上跑</a>
     </div>
+
+    <section class="play-cta" aria-labelledby="play-h">
+      <h2 id="play-h">先不讀也行，直接動手</h2>
+      <p>互動實驗場把整條路線做成可以操作的模擬：拖流量曲線、換端點寫法、把 Pod 拖進叢集，先押注再揭曉，對照 lab 的實測。</p>
+      <a class="btn primary" href="play/">打開互動實驗場</a>
+    </section>
 
     <nav class="route" aria-labelledby="route-h">
       <h2 id="route-h">六章，一條路線</h2>
@@ -423,6 +439,7 @@ footer p{max-width:52em}
       <p class="sim-state" id="simState" aria-live="polite">event loop 輪流處理每個請求，每個只佔一小段時間。</p>
       <div class="tool-foot">
         <p>對照 A3 的實測：<code>time.sleep</code> 那輪 CPU 2.6%，CPU 計算那輪 94%，兩輪的 <code>/healthz</code> 都逾時。症狀一樣，CPU 是分辨兩者的線索。</p>
+        <p>想把 <code>time.sleep</code> 拖進 <code>def</code>、改併發數再看一次：<a href="play/#a3">到互動實驗場做 A3</a>。</p>
       </div>
     </div>
 
@@ -614,6 +631,7 @@ footer p{max-width:52em}
       </div>
       <div class="tool-foot">
         <p>這是直連 PostgreSQL 的預算。經過 PgBouncer 時拆成兩段：所有 Pod 的池子改和 <code>MAX_CLIENT_CONN</code> 比，PostgreSQL 只看到 <code>DEFAULT_POOL_SIZE</code> 條；但它至少要有「尖峰 RPS × 每個交易佔住連線的時間」條，C2 量到 server 連線 20 條時只剩 187 RPS。</p>
+        <p>想看預算超過時換版怎麼卡住：<a href="play/#b4">到互動實驗場做 B4</a>，或到<a href="play/#sandbox?env=k8s">自由搭建</a>把 Pod 和 PgBouncer 拖進叢集。</p>
       </div>
     </div>
   </div>

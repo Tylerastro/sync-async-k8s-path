@@ -1,6 +1,6 @@
 # A1　Locust 入門：為什麼 RPS ≠ users
 
-> 章節：[第 0 章　先學會量](../../course/00-measure.md)　｜　下一個 lab：[A2 攻擊機瓶頸](../a2_attacker_bottleneck/)
+> 章節：[第 0 章　先學會量](../../course/00-measure.md)　｜　下一個 lab：[A2 攻擊機瓶頸](../a2_attacker_bottleneck/)　｜　互動實驗場：[做這一題](https://tylerastro.github.io/sync-async-k8s-path/play/#a1)
 
 ## 問題
 

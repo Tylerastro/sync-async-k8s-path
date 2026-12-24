@@ -4,6 +4,7 @@
 
 > 對應 lab：[B1 第一次部署](../labs/b1_first_deploy/)、[B2 resources](../labs/b2_resources/)、[B3 probes](../labs/b3_probes/)、[B4 rollout](../labs/b4_rollout/)
 > 數據：2026-12-17，OrbStack 內建的 Kubernetes v1.36.5（單節點，VM 10 vCPU / 8 GB），Locust 留在 compose 的 locust 容器（cpuset 4-7），打 Service 的叢集 DNS `app.loadtest.svc.cluster.local`
+> 互動實驗場（瀏覽器裡的模擬，不用架環境）：[B2](https://tylerastro.github.io/sync-async-k8s-path/play/#b2)、[B3](https://tylerastro.github.io/sync-async-k8s-path/play/#b3)、[B4](https://tylerastro.github.io/sync-async-k8s-path/play/#b4)
 
 ## 這一章要回答的問題
 

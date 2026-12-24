@@ -1,6 +1,6 @@
 # A3　一個 blocking 呼叫凍結整個服務：實驗 A / B / C
 
-> 章節：[第 1 章　sync vs async 到底差在哪](../../course/01-sync-vs-async.md)　｜　上一個：[A2](../a2_attacker_bottleneck/)　｜　下一個：[A4 打真 DB](../a4_sync_vs_async_db/)
+> 章節：[第 1 章　sync vs async 到底差在哪](../../course/01-sync-vs-async.md)　｜　上一個：[A2](../a2_attacker_bottleneck/)　｜　下一個：[A4 打真 DB](../a4_sync_vs_async_db/)　｜　互動實驗場：[做這一題](https://tylerastro.github.io/sync-async-k8s-path/play/#a3)
 
 ## 問題
 

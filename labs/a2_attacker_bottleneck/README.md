@@ -1,6 +1,6 @@
 # A2　攻擊機先撐不住：HttpUser vs FastHttpUser vs `--processes 4`
 
-> 章節：[第 0 章　先學會量](../../course/00-measure.md)　｜　上一個：[A1](../a1_locust_basics/)　｜　下一個：[A3 event loop 卡死](../a3_event_loop/)
+> 章節：[第 0 章　先學會量](../../course/00-measure.md)　｜　上一個：[A1](../a1_locust_basics/)　｜　下一個：[A3 event loop 卡死](../a3_event_loop/)　｜　互動實驗場：[做這一題](https://tylerastro.github.io/sync-async-k8s-path/play/#a2)
 
 ## 問題
 

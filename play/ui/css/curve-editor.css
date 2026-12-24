@@ -1,0 +1,50 @@
+/* The load curve: a line above the canvas, and the editor in the inspector of Locust. */
+.curve-line { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 8px; padding: 5px 12px; border: 0; border-radius: var(--radius); background: var(--bg); box-shadow: 0 2px 0 var(--desk-line); font-size: 13px; text-align: left; white-space: nowrap; }
+.curve-line:hover { background: var(--surface); }
+.curve-line-title { font-weight: 700; }
+.curve-line-plot { position: relative; flex: 1; min-width: 60px; height: 34px; }
+.curve-line-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.curve-line .curve-path { stroke-width: 2; }
+.curve-line-head { position: absolute; left: -.75px; top: 0; bottom: 0; width: 0; border-left: 1.5px solid var(--ink); }
+.curve-line b { min-width: 7.6em; text-align: right; font: 500 13px var(--mono), var(--body); font-variant-numeric: tabular-nums; }
+.curve-line-edit { color: var(--async); text-decoration: underline; text-underline-offset: 3px; }
+
+.curve-strip { display: grid; gap: 8px; margin: 6px 0 4px; }
+.curve-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font-size: 13px; color: var(--muted); }
+.curve-row input[type="number"] { width: 64px; margin-right: 5px; }
+.curve-row input:disabled { color: var(--dim); background: var(--surface); }
+.curve-field { white-space: nowrap; }
+.curve-which { min-width: 4em; font-weight: 700; color: var(--ink); }
+.curve-strip .seg { border: 0; background: none; padding: 0; }
+.curve-strip .seg + .seg { border-left: 1px solid var(--line-2); }
+.curve-strip .seg:hover span { color: var(--ink); background: var(--surface-2); }
+.curve-strip .seg:focus-visible { outline-offset: -2px; }
+
+.curve-plot { position: relative; height: 190px; background: var(--well); border: 1px solid var(--line); border-radius: 8px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.curve-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.curve-plot.can-grab { cursor: grab; }
+.curve-plot.grabbing { cursor: grabbing; }
+.curve-lines line { stroke: var(--line); }
+.curve-lines .base { stroke: var(--line-2); }
+.curve-labels text { fill: var(--dim); font: 400 11.5px var(--mono); paint-order: stroke; stroke: var(--well); stroke-width: 3px; }
+.curve-path { fill: none; stroke: var(--amber); stroke-width: 2.5; stroke-linejoin: round; }
+.curve-area { fill: var(--amber-fill); fill-opacity: .16; }
+.curve-past { fill: var(--amber-fill); fill-opacity: .4; }
+.curve-goal { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.curve-hot { fill: none; stroke: var(--amber); stroke-width: 7; stroke-opacity: .45; stroke-linecap: round; }
+.curve-points { position: absolute; inset: 0; pointer-events: none; }
+.curve-point { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; padding: 0; border: 2.5px solid var(--amber); border-radius: 50%; background: var(--bg); }
+.curve-point.selected { background: var(--amber); z-index: 1; }
+.curve-point.hot, .grabbing .curve-point.selected { box-shadow: 0 0 0 5px rgb(247 189 67 / .4); }
+.curve-head { position: absolute; left: 0; top: 0; bottom: 20px; width: 0; border-left: 1.5px solid var(--ink); pointer-events: none; }
+.curve-head span { position: absolute; left: 5px; top: 2px; padding: 0 5px; border-radius: 3px; background: var(--ink); color: var(--bg); font: 500 12px/1.5 var(--mono), var(--body); white-space: nowrap; }
+.curve-head.low span { top: auto; bottom: 3px; }
+.curve-head.left span { left: auto; right: 5px; }
+
+#panel-strips .curve-line { gap: 8px; margin: 0; padding: 6px 14px; border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--line); }
+#panel-strips .curve-line-plot { min-width: 40px; }
+#panel-strips .curve-line b { flex: none; min-width: 0; }
+@media (max-width: 760px) {
+  .curve-row input[type="number"] { min-height: 40px; }
+  .curve-strip .seg span { padding: 10px 14px; }
+}

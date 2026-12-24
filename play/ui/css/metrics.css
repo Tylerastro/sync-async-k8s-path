@@ -1,0 +1,70 @@
+/* The sentence below the canvas, the metric tiles and the drawer with the full charts. */
+/* As high as two lines, whether there are two or not: the canvas above must not change its size with every sentence. */
+.narration { flex: none; display: flex; align-items: center; gap: 9px; padding: 0 6px; height: 43px; font-size: 14px; line-height: 1.35; }
+.narration-more { flex: none; padding: 2px 4px; border: 0; background: none; font-size: 13px; color: var(--muted); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.narration-more:hover { color: var(--ink); }
+.narration .sentence code { padding: 0 .3em; }
+.narration-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--tone); box-shadow: 0 0 0 1.5px var(--tone-text); }
+.narration[data-tone="warn"] .narration-dot { border-radius: 3px; }
+.narration[data-tone="bad"] .narration-dot { border-radius: 2px; transform: rotate(45deg); }
+.narration[data-tone="off"] .narration-dot { background: none; }
+
+.metrics { flex: none; position: relative; z-index: 21; display: flex; gap: 6px; }
+.sim-label { flex: none; display: grid; place-items: center; width: 24px; border-radius: 8px; background: var(--ink); color: var(--bg); font: 500 13px/1.25 var(--body); writing-mode: vertical-rl; letter-spacing: .1em; }
+.tiles { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding-bottom: 2px; }
+.metrics { container: metrics / inline-size; }
+.tiles-more { flex: none; width: 38px; padding: 0; margin-bottom: 2px; border: 1px solid var(--desk-line); border-radius: 9px; background: none; font: 500 13px/1.3 var(--body); color: var(--muted); }
+.tiles-more:hover { background: var(--bg); color: var(--ink); }
+/* At least as wide as its title. The figure and the line below do not count, or the row would shift with every digit. */
+.tile { flex: 1 1 0; min-width: max-content; display: grid; grid-template-rows: auto auto auto; padding: 6px 9px 6px; border: 0; border-radius: 9px; background: var(--bg); box-shadow: 0 2px 0 var(--desk-line); text-align: left; overflow: hidden; }
+.tile:hover { background: var(--surface); }
+.tile:focus-visible { outline-offset: -2.5px; }
+.tile[aria-expanded="true"] { background: var(--amber-soft); }
+.tile[data-tone="bad"] { background: var(--bad-soft); }
+.tile-title { display: flex; justify-content: space-between; gap: 5px; font-size: 12.5px; line-height: 1.4; color: var(--muted); white-space: nowrap; }
+.tile-title { min-width: 66px; }
+@container metrics (max-width: 540px) { .tile { padding-inline: 7px; } .tile-title { min-width: 62px; } } /* room for five */
+.tile :is(.tile-value, .spark) { width: 0; min-width: 100%; }
+.tile-aside { color: var(--tone-text); }
+.tile-value { white-space: nowrap; line-height: 1.4; }
+.tile-value b { font: 600 17px/1.3 var(--mono), var(--body); font-variant-numeric: tabular-nums; color: var(--ink); }
+.tile:is([data-tone="bad"], [data-tone="warn"]) .tile-value b { color: var(--tone-text); }
+.tile-value small { margin-left: 4px; font-size: 12px; color: var(--muted); }
+.spark { display: block; height: 24px; }
+.spark path { vector-effect: non-scaling-stroke; }
+.spark-line { fill: none; stroke: var(--spark); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spark-area { fill: var(--spark); fill-opacity: .1; }
+.spark-ghost { fill: none; stroke: var(--dim); stroke-width: 1.4; stroke-dasharray: 1.5 3.5; stroke-opacity: .8; }
+
+/* The drawer stands on the tiles, which open it and lead from chart to chart. */
+.drawer { position: absolute; z-index: 20; left: 0; right: 0; bottom: calc(var(--tiles-h, 84px) + 7px); height: min(66%, 500px); display: flex; flex-direction: column; border-radius: var(--radius); background: var(--bg); box-shadow: 0 0 0 1px var(--line-2), 0 -4px 26px rgb(58 48 28 / .3); overflow: hidden; }
+.drawer header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--line); }
+.legend-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; font-size: 12.5px; color: var(--muted); }
+.legend-line b { font-size: 14px; color: var(--ink); }
+.legend-line span::before { content: ""; display: inline-block; vertical-align: middle; margin-right: 6px; }
+.legend-line .k-now::before { width: 18px; border-top: 2.5px solid var(--ink); }
+.legend-line .k-ghost::before { width: 18px; border-top: 2px dotted var(--dim); }
+.legend-line .k-mark::before { height: 12px; border-left: 2px solid var(--amber-fill); }
+.chart-marks { flex: none; list-style: none; display: flex; gap: 3px 16px; padding: 6px 14px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.chart-marks b { display: inline-block; min-width: 17px; margin-right: 6px; border-radius: 4px; background: var(--amber-soft); text-align: center; font: 600 12px/1.45 var(--mono); color: var(--amber); }
+.charts { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); grid-auto-rows: minmax(140px, 1fr); gap: 6px 8px; padding: 8px; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+.chart { display: flex; flex-direction: column; min-height: 0; padding: 5px 7px 7px; border-radius: 9px; }
+.chart.is-shown { background: var(--amber-soft); }
+.chart figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 2px; font-size: 12.5px; white-space: nowrap; }
+.chart-title { font-weight: 700; }
+.chart-keys { display: flex; gap: 10px; min-width: 0; overflow: hidden; }
+.chart-key { color: var(--muted); }
+.chart-key i { display: inline-block; vertical-align: middle; width: 12px; height: 3px; border-radius: 1.5px; margin-right: 5px; background: var(--key); }
+.chart-key b { margin-left: 4px; font: 500 13px var(--mono), var(--body); font-variant-numeric: tabular-nums; color: var(--ink); }
+.chart-key small { margin-left: 3px; font-size: 12px; }
+.chart canvas { flex: 1; min-height: 0; width: 100%; height: 0; background: var(--well); border: 1px solid var(--line); border-radius: 7px; }
+
+@media (max-width: 760px) {
+  .narration { font-size: 13px; padding: 2px 4px; height: auto; min-height: 42px; }
+  .tile { flex: 0 0 96px; padding: 4px 8px 5px; }
+  .tile:nth-child(2) { flex-basis: 108px; }
+  .spark { height: 14px; }
+  .drawer { position: fixed; z-index: 35; bottom: calc(59px + env(safe-area-inset-bottom)); height: calc(100dvh - var(--step-bottom, 180px) - 67px - env(safe-area-inset-bottom)); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 26px rgb(58 48 28 / .25); }
+  .drawer header .btn { min-height: 42px; }
+  .charts { grid-auto-rows: 158px; }
+}

@@ -1,0 +1,38 @@
+/* Live equation above the canvas. On a phone it moves to the top of the panel. */
+.formula-strip { display: grid; grid-template-columns: 118px auto minmax(200px, 1fr); align-items: center; gap: 4px 20px; padding: 7px 14px; min-height: 58px; background: var(--bg); border-radius: var(--radius); margin-bottom: 8px; }
+.formula-head h2 { font-size: 13px; font-weight: 700; line-height: 1.4; }
+.formula-head select { width: 100%; padding: 5px 6px; border: 1px solid var(--line-2); border-radius: 5px; background: var(--well); color: var(--ink); font: 500 13px var(--body); }
+.formula-terms { display: flex; align-items: flex-start; gap: 9px; white-space: nowrap; }
+.formula-terms:empty { display: none; }
+.formula-terms .term { display: grid; justify-items: center; font-variant-numeric: tabular-nums; }
+.formula-terms b { font: 500 18px/1.25 var(--mono); color: var(--ink); }
+.formula-terms small { font-size: 12px; line-height: 1.35; color: var(--muted); }
+.formula-terms .main b { color: var(--amber); }
+.formula-terms .op { font: 400 17px/1.35 var(--mono); color: var(--dim); }
+.formula-read { min-width: 0; }
+.formula-terms:empty + .formula-read { grid-column: 2 / -1; }
+.formula-note { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.formula-bars:not(:empty) { display: grid; gap: 3px; margin-bottom: 4px; }
+.formula-bar { display: flex; align-items: center; gap: 8px; }
+.bar-label { flex: none; width: 3.6em; font-size: 12px; color: var(--muted); }
+.bar-track { flex: 1; min-width: 0; display: flex; height: 17px; background: var(--well); border: 1px solid var(--line-2); border-radius: 3px; overflow: hidden; }
+.bar-part { flex: 0 0 0; min-width: 0; font: 500 11.5px/15px var(--body); color: var(--ink); white-space: nowrap; text-indent: 6px; }
+.bar-part[data-tone="wait"] { background: var(--async-soft); }
+.bar-part[data-tone="work"] { background: var(--amber-fill); }
+.bar-part[data-tone="think"] { background: var(--surface-2); color: var(--muted); }
+.bar-part[data-tone="full"] { background: var(--bad-fill); }
+.bar-part[data-tone="idle"] { background: none; }
+@container strips (max-width: 904px) { .formula-strip { gap: 4px 14px; } }
+@container strips (max-width: 644px) {
+  .formula-strip { grid-template-columns: 118px minmax(0, 1fr); }
+  .formula-read { grid-column: 1 / -1; }
+}
+@container strips (max-width: 480px) { /* in the panel */
+  .formula-strip { grid-template-columns: minmax(0, 1fr); }
+  .formula-terms { gap: 6px; overflow-x: auto; }
+  .formula-terms small { white-space: normal; max-width: 8em; }
+  .formula-terms:empty + .formula-read { grid-column: 1; }
+  .formula-head select { min-height: 38px; }
+}
+#panel-strips .formula-strip { margin: 0; border-radius: 0; }
+#panel-strips .is-empty { display: none; }

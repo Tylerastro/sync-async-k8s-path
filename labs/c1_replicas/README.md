@@ -1,6 +1,6 @@
 # C1　1 → 4 個 Pod，吞吐量線性成長嗎？
 
-> 章節：[第 4 章　水平擴展](../../course/04-scale-out.md)　｜　上一個：[B4 rollout](../b4_rollout/)　｜　下一個：[C2 PgBouncer](../c2_pgbouncer/)
+> 章節：[第 4 章　水平擴展](../../course/04-scale-out.md)　｜　上一個：[B4 rollout](../b4_rollout/)　｜　下一個：[C2 PgBouncer](../c2_pgbouncer/)　｜　互動實驗場：[加 Pod](https://tylerastro.github.io/sync-async-k8s-path/play/#c1)、[`--workers 4`](https://tylerastro.github.io/sync-async-k8s-path/play/#c1w)
 
 ## 問題
 

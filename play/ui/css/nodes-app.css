@@ -1,0 +1,58 @@
+/* The endpoint: additions to the board above the app (its base is in styles.css), and its editor in the inspector. */
+.handler-board .chip input { width: 54px; padding: 3px 5px; font-size: 13px; }
+.chip-time { font: 600 13px/1 var(--mono); }
+.lane.on .chip:not(:has(input)) { padding-right: 10px; }
+
+.chip.surplus { outline: 2.5px solid #a87413; outline-offset: 2px; }
+.chip.surplus .chip-x[data-key^="cut-"] { background: var(--amber-fill); }
+
+.crowded .chip { gap: 3px; padding: 0 3px 0 7px; }
+.crowded .chip small { display: none; }
+.handler-board.crowded .chip input { width: 48px; }
+.crowded .chip-x { margin: 0; width: 22px; }
+.is-docked .handler-board .chip input { width: 60px; font-size: 16px; } /* below 16px iOS zooms the page */
+/* Folded: one line, with the lanes below it while somebody works on them. */
+.handler-board.folded { flex-wrap: wrap; padding: 4px; }
+.handler-board.folded:not(.open) { width: 330px; }
+.handler-board.folded:not(.open) .lane { display: none; }
+.handler-board.folded .lane.on { flex-basis: 0; }
+.board-line { display: flex; align-items: center; gap: 8px; flex: 1 0 100%; min-width: 0; height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: none; text-align: left; white-space: nowrap; }
+.board-line:hover { background: var(--surface-2); }
+.board-line code { flex: none; font: 600 13.5px/1 var(--mono); color: var(--async); }
+.board-line:has(+ .lane-async:not(.on)) code { color: var(--sync); }
+.line-blocks { flex: 1; min-width: 0; display: flex; gap: 4px; overflow: hidden; font-size: 12.5px; color: var(--muted); }
+.mini { flex: none; padding: 1px 6px 2px; border: 1px solid var(--block-edge); border-radius: 5px; background: var(--block); font: 500 12px/1.4 var(--mono), var(--body); color: #241a0c; }
+.line-hint { flex: none; font: 500 12.5px/1 var(--body); color: var(--muted); }
+.line-hint::after { content: ""; display: inline-block; margin: 0 1px 2px 6px; border: 4px solid transparent; border-top-color: currentColor; border-bottom-width: 0; }
+.open > .board-line .line-hint::after { transform: rotate(180deg); }
+.is-docked .handler-board.folded { width: auto; }
+.is-docked .board-line { height: 34px; }
+
+/* One row that scrolls sideways, like the palette below: a finger that moves up or down takes the block. */
+.is-docked .lane-blocks { flex-wrap: nowrap; height: 42px; overflow: auto hidden; scrollbar-width: none; }
+.is-docked .lane-blocks .chip { flex: none; touch-action: pan-x; }
+
+.handler-editor .segs { margin-top: 2px; }
+.handler-editor .seg code { font: 600 13.5px var(--mono); color: inherit; }
+.handler-editor .seg small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+.handler-editor.wanted .knob-label { color: var(--amber); font-weight: 700; }
+.program-head { display: flex; justify-content: space-between; align-items: baseline; margin: 12px 0 5px; font-size: 13.5px; }
+.program-count { font: 500 12.5px var(--mono); color: var(--dim); }
+.program { list-style: none; display: grid; gap: 5px; }
+.program-row { display: grid; grid-template-columns: minmax(0, 1fr) auto repeat(3, 30px); align-items: center; gap: 2px; min-height: 40px; padding: 3px 4px 3px 11px; border: 1px solid var(--line); border-left: 6px solid var(--block); border-radius: 8px; background: var(--surface); }
+.program-name { font: 500 13px/1.35 var(--mono), var(--body); overflow-wrap: anywhere; }
+.program-time { display: flex; align-items: center; gap: 4px; margin-right: 4px; font-size: 12.5px; color: var(--muted); }
+.program-time input { width: 66px; }
+.program-btn { width: 30px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; font: 500 15px/1 var(--body); }
+.program-btn:hover:not(:disabled) { background: var(--surface-2); }
+.program-btn:disabled { color: var(--line-2); }
+.program-empty { font-size: 13px; color: var(--muted); }
+.program-add { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 8px; }
+.program-new { min-height: 40px; padding: 4px 8px; border: 1px solid var(--block-edge); border-bottom-width: 2.5px; border-radius: 8px; background: var(--block); color: #241a0c; font: 500 12.5px/1.3 var(--mono), var(--body); text-align: left; }
+.program-new small { display: block; font: 400 12px/1.3 var(--body); }
+.program-new:disabled { opacity: .5; }
+@media (max-width: 760px) {
+  .program-row { grid-template-columns: minmax(0, 1fr) auto repeat(3, 38px); min-height: 46px; }
+  .program-btn { width: 38px; height: 40px; }
+
+}

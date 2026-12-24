@@ -1,6 +1,6 @@
 # A4　sync vs async 打真 PostgreSQL：轉折點在哪
 
-> 章節：[第 1 章　sync vs async 到底差在哪](../../course/01-sync-vs-async.md)　｜　上一個：[A3](../a3_event_loop/)　｜　下一個：[A5 pool starvation](../a5_pool_starvation/)
+> 章節：[第 1 章　sync vs async 到底差在哪](../../course/01-sync-vs-async.md)　｜　上一個：[A3](../a3_event_loop/)　｜　下一個：[A5 pool starvation](../a5_pool_starvation/)　｜　互動實驗場：[做這一題](https://tylerastro.github.io/sync-async-k8s-path/play/#a4)
 
 ## 問題
 

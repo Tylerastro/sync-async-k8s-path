@@ -1,0 +1,24 @@
+/** Every file that registers something. app.js imports this once. */
+import './nodes/locust.js';
+import './nodes/app.js';
+import './nodes/database.js';
+import './nodes/handler-board.js';
+import './nodes/service.js';
+import './nodes/pod.js';
+import './nodes/pgbouncer.js';
+import './nodes/hpa.js';
+import './nodes/machine.js';
+import './nodes/k8s-links.js';
+import './nodes/k8s-budget.js';
+import './palette/traffic.js';
+import './palette/handler-blocks.js';
+import './palette/server.js';
+import './palette/k8s.js';
+import './k8s-extras.js';
+import './controls-base.js';
+import './curve-editor.js';
+import './formula-strip.js';
+import './chart-defs.js';
+import './code-mirror.js';
+import './yaml-mirror.js';
+import './nodes/handler-editor.js';

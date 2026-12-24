@@ -1,6 +1,6 @@
 # B3　A3 的 sync-sleep 打到有 livenessProbe 的 Pod 會怎樣？
 
-> 章節：[第 3 章　搬上 Kubernetes](../../course/03-kubernetes.md)　｜　上一個：[B2 resources](../b2_resources/)　｜　下一個：[B4 rollout](../b4_rollout/)
+> 章節：[第 3 章　搬上 Kubernetes](../../course/03-kubernetes.md)　｜　上一個：[B2 resources](../b2_resources/)　｜　下一個：[B4 rollout](../b4_rollout/)　｜　互動實驗場：[做這一題](https://tylerastro.github.io/sync-async-k8s-path/play/#b3)
 
 ## 問題
 

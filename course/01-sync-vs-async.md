@@ -4,6 +4,7 @@
 
 > 對應 lab：[A3 event loop 卡死](../labs/a3_event_loop/)、[A4 sync vs async 打真 DB](../labs/a4_sync_vs_async_db/)、[A6 threadpool 大小](../labs/a6_threadpool/)
 > 數據：2026-10-02，Docker Compose，靶機 1 個 uvicorn worker、cpuset 2 核、記憶體上限 256 MiB
+> 互動實驗場（瀏覽器裡的模擬，不用架環境）：[A3](https://tylerastro.github.io/sync-async-k8s-path/play/#a3)、[A4](https://tylerastro.github.io/sync-async-k8s-path/play/#a4)、[A6](https://tylerastro.github.io/sync-async-k8s-path/play/#a6)
 
 ## 這一章要回答的問題
 

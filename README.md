@@ -8,6 +8,8 @@ Locust drives the load from CPU-pinned Docker Compose containers, then against a
 
 **[Course homepage with videos, an event-loop simulator and a connection-budget calculator](https://tylerastro.github.io/sync-async-k8s-path/)** · The course text is in Traditional Chinese (中文說明在[下方](#這門課給誰)).
 
+**[Interactive playground](https://tylerastro.github.io/sync-async-k8s-path/play/)**: drag load curves, handler code and Pods in a simulator calibrated against the labs, then compare with the measured numbers ([how it works](play/README.md)).
+
 ### Results
 
 Every number comes from the raw Locust CSVs and resource samples kept in `labs/<lab>/results/`.

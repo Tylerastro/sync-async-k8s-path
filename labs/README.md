@@ -4,6 +4,8 @@
 
 課程本文在 [`course/`](../course/)：章節負責講故事與判斷，lab README 負責「這個實驗怎麼做、量到什麼」。建議先讀章節，再回來看對應的 lab。
 
+還沒架環境的話，除了 B1 以外每個 lab 在[互動實驗場](https://tylerastro.github.io/sync-async-k8s-path/play/)都有一題模擬版（各 lab README 開頭有連結），先押注、跑模擬，再對照這裡的實測。
+
 ## 索引
 
 ### 階段 A：sync vs async（Docker Compose）

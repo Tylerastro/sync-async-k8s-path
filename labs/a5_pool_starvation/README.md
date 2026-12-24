@@ -1,6 +1,6 @@
 # A5　Pool starvation：連線池多大，async 才有優勢
 
-> 章節：[第 2 章　async 撐不住的時候，是撐不住什麼](../../course/02-async-limits.md)　｜　上一個：[A4](../a4_sync_vs_async_db/)　｜　下一個：[A6 threadpool 大小](../a6_threadpool/)
+> 章節：[第 2 章　async 撐不住的時候，是撐不住什麼](../../course/02-async-limits.md)　｜　上一個：[A4](../a4_sync_vs_async_db/)　｜　下一個：[A6 threadpool 大小](../a6_threadpool/)　｜　互動實驗場：[做這一題](https://tylerastro.github.io/sync-async-k8s-path/play/#a5)
 
 ## 問題
 

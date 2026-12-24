@@ -1,6 +1,6 @@
 # A6　threadpool 調大，sync 追得上 async 嗎
 
-> 章節：[第 1 章　sync vs async 到底差在哪](../../course/01-sync-vs-async.md)　｜　上一個：[A5](../a5_pool_starvation/)　｜　下一個：[A7 ORM 的成本](../a7_orm_cost/)
+> 章節：[第 1 章　sync vs async 到底差在哪](../../course/01-sync-vs-async.md)　｜　上一個：[A5](../a5_pool_starvation/)　｜　下一個：[A7 ORM 的成本](../a7_orm_cost/)　｜　互動實驗場：[做這一題](https://tylerastro.github.io/sync-async-k8s-path/play/#a6)
 
 ## 問題
 

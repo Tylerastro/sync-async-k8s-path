@@ -4,6 +4,7 @@
 
 > 對應 lab：[A5 pool starvation](../labs/a5_pool_starvation/)、[A7 ORM 的成本](../labs/a7_orm_cost/)、[A8 階梯加壓](../labs/a8_step_load/)
 > 數據：2026-10-02，Docker Compose，靶機 1 個 uvicorn worker、cpuset 2 核、記憶體上限 256 MiB
+> 互動實驗場（瀏覽器裡的模擬，不用架環境）：[A5](https://tylerastro.github.io/sync-async-k8s-path/play/#a5)、[A7](https://tylerastro.github.io/sync-async-k8s-path/play/#a7)、[A8](https://tylerastro.github.io/sync-async-k8s-path/play/#a8)、[收斂：一顆核心](https://tylerastro.github.io/sync-async-k8s-path/play/#one-core)
 
 ## 這一章要回答的問題
 
@@ -242,6 +243,8 @@ A7 用同一個查詢（`pg_sleep(0.1)` 再撈全部 200 筆 posts）、同一�
    池子夠大之後，瓶頸換成 event loop 的 CPU（pool 100 時穩態 99.5%）。瓶頸換人之後，再加原本的資源就沒有用了。每次調整完都要重新確認現在的瓶頸在哪。
 
    </details>
+
+想反過來練：互動實驗場的[診斷 1–5](https://tylerastro.github.io/sync-async-k8s-path/play/#dx1)只給儀表板上的實測數字，不說是哪個實驗。你要從第 0–2 章的五種瓶頸裡找出是誰，再自己動旋鈕把它修到達標。
 
 ## 下一章
 

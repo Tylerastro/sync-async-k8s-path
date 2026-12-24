@@ -4,6 +4,7 @@
 
 > 對應 lab：[A1 Locust 入門](../labs/a1_locust_basics/)、[A2 攻擊機瓶頸](../labs/a2_attacker_bottleneck/)
 > 數據：2026-10-02 `uv run python -m labkit run all`，Docker Compose，cpuset 隔離（db 0–1、靶機 2–3、攻擊機 4–7）
+> 互動實驗場（瀏覽器裡的模擬，不用架環境）：[A1](https://tylerastro.github.io/sync-async-k8s-path/play/#a1)、[A2](https://tylerastro.github.io/sync-async-k8s-path/play/#a2)
 
 ## 這一章要回答的問題
 

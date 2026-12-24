@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>互動實驗場：sync vs async → async 的極限 → Kubernetes</title>
+<meta name="description" content="把元件拖到畫布上，自己組一個系統，看請求在哪裡排隊，再對照課程的實測數據。">
+<meta name="theme-color" content="#ead9b6">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="ui/css/nodes-k8s.css">
+<link rel="stylesheet" href="ui/css/topbar.css">
+<link rel="stylesheet" href="ui/css/panel.css">
+<link rel="stylesheet" href="ui/css/metrics.css">
+<link rel="stylesheet" href="ui/css/curve-editor.css">
+<link rel="stylesheet" href="ui/css/formula-strip.css">
+<link rel="stylesheet" href="ui/css/model-panel.css">
+<link rel="stylesheet" href="ui/css/nodes-app.css">
+<link rel="stylesheet" href="ui/css/round-result.css">
+<!-- Fonts come after the page has painted: without them the fallbacks of --disp, --body and --mono stay. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Huninn&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+</head>
+<body>
+<a class="skip" href="#card" id="skip">跳到題目</a>
+<header class="topbar">
+  <a class="brand" href="../" title="回課程首頁">sync<i>/</i>async<i>/</i>k8s<span class="sr">，回課程首頁</span></a>
+  <div id="scenario" class="scenario"></div>
+  <div id="run" class="run" role="group" aria-label="執行"></div>
+  <div class="top-tools">
+    <button type="button" id="share" class="top-link" hidden>複製連結</button>
+    <button type="button" id="model-open" class="top-link">模型假設</button>
+    <a class="top-link home" href="../">課程首頁</a>
+  </div>
+</header>
+<main class="desk">
+  <aside id="palette" class="palette" aria-label="元件盤"></aside>
+  <section class="bench" aria-label="實驗桌">
+    <div id="step" class="step" role="group" aria-label="現在要做的事"></div>
+    <div id="strips" class="strips"></div>
+    <div id="canvas" class="canvas"><div id="round-result" class="round-result" role="status" aria-live="polite" hidden></div></div>
+    <div id="narration" class="narration"></div>
+    <div id="metrics" class="metrics" role="group" aria-label="模擬的指標"></div>
+    <section id="drawer" class="drawer" aria-label="完整圖表" hidden></section>
+  </section>
+  <aside id="panel" class="panel" aria-label="題目和元件">
+    <div class="panel-tabs">
+      <div role="tablist" aria-label="題目或元件">
+        <button type="button" role="tab" id="tab-card" aria-controls="card">題目</button>
+        <button type="button" role="tab" id="tab-inspector" aria-controls="inspector">元件</button>
+      </div>
+      <button type="button" id="panel-close" class="btn small">收起</button>
+    </div>
+    <div id="panel-strips"></div>
+    <section id="card" class="card" role="tabpanel" aria-labelledby="tab-card" tabindex="-1"></section>
+    <section id="inspector" class="inspector" role="tabpanel" aria-labelledby="tab-inspector" tabindex="-1" hidden></section>
+  </aside>
+  <button type="button" id="card-open" class="btn card-open" aria-controls="panel">題目</button>
+</main>
+<p id="node-keys" class="sr">按 Enter 看它的旋鈕，方向鍵移動位置，Delete 拿掉。</p>
+<dialog id="model" class="model" aria-labelledby="model-title"></dialog>
+<div id="notice" class="notice" role="alert"></div>
+<noscript><p class="noscript">互動實驗場需要 JavaScript。不開也可以直接讀<a href="../">課程</a>。</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

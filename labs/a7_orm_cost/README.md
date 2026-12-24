@@ -1,6 +1,6 @@
 # A7　ORM 的成本：raw driver / Core / ORM × sync / async
 
-> 章節：[第 2 章　async 撐不住的時候，是撐不住什麼](../../course/02-async-limits.md)　｜　上一個：[A6](../a6_threadpool/)　｜　下一個：[A8 階梯加壓](../a8_step_load/)
+> 章節：[第 2 章　async 撐不住的時候，是撐不住什麼](../../course/02-async-limits.md)　｜　上一個：[A6](../a6_threadpool/)　｜　下一個：[A8 階梯加壓](../a8_step_load/)　｜　互動實驗場：[做這一題](https://tylerastro.github.io/sync-async-k8s-path/play/#a7)
 
 ## 問題
 

@@ -1,6 +1,6 @@
 # B4　部署新版本時會掉多少請求？
 
-> 章節：[第 3 章　搬上 Kubernetes](../../course/03-kubernetes.md)　｜　上一個：[B3 probes](../b3_probes/)　｜　下一個：[C1 replicas](../c1_replicas/)
+> 章節：[第 3 章　搬上 Kubernetes](../../course/03-kubernetes.md)　｜　上一個：[B3 probes](../b3_probes/)　｜　下一個：[C1 replicas](../c1_replicas/)　｜　互動實驗場：[做這一題](https://tylerastro.github.io/sync-async-k8s-path/play/#b4)
 
 ## 問題
 

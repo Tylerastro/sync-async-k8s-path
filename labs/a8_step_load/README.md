@@ -1,6 +1,6 @@
 # A8　階梯加壓：10 → 100 → 1,000 → 5,000 users，sync 和 async 怎麼倒
 
-> 章節：[第 2 章　async 撐不住的時候，是撐不住什麼](../../course/02-async-limits.md)　｜　上一個：[A7](../a7_orm_cost/)　｜　下一個：[B1 第一次部署](../b1_first_deploy/)
+> 章節：[第 2 章　async 撐不住的時候，是撐不住什麼](../../course/02-async-limits.md)　｜　上一個：[A7](../a7_orm_cost/)　｜　下一個：[B1 第一次部署](../b1_first_deploy/)　｜　互動實驗場：[做這一題](https://tylerastro.github.io/sync-async-k8s-path/play/#a8)
 
 ## 問題
 

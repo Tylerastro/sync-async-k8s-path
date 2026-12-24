@@ -1,0 +1,81 @@
+/* DOM parts that belong to Kubernetes only: the connection budget. Models are drawn in ui/nodes/, their labels in styles.css. */
+.budget { --state: var(--ok); display: grid; grid-template-columns: auto auto minmax(220px, 1fr) auto; align-items: center; gap: 4px 18px; padding: 7px 14px; margin-bottom: 8px; border-radius: var(--radius); background: var(--bg); }
+.budget[data-tone="warn"] { --state: var(--amber); }
+.budget[data-tone="bad"] { --state: var(--bad); }
+.budget h2 { font-size: 13px; font-weight: 700; white-space: nowrap; }
+.budget-terms { display: flex; align-items: flex-start; gap: 6px; font-variant-numeric: tabular-nums; }
+.budget-side { display: contents; }
+.budget-terms .op { font: 400 15px/1.35 var(--mono); color: var(--dim); }
+.bt { display: grid; justify-items: center; }
+.bt b { font: 500 15px/1.3 var(--mono); white-space: nowrap; }
+.bt small { font: 400 12px/1.3 var(--body); color: var(--muted); white-space: nowrap; }
+.budget-terms .main, .bt.main b { color: var(--state); font-weight: 700; }
+.budget-bars { display: grid; gap: 5px; min-width: 0; }
+.budget-bar { display: grid; grid-template-columns: auto minmax(60px, 1fr) auto; align-items: center; gap: 8px; font-size: 12px; line-height: 1.3; color: var(--muted); }
+.budget-bars:has(.budget-bar + .budget-bar) .budget-bar { grid-template-columns: 13em minmax(60px, 1fr) minmax(5em, auto); }
+.budget-open { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.budget-track { position: relative; height: 15px; border-radius: 3px; background: var(--surface-2); }
+.budget-track i { position: absolute; }
+/* A block is a Pod, as wide as its pools. A hatched one exists only during a rollout, a red one does not fit. */
+.budget-track .piece { top: 0; bottom: 5px; border: 1px solid #43307f; border-radius: 2px; background: var(--violet-fill); }
+.budget-track .surge { background: repeating-linear-gradient(115deg, var(--violet-fill) 0 3px, var(--violet-soft) 3px 6px); }
+.budget-track .closing { border-color: #5a6975; background: repeating-linear-gradient(115deg, #93a1ae 0 3px, #dfe4e7 3px 6px); }
+.budget-track .over { border-color: #7a1a20; background: var(--bad-fill); }
+.budget-track .surge.over { background: repeating-linear-gradient(115deg, var(--bad-fill) 0 3px, var(--bad-soft) 3px 6px); }
+.budget-track .open { left: 0; bottom: 0; height: 4px; border-radius: 2px; background: var(--ink); }
+.budget-track .limit { top: -3px; bottom: -3px; width: 2.5px; margin-left: -1px; border-radius: 2px; background: var(--state); }
+.budget-verdict { max-width: 21em; font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--state); }
+.budget-more { display: none; }
+/* A question is about one of them. */
+.strips.one:has(.budget:not([hidden])) .formula-strip { display: none; }
+
+/* One line above the canvas; the rest opens over it. In the panel there is room for everything. */
+.bench .strip:has(> .budget.brief:not([hidden])) { position: relative; height: 40px; margin-bottom: 8px; }
+.strips:has(.budget.open) { position: relative; z-index: 5; }
+.bench .budget.brief { position: absolute; inset: 0 0 auto; margin: 0; min-height: 40px; padding: 5px 8px 5px 14px; }
+.bench .budget.brief .budget-more { display: block; height: 28px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--surface); font: 500 12.5px/1 var(--body); color: var(--muted); }
+.bench .budget.brief .budget-more:hover { color: var(--ink); }
+.bench .budget.brief:not(.open) { grid-template-columns: auto auto minmax(60px, 1fr) auto auto; gap: 0 14px; }
+.bench .budget.brief:not(.open) .budget-terms { align-items: center; }
+
+@container strips (max-width: 904px) {
+  .budget { grid-template-columns: auto minmax(180px, 1fr) minmax(0, auto); }
+  .budget-bars { grid-column: 2; }
+  .budget-terms { grid-column: 2 / -1; }
+  .budget h2 { grid-row: 1 / 3; }
+}
+@container strips (max-width: 640px) { /* in the panel, or above a narrow canvas */
+  .budget { grid-template-columns: minmax(0, 1fr); padding: 8px 12px; }
+  .budget h2 { grid-row: auto; }
+  .budget-terms, .budget-bars { grid-column: 1; }
+  .budget-terms { flex-wrap: wrap; gap: 4px 6px; }
+  .budget-side { display: flex; gap: 4px; }
+  .bt b { font-size: 14px; }
+  .budget-verdict { max-width: none; }
+}
+
+.bench .budget.brief.open { padding: 7px 14px 10px; box-shadow: 0 10px 26px rgb(58 48 28 / .28); }
+.bench .budget.brief.open .budget-more { position: absolute; right: 8px; top: 6px; }
+.bench .budget.brief:not(.open) :is(.bt small, .budget-label, .budget-open) { display: none; }
+.bench .budget.brief:not(.open) .budget-terms { display: flex; flex-wrap: nowrap; grid-area: auto; gap: 5px; }
+.bench .budget.brief:not(.open) .budget-side { display: contents; }
+.bench .budget.brief:not(.open) .budget-bars { grid-area: auto; gap: 4px; }
+.bench .budget.brief:not(.open) .budget-bar { display: block; }
+.bench .budget.brief:not(.open) .budget-track { display: block; height: 10px; }
+.bench .budget.brief:not(.open) .budget-track .piece { bottom: 3px; }
+.bench .budget.brief:not(.open) .budget-track .open { height: 3px; }
+.bench .budget.brief:not(.open) h2 { grid-row: auto; }
+.bench .budget.brief:not(.open) .budget-verdict { max-width: none; white-space: nowrap; }
+@container strips (max-width: 640px) {
+  .bench .budget.brief:not(.open) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .bench .budget.brief:not(.open) :is(h2, .budget-bars) { display: none; }
+  .bench .budget.brief:not(.open) .budget-verdict { overflow: hidden; text-overflow: ellipsis; text-align: right; }
+}
+
+/* These two stand in front of their models. */
+.node[data-kind="machine"] .node-chip::after, .scene:not(.is-docked) .node[data-kind="hpa"] .node-chip::after { top: -5px; bottom: auto; border-width: 2px 0 0 2px; }
+.node[data-kind="machine"] .node-chip::before { display: none; }
+
+/* A whole cluster on a small canvas: a figure that does not say what is wrong goes, unless it is what the round is about. */
+.is-tight:has([data-node="machine"]) .node:is([data-status="ok"], .is-spare):not([data-kind="database"], [data-kind="locust"], [data-kind="hpa"], .is-selected, .has-priority) .chip-figure { display: none; }
+.is-docked .scene-labels:has([data-kind="pod"] ~ [data-kind="pod"] ~ [data-kind="pod"]) .node[data-kind="pod"][data-status="warn"]:not(.is-selected, .has-priority) .chip-figure { display: none; }

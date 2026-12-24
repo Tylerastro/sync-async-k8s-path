@@ -1,0 +1,41 @@
+/* The countdown of a round in the step banner, and the message that the round is over (ui/panel/round-result.js). */
+.step { position: relative; }
+.step-left { flex: none; padding: 3px 10px; border-radius: 999px; background: var(--amber-soft); font: 600 14px/1.4 var(--body); font-variant-numeric: tabular-nums; color: var(--amber); white-space: nowrap; }
+.step-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; border-radius: 0 0 var(--radius) var(--radius); background: var(--surface-2); overflow: hidden; pointer-events: none; }
+.step-bar i { display: block; height: 100%; background: var(--amber-fill); transform-origin: 0 50%; }
+.step-hint { font-weight: 400; color: var(--muted); }
+
+.round-result { position: absolute; z-index: 5; left: 50%; bottom: 60px; transform: translateX(-50%); width: max-content; max-width: min(calc(100% - 20px), 540px); }
+.rr-card { padding: 11px 14px 12px; border: 1.5px solid var(--ok); border-bottom-width: 4px; border-radius: 14px; background: var(--bg); box-shadow: 0 14px 34px rgb(58 48 28 / .3); animation: rr-pop .26s cubic-bezier(.2, .9, .3, 1.2); }
+.rr-card[data-tone="miss"] { border-color: var(--bad); }
+.rr-card[data-tone="aside"] { border-color: var(--line-2); }
+.rr-card header { display: flex; align-items: center; gap: 8px; }
+.rr-icon { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ok); color: #fff; }
+.rr-card[data-tone="miss"] .rr-icon { background: var(--bad); }
+.rr-card[data-tone="aside"] .rr-icon { background: var(--muted); }
+.rr-icon svg { width: 15px; height: 15px; }
+.rr-card h2 { flex: none; font: 700 16.5px/1.3 var(--body); }
+.rr-label { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rr-card header .btn { flex: none; }
+.rr-figures { display: flex; gap: 8px; margin-top: 10px; }
+.rr-figures > div { flex: 1 1 0; min-width: 104px; padding: 6px 10px 7px; border-radius: 9px; background: var(--surface); }
+.rr-figures dt { font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+.rr-figures dd { font: 600 21px/1.25 var(--mono), var(--body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rr-figures small { display: block; font-size: 12px; line-height: 1.35; color: var(--muted); white-space: nowrap; }
+.rr-marks { display: grid; gap: 4px; margin-top: 10px; }
+.rr-marks li { display: flex; align-items: center; gap: 6px; font-weight: 500; }
+.rr-marks svg { flex: none; width: 16px; height: 16px; }
+.rr-marks .ok svg { color: var(--ok); }
+.rr-marks .miss svg { color: var(--bad); }
+.rr-note { margin-top: 8px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.rr-said { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; }
+@keyframes rr-pop { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .rr-card { animation: none; } }
+@media (max-width: 760px) {
+  .round-result { bottom: 58px; width: calc(100% - 16px); max-width: none; }
+  .rr-figures { gap: 6px; }
+  .rr-figures > div { min-width: 0; padding: 5px 8px 6px; }
+  .rr-figures dd { font-size: 18px; }
+  .step-left { font-size: 12.5px; }
+  .step-hint { display: none; }
+}

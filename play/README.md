@@ -72,7 +72,7 @@ the place below where it can wait.
 | Endpoint board | one line in the free build; open in a mission that is about the endpoint | hover, click, Enter, or while a block is dragged |
 | Tiles | the first `MAIN` (5) of `tilesFor()`: RPS, failures, p95 and the two that name the bottleneck | 更多, up to 8; every chart in the drawer |
 | Narration | the first sentence of `narrate()`, so put the more important cause first | 細節 |
-| Panel | free build: one sentence and the environment. Mission: what it shows in plain words (`brief`), rounds. Nothing is asked and a round can start at once; the 「先押注」 questions stay in `course/`. Reveal: first paragraph, main table with sources; a diagnosis names its bottleneck first | `fold()` in `ui/panel/scenario-card.js` |
+| Panel | free build: one sentence and the environment. Mission: what it shows in plain words (`brief`); its rounds come with the first run or the first change. Nothing is asked and a round can start at once; the 「先押注」 questions stay in `course/`. Reveal: first paragraph, main table with sources; a diagnosis names its bottleneck first | `fold()` in `ui/panel/scenario-card.js` |
 
 The sandbox keeps its setup in the address (`ui/share.js`): `play/#sandbox?env=k8s&k8s.replicas=4&endpoint.program=db:20~cpu:5`
 holds the environment and every knob that differs from its start.

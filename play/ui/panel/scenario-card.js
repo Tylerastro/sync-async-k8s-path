@@ -155,6 +155,9 @@ export function mountScenarioCard(root, context) {
         row.setup ? h('button', { type: 'button', class: 'btn small', dataset: { do: 'setup' }, onclick: () => reproduce(row.setup) }, '在自由搭建裡重現') : null)))];
   }
 
+  /** Just opened and nothing touched: what it shows and the banner's way to start are enough. The rounds come with the first run. */
+  const untouched = ({ runIndex, phase, lastRun, results }) => runIndex === 0 && phase === 'idle' && !lastRun && Object.keys(results).length === 0 && session.remaining().length === 0;
+
   function missionView(state) {
     const { mission, revealed, results } = state;
     const all = mission.runs.every((run) => results[run.id]);
@@ -162,7 +165,7 @@ export function mountScenarioCard(root, context) {
       h('header', {}, h('p', { class: 'where' }, `第 ${mission.chapter} 章　${/^[A-Z]\d/.test(mission.lab) ? 'lab ' : ''}${mission.lab}`), h('h1', {}, mission.title)),
       h('p', { class: 'lead' }, rich(mission.brief)),
       signsBlock(state),
-      roundsBlock(state),
+      untouched(state) ? null : roundsBlock(state),
       all && !revealed ? h('button', { type: 'button', class: 'btn primary big', dataset: { do: 'reveal' }, onclick: () => session.reveal() }, '對照實測') : null,
       termsBlock(state),
       revealed ? revealBlock(state) : null,
